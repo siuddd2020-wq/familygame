@@ -1,0 +1,2387 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>跨代家庭大挑戰 — 20人香港跨代家庭問答派對</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <!-- QRCode.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FAF5EB',
+            card: '#FFFFFF',
+            ink: '#1F2933',
+            muted: '#5C5552',
+            borderWarm: '#3A322D',
+            borderSoft: '#E2D4BC',
+            vermilion: '#C0392B',
+            vermilionDark: '#962D22',
+            gold: '#D4A017',
+            goldLight: '#FDF4DC',
+            jade: '#1E8449',
+            jadeDark: '#166638',
+            indigoHK: '#1B365D',
+            indigoLight: '#EBF0F7'
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"PingFang HK"', '"Microsoft JhengHei"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --root-size: 16px;
+    }
+    html {
+      font-size: var(--root-size);
+    }
+    html.font-normal { --root-size: 16px; }
+    html.font-large  { --root-size: 18.5px; }
+    html.font-xlarge { --root-size: 21px; }
+
+    body {
+      background-color: #FAF5EB;
+      color: #1F2933;
+      background-image:
+        radial-gradient(#DFD0B6 0.85px, transparent 0.85px),
+        radial-gradient(#DFD0B6 0.85px, #FAF5EB 0.85px);
+      background-size: 26px 26px;
+      background-position: 0 0, 13px 13px;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    .hk-card {
+      background: #FFFFFF;
+      border: 2px solid #3A322D;
+      border-radius: 1.25rem;
+      box-shadow: 0 5px 0 rgba(58, 50, 45, 0.14), 0 10px 24px rgba(27, 54, 93, 0.06);
+    }
+    .hk-btn {
+      transition: transform 0.08s ease, box-shadow 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+    .hk-btn:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+    .opt-btn {
+      min-height: 4.5rem;
+      transition: all 0.14s ease;
+    }
+    .opt-btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+    .timer-fill {
+      transition: width 0.25s linear, background-color 0.3s ease;
+    }
+    #qrcode img, #qrcode canvas {
+      margin: 0 auto;
+      border-radius: 0.75rem;
+      display: block;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-in { animation: fadeSlideUp 0.2s ease-out; }
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 45;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans">
+  <canvas id="confetti-canvas" class="hidden"></canvas>
+
+  <!-- ================= 常駐頂部工具列 ================= -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b-2 border-borderWarm shadow-sm">
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+      <!-- 品牌與連線狀態 -->
+      <button type="button" onclick="app.goHomeConfirm()" class="flex items-center gap-2 text-left min-w-0">
+        <span class="w-9 h-9 shrink-0 rounded-xl bg-vermilion text-white border-2 border-borderWarm flex items-center justify-center font-black text-lg shadow-sm">家</span>
+        <div class="leading-tight min-w-0">
+          <div class="font-black text-indigoHK text-sm sm:text-base tracking-wide truncate">跨代家庭大挑戰</div>
+          <div class="inline-flex items-center gap-1.5 text-[11px] font-bold text-muted bg-paper border border-borderSoft rounded-full px-2 py-0.5 mt-0.5 max-w-full">
+            <span id="conn-dot" class="w-2 h-2 rounded-full bg-gold shrink-0"></span>
+            <span id="conn-text" class="truncate">連線準備中…</span>
+          </div>
+        </div>
+      </button>
+
+      <!-- 右側工具按鈕 -->
+      <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+        <!-- 字體切換 -->
+        <div class="inline-flex items-center bg-paper border-2 border-borderWarm rounded-xl p-0.5 text-[11px] font-bold" role="group" aria-label="字體大小">
+          <button id="btn-font-normal" type="button" onclick="app.setFontSize('normal')" class="px-2 py-1 rounded-lg bg-indigoHK text-white">標準</button>
+          <button id="btn-font-large" type="button" onclick="app.setFontSize('large')" class="px-2 py-1 rounded-lg text-muted hover:text-indigoHK">大字</button>
+          <button id="btn-font-xlarge" type="button" onclick="app.setFontSize('xlarge')" class="px-2 py-1 rounded-lg text-muted hover:text-indigoHK">特大字</button>
+        </div>
+
+        <!-- 輕柔音效開關（預設靜音） -->
+        <button id="btn-sound" type="button" onclick="app.toggleSound()" title="輕柔提示音開關（預設靜音，唔會嚇親嬰兒）"
+          class="h-8 px-2.5 rounded-xl border-2 border-borderWarm bg-paper hover:bg-goldLight text-xs font-bold text-indigoHK inline-flex items-center gap-1">
+          <span id="sound-icon">🔇</span>
+          <span id="sound-label" class="hidden sm:inline">靜音</span>
+        </button>
+
+        <!-- 題庫中心按鈕 -->
+        <button type="button" onclick="app.openBankModal()"
+          class="h-8 px-2.5 rounded-xl border-2 border-borderWarm bg-goldLight hover:bg-gold/25 text-xs font-bold text-indigoHK inline-flex items-center gap-1">
+          <span>📚</span>
+          <span id="top-bank-count">300題</span>
+        </button>
+
+        <!-- 連線設定 -->
+        <button type="button" onclick="app.openModal('modal-firebase')" title="連線設定"
+          class="h-8 px-2.5 rounded-xl border-2 border-borderWarm bg-paper hover:bg-indigoLight text-xs font-bold text-indigoHK inline-flex items-center gap-1">
+          <span>⚙️</span>
+          <span class="hidden md:inline">連線設定</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= 玩家身分列（加入房間後於所有畫面常駐顯示） ================= -->
+  <div id="player-identity-bar" class="hidden bg-goldLight border-b-2 border-gold/60 sticky top-[58px] sm:top-[56px] z-30">
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 py-1.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0 text-xs sm:text-sm font-bold text-indigoHK">
+        <span id="id-bar-avatar" class="text-xl leading-none shrink-0">🐼</span>
+        <span class="truncate">我的名稱：<span id="id-bar-name" class="font-black text-vermilion"></span></span>
+        <span id="id-bar-score" class="hidden sm:inline-block bg-white border border-borderWarm rounded-full px-2 py-0.5 text-[11px] font-black text-jade shrink-0">0 分</span>
+      </div>
+      <button type="button" onclick="app.openRenameModal(null)"
+        class="hk-btn shrink-0 bg-white hover:bg-indigoLight border-2 border-borderWarm text-indigoHK font-black text-xs px-3 py-1 rounded-xl inline-flex items-center gap-1">
+        <span>✏️</span> 改名
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= 主內容區 ================= -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-4 py-5 sm:py-6">
+
+    <!-- 畫面 1：首頁 -->
+    <section id="view-home" class="space-y-5">
+      <div class="hk-card p-5 sm:p-8 text-center">
+        <div class="inline-flex items-center gap-1.5 bg-goldLight border border-gold text-indigoHK font-bold text-xs px-3.5 py-1 rounded-full mb-3">
+          🏮 7–93 歲跨代聚會專用 · 預設 20 題／60 秒 · 零括號提示 · 預設靜音
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-black text-indigoHK tracking-wide mb-2.5">跨代家庭大挑戰</h1>
+        <p class="text-muted font-medium text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+          涵蓋歇後語、懷舊舊事、成語燈謎、60–00年代俗語同 2026 潮語！
+          支援 20 部手機同時掃碼投票，加入後隨時可撳 <span class="font-black text-vermilion">「✏️ 改名」</span>，分數與紀錄完整保留。
+        </p>
+
+        <!-- 3 大入口 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mt-6 max-w-3xl mx-auto">
+          <button type="button" onclick="app.showView('host-setup')"
+            class="hk-btn bg-vermilion hover:bg-vermilionDark text-white border-2 border-borderWarm rounded-2xl p-5 shadow-md text-center">
+            <div class="text-3xl mb-1.5">🎤</div>
+            <div class="font-black text-lg">我是主持（開房間）</div>
+            <div class="text-xs text-white/90 mt-1">設定題數秒數、QR Code 控場</div>
+          </button>
+
+          <button type="button" onclick="app.showView('join')"
+            class="hk-btn bg-jade hover:bg-jadeDark text-white border-2 border-borderWarm rounded-2xl p-5 shadow-md text-center">
+            <div class="text-3xl mb-1.5">📱</div>
+            <div class="font-black text-lg">我是玩家（入房間）</div>
+            <div class="text-xs text-white/90 mt-1">掃碼或輸入 4 位房號即玩</div>
+          </button>
+
+          <button type="button" onclick="app.startSoloDemo()"
+            class="hk-btn bg-indigoHK hover:opacity-95 text-white border-2 border-borderWarm rounded-2xl p-5 shadow-md text-center">
+            <div class="text-3xl mb-1.5">📺</div>
+            <div class="font-black text-lg">單機試玩／投屏演示</div>
+            <div class="text-xs text-white/90 mt-1">免連線體驗 20 題連模擬投票</div>
+          </button>
+        </div>
+
+        <!-- 題庫狀態條 -->
+        <div class="mt-6 pt-5 border-t-2 border-dashed border-borderSoft flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="w-full sm:w-auto flex-1 text-left">
+            <div id="home-bank-text" class="text-xs sm:text-sm font-bold text-indigoHK mb-1.5">
+              內置 300 題 + 外部/匯入 0 題 = 共 <span class="text-vermilion font-black">300</span> / 2,000 題
+            </div>
+            <div class="w-full max-w-md h-2.5 bg-borderSoft/70 rounded-full overflow-hidden border border-borderWarm/30">
+              <div id="home-bank-bar" class="h-full bg-gold rounded-full transition-all duration-300" style="width: 15%"></div>
+            </div>
+          </div>
+          <button type="button" onclick="app.openBankModal()"
+            class="hk-btn shrink-0 px-4 py-2.5 rounded-xl border-2 border-borderWarm bg-goldLight hover:bg-gold/30 text-indigoHK font-black text-xs sm:text-sm inline-flex items-center gap-1.5">
+            <span>📚</span> 題庫管理與擴充中心（目標 2,000 題）
+          </button>
+        </div>
+      </div>
+
+      <!-- 五大組別簡介 -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <div class="hk-card p-3.5 text-center">
+          <div class="text-2xl mb-1">🍵</div>
+          <div class="font-black text-vermilion text-sm">粵語歇後語</div>
+          <div class="text-[11px] text-muted mt-0.5">無括號諧音・長輩軍師</div>
+        </div>
+        <div class="hk-card p-3.5 text-center">
+          <div class="text-2xl mb-1">🚋</div>
+          <div class="font-black text-gold text-sm">香港懷舊舊事</div>
+          <div class="text-[11px] text-muted mt-0.5">50s–90s 街坊集體回憶</div>
+        </div>
+        <div class="hk-card p-3.5 text-center">
+          <div class="text-2xl mb-1">🐼</div>
+          <div class="font-black text-jade text-sm">成語燈謎</div>
+          <div class="text-[11px] text-muted mt-0.5">親子並肩・巧妙拆字</div>
+        </div>
+        <div class="hk-card p-3.5 text-center">
+          <div class="text-2xl mb-1">📼</div>
+          <div class="font-black text-indigoHK text-sm">各年代俗語潮語</div>
+          <div class="text-[11px] text-muted mt-0.5">頻能・賣告白・田雞東</div>
+        </div>
+        <div class="hk-card p-3.5 text-center col-span-2 sm:col-span-1">
+          <div class="text-2xl mb-1">🔥</div>
+          <div class="font-black text-vermilion text-sm">現代香港潮語</div>
+          <div class="text-[11px] text-muted mt-0.5">世一・大癲・好Firm・脆友</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 畫面 2：主持開房設定 -->
+    <section id="view-host-setup" class="hidden max-w-2xl mx-auto">
+      <div class="hk-card p-5 sm:p-7 space-y-5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-2xl font-black text-indigoHK">🎤 主持開房設定</h2>
+          <button type="button" onclick="app.showView('home')" class="text-sm font-bold text-muted hover:text-indigoHK">← 返回</button>
+        </div>
+
+        <div id="host-conn-banner" class="rounded-2xl p-3 text-xs sm:text-sm font-bold border-2 bg-jade/10 border-jade/40 text-jade"></div>
+
+        <div>
+          <label class="block font-black text-indigoHK mb-2">1. 選擇題目組別（預設全選）</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm font-bold">
+            <label class="flex items-center gap-2 bg-paper border-2 border-borderSoft rounded-xl p-3 cursor-pointer hover:border-gold">
+              <input type="checkbox" class="cat-cb w-5 h-5 accent-vermilion" value="0" checked onchange="app.refreshStartAvailability()" />
+              <span>🍵 粵語歇後語</span>
+            </label>
+            <label class="flex items-center gap-2 bg-paper border-2 border-borderSoft rounded-xl p-3 cursor-pointer hover:border-gold">
+              <input type="checkbox" class="cat-cb w-5 h-5 accent-vermilion" value="1" checked onchange="app.refreshStartAvailability()" />
+              <span>🚋 香港懷舊舊事</span>
+            </label>
+            <label class="flex items-center gap-2 bg-paper border-2 border-borderSoft rounded-xl p-3 cursor-pointer hover:border-gold">
+              <input type="checkbox" class="cat-cb w-5 h-5 accent-vermilion" value="2" checked onchange="app.refreshStartAvailability()" />
+              <span>🐼 成語燈謎</span>
+            </label>
+            <label class="flex items-center gap-2 bg-paper border-2 border-borderSoft rounded-xl p-3 cursor-pointer hover:border-gold">
+              <input type="checkbox" class="cat-cb w-5 h-5 accent-vermilion" value="3" checked onchange="app.refreshStartAvailability()" />
+              <span>📼 各年代香港潮語・俗語</span>
+            </label>
+            <label class="flex items-center gap-2 bg-paper border-2 border-borderSoft rounded-xl p-3 cursor-pointer hover:border-gold sm:col-span-2">
+              <input type="checkbox" class="cat-cb w-5 h-5 accent-vermilion" value="4" checked onchange="app.refreshStartAvailability()" />
+              <span>🔥 現代香港潮語（2010s–2026）</span>
+            </label>
+          </div>
+          <p id="host-selected-pool-hint" class="text-xs font-bold text-muted mt-1.5"></p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
+            <label class="block font-black text-indigoHK text-sm mb-1.5">2. 每局題數</label>
+            <select id="host-qcount" class="w-full rounded-xl border-2 border-borderWarm bg-white p-3 font-bold text-sm focus:outline-none">
+              <option value="10">10 題（快閃熱身）</option>
+              <option value="15">15 題（輕鬆版）</option>
+              <option value="20" selected>20 題（預設推薦）</option>
+              <option value="30">30 題（終極挑戰）</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-black text-indigoHK text-sm mb-1.5">3. 每題作答時間</label>
+            <select id="host-timelimit" class="w-full rounded-xl border-2 border-borderWarm bg-white p-3 font-bold text-sm focus:outline-none">
+              <option value="30">30 秒（快問快答）</option>
+              <option value="45">45 秒（節奏適中）</option>
+              <option value="60" selected>60 秒（預設推薦）</option>
+              <option value="90">90 秒（慢慢商量）</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-black text-indigoHK text-sm mb-1.5">4. 難度傾向</label>
+            <select id="host-difficulty" class="w-full rounded-xl border-2 border-borderWarm bg-white p-3 font-bold text-sm focus:outline-none">
+              <option value="進階挑戰">進階挑戰</option>
+              <option value="均衡跨代" selected>均衡跨代（推薦）</option>
+              <option value="經典重溫">經典重溫</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="flex items-center justify-between bg-indigoLight rounded-2xl p-4 border-2 border-indigoHK/20 cursor-pointer">
+          <div>
+            <div class="font-bold text-indigoHK text-sm">主持同時落場投票</div>
+            <div class="text-xs text-muted">自己用 iPad／手機兼做主持時可開啟</div>
+          </div>
+          <input id="host-also-play" type="checkbox" class="w-6 h-6 accent-indigoHK" />
+        </label>
+
+        <button id="btn-create-room" type="button" onclick="app.createRoom()"
+          class="hk-btn w-full bg-vermilion hover:bg-vermilionDark text-white border-2 border-borderWarm font-black text-lg py-4 rounded-2xl shadow-md">
+          🚀 建立 4 位數家庭房間
+        </button>
+      </div>
+    </section>
+
+    <!-- 畫面 3：玩家入房 -->
+    <section id="view-join" class="hidden max-w-lg mx-auto">
+      <div class="hk-card p-5 sm:p-7 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-2xl font-black text-indigoHK">📱 加入家庭房間</h2>
+          <button type="button" onclick="app.showView('home')" class="text-sm font-bold text-muted hover:text-indigoHK">← 返回</button>
+        </div>
+
+        <div class="bg-goldLight border-2 border-gold rounded-2xl p-3 text-xs sm:text-sm font-bold text-indigoHK">
+          👨‍👩‍👧 小朋友同爸媽共用手機可以改個親子隊名！入房後任何時候都可以撳頂部 <strong>「✏️ 改名」</strong> 更換名稱同頭像，分數唔會唔見。
+        </div>
+
+        <div>
+          <label class="block font-black text-indigoHK mb-1.5">1. 輸入 4 位數字房號</label>
+          <input id="join-code" type="text" inputmode="numeric" maxlength="4" placeholder="例如：8826"
+            class="w-full text-center text-3xl font-black tracking-[0.35em] rounded-2xl border-2 border-borderWarm bg-white py-3 focus:border-jade focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block font-black text-indigoHK mb-1.5">2. 暱稱或親子隊名（1–16 字）</label>
+          <input id="join-name" type="text" maxlength="16" placeholder="例如：外公軍師 / 小明與爸爸"
+            class="w-full text-lg font-bold rounded-2xl border-2 border-borderWarm bg-white px-4 py-3 focus:border-jade focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block font-black text-indigoHK mb-1.5">3. 選擇頭像</label>
+          <div id="join-avatar-grid" class="grid grid-cols-8 gap-1.5"></div>
+        </div>
+
+        <button type="button" onclick="app.joinRoom()"
+          class="hk-btn w-full bg-jade hover:bg-jadeDark text-white border-2 border-borderWarm font-black text-lg py-4 rounded-2xl shadow-md">
+          ✅ 進入等候大廳
+        </button>
+      </div>
+    </section>
+
+    <!-- 畫面 4：等候大廳 -->
+    <section id="view-lobby" class="hidden space-y-5">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+        <div class="md:col-span-5 hk-card p-6 text-center space-y-3">
+          <span class="inline-block bg-vermilion/10 text-vermilion border border-vermilion/30 font-black text-xs px-3 py-1 rounded-full">家庭問答房間已開啟</span>
+          <div class="text-xs font-bold text-muted">4 位數房號</div>
+          <div id="lobby-code" class="text-5xl font-black tracking-[0.2em] text-indigoHK">----</div>
+          <div id="lobby-meta" class="text-xs font-bold text-gold"></div>
+
+          <div class="bg-white border-2 border-borderWarm rounded-2xl p-3 inline-block mx-auto">
+            <div id="qrcode"></div>
+            <div id="qr-fallback" class="hidden text-xs font-bold text-muted py-2">QR 載入失敗，請直接複製下方連結</div>
+          </div>
+
+          <button type="button" onclick="app.copyRoomLink()"
+            class="hk-btn w-full bg-indigoLight hover:bg-indigoHK hover:text-white text-indigoHK border-2 border-borderWarm font-bold text-sm py-2.5 rounded-xl">
+            📋 複製房間連結（自動帶入房號）
+          </button>
+        </div>
+
+        <div class="md:col-span-7 hk-card p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xl font-black text-indigoHK">等候大廳名單</h3>
+              <span id="lobby-count" class="bg-jade/15 text-jade border border-jade/30 font-black text-xs sm:text-sm px-3 py-1 rounded-full">0 人已加入</span>
+            </div>
+            <div id="lobby-players" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-80 overflow-y-auto pr-1"></div>
+          </div>
+
+          <div id="lobby-host-actions" class="hidden space-y-2 pt-3 border-t-2 border-borderSoft">
+            <button id="btn-start-game" type="button" onclick="app.hostStartGame()"
+              class="hk-btn w-full bg-vermilion hover:bg-vermilionDark text-white border-2 border-borderWarm font-black text-xl py-4 rounded-2xl shadow-md">
+              🎉 開始第 1 題
+            </button>
+            <p class="text-center text-xs text-muted font-bold">主持可隨時撳名單旁邊「✏️」幫長輩或小朋友改名修正錯字。</p>
+          </div>
+
+          <div id="lobby-player-wait" class="hidden bg-goldLight border-2 border-gold rounded-2xl p-4 text-center">
+            <div class="font-black text-indigoHK mb-1">⏳ 等待主持開局…</div>
+            <div class="text-xs text-muted font-bold">右上角可切換大字／特大字；上面「✏️ 改名」隨時可以改名同頭像！</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 畫面 5：遊戲進行中（作答 / 揭曉） -->
+    <section id="view-game" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-white border-2 border-borderWarm rounded-2xl px-4 py-2.5 shadow-sm">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="game-q-badge" class="bg-vermilion text-white font-black text-xs sm:text-sm px-3 py-1 rounded-xl">第 1 / 20 題</span>
+          <span id="game-cat-badge" class="bg-goldLight border border-gold text-indigoHK font-bold text-xs sm:text-sm px-2.5 py-1 rounded-xl">粵語歇後語</span>
+          <span id="game-solo-tag" class="hidden bg-indigoHK text-white font-bold text-[11px] px-2 py-0.5 rounded-lg">單機模擬</span>
+        </div>
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-black text-indigoHK">
+          <span id="game-room-mini">房號 ----</span>
+          <span id="game-voted-badge" class="bg-jade/15 text-jade border border-jade/30 px-2.5 py-1 rounded-xl">已作答：0 / 0 人</span>
+        </div>
+      </div>
+
+      <!-- 倒數計時條 -->
+      <div class="hk-card p-3 sm:p-4 flex items-center gap-3">
+        <div id="game-timer-num" class="w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-2xl bg-indigoHK text-white font-black text-xl sm:text-2xl flex items-center justify-center border-2 border-borderWarm">
+          60
+        </div>
+        <div class="flex-1 h-4 bg-borderSoft/70 rounded-full overflow-hidden border border-borderWarm/40">
+          <div id="game-timer-bar" class="timer-fill h-full bg-jade rounded-full" style="width: 100%"></div>
+        </div>
+        <div id="game-timer-label" class="text-xs sm:text-sm font-black text-jade shrink-0">慢慢商量中</div>
+      </div>
+
+      <!-- 題目（無任何括號提示） -->
+      <div class="hk-card p-5 sm:p-7 text-center space-y-2">
+        <p id="game-q-text" class="text-xl sm:text-3xl font-black text-indigoHK leading-snug"></p>
+        <p id="game-team-hint" class="text-xs font-bold text-muted">👨‍👩‍👧 提示：小朋友同爸媽、長輩可以一齊商量先撳，揭曉前都可以更改答案。</p>
+      </div>
+
+      <!-- 四個選項按鈕 -->
+      <div id="game-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4"></div>
+
+      <!-- 已投票提示 -->
+      <div id="game-voted-tip" class="hidden text-center text-xs sm:text-sm font-bold text-jade bg-jade/10 border-2 border-jade/30 rounded-2xl py-2.5 px-4">
+        ✅ 已收到你嘅選擇！揭曉前你仍然可以撳其他選項更改答案。
+      </div>
+
+      <!-- 揭曉區：解釋 + 即時龍虎榜 -->
+      <div id="game-reveal-box" class="hidden space-y-4">
+        <div class="hk-card p-5 border-jade bg-jade/5 space-y-3">
+          <div id="reveal-answer-title" class="font-black text-jade text-lg sm:text-xl"></div>
+          <div class="bg-white rounded-2xl p-4 border-2 border-jade/30">
+            <div class="text-xs font-black text-gold mb-1">📖 答案解釋／典故</div>
+            <p id="reveal-explanation" class="text-base sm:text-lg font-bold text-ink leading-relaxed"></p>
+          </div>
+        </div>
+
+        <div class="hk-card p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="font-black text-indigoHK">🏆 即時龍虎榜（前 6 名）</h3>
+            <span class="text-[11px] font-bold text-muted">即時顯示最新名稱</span>
+          </div>
+          <div id="reveal-leaderboard" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- 主持控制台 -->
+      <div id="game-host-bar" class="hidden hk-card p-4 bg-indigoLight border-indigoHK flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs sm:text-sm font-bold text-indigoHK">🎤 主持控制台（防跟風模式：揭曉前隱藏投票分佈）</div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-reveal" type="button" onclick="app.hostReveal()"
+            class="hk-btn bg-gold hover:opacity-90 text-white border-2 border-borderWarm font-black text-sm sm:text-base px-5 py-2.5 rounded-xl shadow">
+            👀 提早揭曉答案
+          </button>
+          <button id="btn-next" type="button" onclick="app.hostNext()"
+            class="hidden hk-btn bg-vermilion hover:bg-vermilionDark text-white border-2 border-borderWarm font-black text-sm sm:text-base px-5 py-2.5 rounded-xl shadow">
+            ➡️ 下一題
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 畫面 6：最終成績與頒獎台 -->
+    <section id="view-results" class="hidden max-w-3xl mx-auto space-y-5">
+      <div class="hk-card p-5 sm:p-8 text-center space-y-5">
+        <div class="text-4xl">🎊 🏆 🎊</div>
+        <h2 id="res-heading" class="text-2xl sm:text-4xl font-black text-indigoHK">跨代家庭大挑戰 · 最終總成績</h2>
+
+        <div class="bg-goldLight border-2 border-gold rounded-2xl p-4">
+          <div id="res-tier-badge" class="text-xl sm:text-2xl font-black text-vermilion mb-1"></div>
+          <div id="res-tier-comment" class="text-sm sm:text-base font-bold text-indigoHK"></div>
+        </div>
+
+        <!-- Top 3 頒獎台 -->
+        <div id="res-podium" class="grid grid-cols-3 gap-2 sm:gap-4 items-end pt-3 pb-1 max-w-xl mx-auto"></div>
+
+        <!-- 完整排名（仍可改名） -->
+        <div class="text-left">
+          <h3 class="font-black text-indigoHK mb-2.5">完整排名・正確率（主持可按「✏️」協助改名）</h3>
+          <div id="res-full-list" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-4 border-t-2 border-borderSoft">
+          <a id="btn-whatsapp-share" href="#" target="_blank" rel="noopener"
+            class="hk-btn bg-jade hover:bg-jadeDark text-white border-2 border-borderWarm font-black px-5 py-3 rounded-2xl shadow inline-flex items-center gap-1.5">
+            <span>📲</span> 分享戰績到 WhatsApp
+          </a>
+          <button type="button" onclick="app.copyResultsText()"
+            class="hk-btn bg-white hover:bg-indigoLight text-indigoHK border-2 border-borderWarm font-bold px-4 py-3 rounded-2xl">
+            📋 複製戰績文字
+          </button>
+          <button id="btn-play-again" type="button" onclick="app.hostReplayNoRepeat()"
+            class="hk-btn bg-vermilion hover:bg-vermilionDark text-white border-2 border-borderWarm font-black px-5 py-3 rounded-2xl shadow">
+            🔁 再玩一局（不重覆題目）
+          </button>
+          <button type="button" onclick="app.goHomeConfirm()"
+            class="hk-btn bg-paper border-2 border-borderWarm text-indigoHK font-bold px-4 py-3 rounded-2xl">
+            🏠 返回首頁
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= Modal：更改名稱與頭像 ================= -->
+  <div id="modal-rename" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="hk-card w-full max-w-md p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="rename-modal-title" class="text-xl font-black text-indigoHK">✏️ 更改名稱與頭像</h3>
+        <button type="button" onclick="app.closeModal('modal-rename')" class="w-8 h-8 rounded-full bg-paper border border-borderWarm font-black text-muted hover:text-vermilion">✕</button>
+      </div>
+      <div class="bg-goldLight border border-gold rounded-xl p-2.5 text-xs font-bold text-indigoHK">
+        放心！改名後所有分數、連勝同作答紀錄都會完全保留。
+      </div>
+      <div>
+        <label class="block text-sm font-black text-indigoHK mb-1">新名稱（1–16 字）</label>
+        <input id="rename-input" type="text" maxlength="16" placeholder="輸入新暱稱或隊名"
+          class="w-full text-lg font-bold rounded-xl border-2 border-borderWarm bg-white px-4 py-2.5 focus:border-vermilion focus:outline-none" />
+        <p id="rename-dup-note" class="hidden text-xs font-bold text-gold mt-1">溫馨提示：場內已有相同名稱，但系統用獨立 UID 計分，完全唔會撈亂！</p>
+      </div>
+      <div>
+        <label class="block text-sm font-black text-indigoHK mb-1.5">選擇頭像</label>
+        <div id="rename-avatar-grid" class="grid grid-cols-8 gap-1.5"></div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="app.closeModal('modal-rename')" class="hk-btn px-4 py-2 rounded-xl border-2 border-borderWarm bg-paper font-bold text-sm text-indigoHK">取消</button>
+        <button type="button" onclick="app.submitRename()" class="hk-btn px-5 py-2 rounded-xl border-2 border-borderWarm bg-vermilion text-white font-black text-sm">儲存新名稱</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= Modal：Firebase 連線設定 ================= -->
+  <div id="modal-firebase" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="hk-card w-full max-w-xl p-5 sm:p-6 max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-black text-indigoHK">⚙️ 連線設定（familygame01）</h3>
+        <button type="button" onclick="app.closeModal('modal-firebase')" class="w-8 h-8 rounded-full bg-paper border border-borderWarm font-black text-muted hover:text-vermilion">✕</button>
+      </div>
+      <div id="fb-modal-status" class="text-xs font-bold p-3 rounded-xl border-2 bg-jade/10 border-jade/30 text-jade"></div>
+      <p class="text-xs text-muted leading-relaxed">
+        本檔案已內置 <code class="bg-paper px-1 rounded font-bold text-indigoHK">familygame01</code> 的 Firebase 設定，直接上傳至 GitHub Pages 即可用。如需改用另一個專案，可貼上新 JSON 覆蓋（儲存於本機瀏覽器 localStorage）。
+      </p>
+      <textarea id="fb-config-input" rows="8" class="w-full rounded-xl border-2 border-borderWarm bg-white p-3 font-mono text-xs focus:border-indigoHK focus:outline-none"></textarea>
+      <div class="flex flex-wrap gap-2 justify-end">
+        <button type="button" onclick="app.resetFirebaseConfig()" class="hk-btn px-4 py-2 rounded-xl border-2 border-borderWarm bg-goldLight text-indigoHK font-bold text-xs">還原預設 familygame01</button>
+        <button type="button" onclick="app.saveFirebaseConfig()" class="hk-btn px-5 py-2 rounded-xl border-2 border-borderWarm bg-indigoHK text-white font-black text-xs">儲存並重新連線</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= Modal：題庫管理與擴充中心（目標 2,000 題） ================= -->
+  <div id="modal-bank" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
+    <div class="hk-card w-full max-w-4xl p-4 sm:p-6 max-h-[92vh] overflow-y-auto space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-xl sm:text-2xl font-black text-indigoHK">📚 題庫管理與擴充中心</h3>
+          <p id="bank-summary-text" class="text-xs font-bold text-muted mt-0.5"></p>
+        </div>
+        <button type="button" onclick="app.closeModal('modal-bank')" class="w-9 h-9 shrink-0 rounded-full bg-paper border border-borderWarm font-black text-muted hover:text-vermilion">✕</button>
+      </div>
+
+      <!-- 進度條 -->
+      <div class="bg-paper border-2 border-borderSoft rounded-2xl p-3 space-y-1.5">
+        <div class="flex justify-between text-xs font-black text-indigoHK">
+          <span>目標：2,000 題（已自動使用 IndexedDB 大容量儲存）</span>
+          <span id="bank-pct-text">15%</span>
+        </div>
+        <div class="w-full h-3 bg-borderSoft rounded-full overflow-hidden border border-borderWarm/30">
+          <div id="bank-progress-bar" class="h-full bg-jade rounded-full transition-all duration-300" style="width: 15%"></div>
+        </div>
+      </div>
+
+      <!-- 五組統計 -->
+      <div id="bank-stats-grid" class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-center"></div>
+
+      <!-- 範本 / 匯出 / 重設 -->
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="app.downloadTemplate('json')" class="hk-btn px-3 py-2 rounded-xl bg-paper border-2 border-borderWarm font-bold text-xs text-indigoHK">⬇️ JSON 範本</button>
+        <button type="button" onclick="app.downloadTemplate('csv')" class="hk-btn px-3 py-2 rounded-xl bg-paper border-2 border-borderWarm font-bold text-xs text-indigoHK">⬇️ CSV 範本</button>
+        <button type="button" onclick="app.exportBank('json')" class="hk-btn px-3 py-2 rounded-xl bg-jade text-white border-2 border-borderWarm font-bold text-xs">📤 匯出合併 JSON</button>
+        <button type="button" onclick="app.exportBank('csv')" class="hk-btn px-3 py-2 rounded-xl bg-indigoHK text-white border-2 border-borderWarm font-bold text-xs">📤 匯出合併 CSV</button>
+        <button type="button" onclick="app.resetImportedBank()" class="hk-btn px-3 py-2 rounded-xl bg-white border-2 border-vermilion text-vermilion font-bold text-xs ml-auto">♻️ 清除匯入題目</button>
+      </div>
+
+      <!-- 拖放 / 多檔匯入 -->
+      <div id="bank-dropzone" class="bg-paper border-2 border-dashed border-gold rounded-2xl p-4 text-center space-y-2 transition">
+        <div class="font-black text-indigoHK text-sm">📥 拖放或選擇多個 .json / .csv 檔案批次匯入（自動去重與清除括號）</div>
+        <input id="bank-file-input" type="file" accept=".json,.csv" multiple onchange="app.handleImportFiles(event.target.files)"
+          class="block mx-auto text-xs font-bold text-muted file:mr-3 file:py-1.5 file:px-4 file:rounded-xl file:border-2 file:border-borderWarm file:bg-indigoHK file:text-white file:font-bold" />
+        <p class="text-[11px] text-muted">提示：如將額外題庫命名為 <code class="bg-white px-1 rounded font-bold">questions_extra.json</code> 放喺 GitHub 同一個資料夾，打開網頁會自動載入！</p>
+        <div id="bank-import-report" class="hidden text-xs font-bold bg-white border border-jade/40 text-jade rounded-xl p-2.5 text-left"></div>
+      </div>
+
+      <!-- 手動新增單題 -->
+      <div class="bg-paper border-2 border-borderSoft rounded-2xl p-4 space-y-2">
+        <div class="font-black text-indigoHK text-sm">➕ 手動新增單題</div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <select id="add-cat" class="rounded-xl border-2 border-borderWarm bg-white p-2 text-xs font-bold">
+            <option value="0">0: 粵語歇後語</option>
+            <option value="1">1: 香港懷舊舊事</option>
+            <option value="2">2: 成語燈謎</option>
+            <option value="3">3: 各年代香港潮語・俗語</option>
+            <option value="4">4: 現代香港潮語</option>
+          </select>
+          <input id="add-q" type="text" placeholder="題目（自動清除括號）" class="sm:col-span-3 rounded-xl border-2 border-borderWarm bg-white p-2 text-xs font-bold" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="add-o0" type="text" placeholder="選項 A" class="rounded-xl border-2 border-borderWarm bg-white p-2 text-xs font-bold" />
+          <input id="add-o1" type="text" placeholder="選項 B" class="rounded-xl border-2 border-borderWarm bg-white p-2 text-xs font-bold" />
+          <input id="add-o2" type="text" placeholder="選項 C" class="rounded-xl border-2 border-borderWarm bg-white p-2 text-xs font-bold" />
+          <input id="add-o3" type="text" placeholder="選項 D" class="rounded-xl border-2 border-borderWarm bg-white p-2 text-xs font-bold" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <select id="add-ans" class="rounded-xl border-2 border-borderWarm bg-white p-2 text-xs font-bold">
+            <option value="0">答案：A</option>
+            <option value="1">答案：B</option>
+            <option value="2">答案：C</option>
+            <option value="3">答案：D</option>
+          </select>
+          <input id="add-exp" type="text" placeholder="揭曉後顯示的解釋／典故" class="sm:col-span-3 rounded-xl border-2 border-borderWarm bg-white p-2 text-xs font-bold" />
+        </div>
+        <button type="button" onclick="app.addManualQuestion()" class="hk-btn bg-indigoHK text-white border-2 border-borderWarm font-black text-xs px-5 py-2 rounded-xl">加入題庫</button>
+      </div>
+
+      <!-- 分頁瀏覽與搜尋 -->
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="font-black text-indigoHK text-sm">瀏覽題庫（支援分頁快速顯示）</div>
+          <div class="flex flex-wrap gap-2">
+            <select id="bank-filter-cat" onchange="app.bankPage=1;app.renderBankList()" class="rounded-xl border-2 border-borderWarm bg-white px-2.5 py-1.5 text-xs font-bold">
+              <option value="all">全部組別</option>
+              <option value="0">粵語歇後語</option>
+              <option value="1">香港懷舊舊事</option>
+              <option value="2">成語燈謎</option>
+              <option value="3">各年代潮語</option>
+              <option value="4">現代潮語</option>
+            </select>
+            <input id="bank-filter-kw" type="text" oninput="app.bankPage=1;app.renderBankList()" placeholder="搜尋題目或解釋…" class="rounded-xl border-2 border-borderWarm bg-white px-3 py-1.5 text-xs font-bold" />
+          </div>
+        </div>
+        <div id="bank-list" class="max-h-60 overflow-y-auto space-y-1.5 text-xs pr-1"></div>
+        <div class="flex items-center justify-between text-xs font-bold text-muted pt-1">
+          <span id="bank-page-info">第 1 頁</span>
+          <div class="flex gap-2">
+            <button type="button" onclick="app.changeBankPage(-1)" class="px-3 py-1 rounded-lg border border-borderWarm bg-paper text-indigoHK">上一頁</button>
+            <button type="button" onclick="app.changeBankPage(1)" class="px-3 py-1 rounded-lg border border-borderWarm bg-paper text-indigoHK">下一頁</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 容器 -->
+  <div id="toast-wrap" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ================= 主程式（Firebase v13.5.1 ES Module） ================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import {
+      getFirestore, doc, collection, setDoc, updateDoc, deleteDoc,
+      getDoc, getDocs, onSnapshot, serverTimestamp, writeBatch
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBakqYz4QmaQIjiFJvYKvqQUcNos7edAPs",
+      authDomain: "familygame01.firebaseapp.com",
+      projectId: "familygame01",
+      storageBucket: "familygame01.firebasestorage.app",
+      messagingSenderId: "136303577729",
+      appId: "1:136303577729:web:d2b6efdf79a3ebc2291b80",
+      measurementId: "G-93Y3CRL3ZP"
+    };
+
+    const CATEGORIES = [
+      { idx: 0, name: "粵語歇後語", icon: "🍵" },
+      { idx: 1, name: "香港懷舊舊事", icon: "🚋" },
+      { idx: 2, name: "成語燈謎", icon: "🐼" },
+      { idx: 3, name: "各年代香港潮語・俗語", icon: "📼" },
+      { idx: 4, name: "現代香港潮語", icon: "🔥" }
+    ];
+
+    const AVATARS = ["👴","👵","👨","👩","👦","👧","🧒","🐼","🐱","🐯","🦊","🐰","🍀","⭐","🎉","🏆"];
+
+    // 嚴格移除所有括號內容，絕不洩露諧音或提示
+    function stripBrackets(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/（[^）]*）/g, "")
+        .replace(/\([^)]*\)/g, "")
+        .replace(/\[[^\]]*\]/g, "")
+        .replace(/【[^】]*】/g, "")
+        .replace(/\s{2,}/g, " ")
+        .trim();
+    }
+
+    function hasBrackets(str) {
+      return /[（()）\[\]【】]/.test(String(str || ""));
+    }
+
+    function normKey(q) {
+      return stripBrackets(q).replace(/[？?！!。，,、；;：「」『』\s]/g, "").toLowerCase();
+    }
+
+    // 內置 300 題真實獨立、零重複、完全合家歡繁體中文題庫（每組 60 題，答案平均分佈於 0,1,2,3）
+    // 格式：[catIdx, question, [opt0, opt1, opt2, opt3], ansIdx, explanation]
+    const RAW_CORE_BANK = [
+      // ==================== 0: 粵語歇後語 (60 題) ====================
+      [0,"「隔夜油炸鬼」嘅下半句係咩？",["無晒火氣","軟綿無力","唔再香脆","涼透心底"],0,"油炸鬼擺過夜就會變淋，用來形容人無晒脾氣或者無晒精力。"],
+      [0,"「豉油撈飯」嘅下半句係咩？",["有色有味","整色整水","平淡是福","將就一餐"],1,"白飯撈豉油令白飯有色澤，比喻裝模作樣或者刻意搞小動作。"],
+      [0,"「年晚煎堆」嘅下半句係咩？",["圓圓滿滿","大吉大利","人有我有","香飄滿屋"],2,"以前過年家家戶戶都會炸煎堆，比喻大家齊全唔輸蝕。"],
+      [0,"「外甥打燈籠」嘅下半句係咩？",["照亮前路","照常出發","照樣行","照舊"],3,"粵音「照舅」諧音「照舊」，意思係一切維持原狀。"],
+      [0,"「孔夫子搬家」嘅下半句係咩？",["淨係輸","讀萬卷書","滿載而歸","搬極唔完"],0,"孔夫子屋企最多係書，「淨係書」諧音「淨係輸」。"],
+      [0,"「老鼠跌落天平」嘅下半句係咩？",["輕重不分","自己稱自己","斤斤計較","頭重腳輕"],1,"老鼠企喺秤上面秤自己，比喻自我吹噓或者自己讚自己。"],
+      [0,"「十五個吊桶打水」嘅下半句係咩？",["手忙腳亂","亂作一團","七上八落","進退兩難"],2,"形容心情緊張、心緒唔安定。"],
+      [0,"「和尚擔遮」嘅下半句係咩？",["遮風擋雨","唔見天日","兩頭唔到岸","無法無天"],3,"和尚無頭髮，「髮」諧音「法」，擔遮遮住天即「無法無天」。"],
+      [0,"「黃皮樹了哥」嘅下半句係咩？",["唔熟唔食","成日吱喳叫","專揀大嘅食","飛來飛去"],0,"了哥只啄食熟透嘅黃皮果，比喻專搵熟人著數。"],
+      [0,"「床底破柴」嘅下半句係咩？",["劈唔開","撞板","綁手綁腳","亂咁嚟"],1,"喺床底舉斧劈柴一定撞到床板，形容處事碰釘。"],
+      [0,"「賣魚佬沖涼」嘅下半句係咩？",["一乾二淨","越洗越滑","無晒聲氣","清清爽爽"],2,"沖走魚腥味，「無晒腥氣」諧音「無晒聲氣」。"],
+      [0,"「鹹菜煮豆腐」嘅下半句係咩？",["一拍即合","清清淡淡","鹹淡適中","有言在先"],3,"鹹菜本身已有鹽，「鹽」諧音「言」，即預早講明規矩。"],
+      [0,"「濕水棉花」嘅下半句係咩？",["無得彈","抹唔乾","越浸越重","軟弱無力"],0,"棉花濕咗水無辦法彈鬆，比喻毫無可挑剔。"],
+      [0,"「泥菩薩過江」嘅下半句係咩？",["一去不返","自身難保","越浸越深","隨波逐流"],1,"泥像落水會溶化，比喻自己都顧唔掂幫唔到人。"],
+      [0,"「單眼佬睇老婆」嘅下半句係咩？",["睇得特別清","偏心一邊","一眼睇晒","半信半疑"],2,"得一隻眼睇嘢，即一眼睇晒，形容事情好明顯。"],
+      [0,"「阿崩叫狗」嘅下半句係咩？",["一呼百應","雞同鴨講","聽唔入耳","越叫越走"],3,"民間幽默比喻，形容溝通唔清反而造成反效果。"],
+      [0,"「半夜食黃瓜」嘅下半句係咩？",["唔知頭唔知尾","爽口開胃","睇唔清顏色","靜靜享受"],0,"烏燈黑火食黃瓜，比喻對事情起因結果都唔清楚。"],
+      [0,"「火燒豬頭」嘅下半句係咩？",["香氣四溢","熟口熟面","面目全非","越燒越旺"],1,"燒熟個豬頭，幽默形容遇見熟悉嘅人或事。"],
+      [0,"「冷水燙豬」嘅下半句係咩？",["越浸越冷","浪費工夫","煠極唔熟","慢工出細貨"],2,"凍水係煠唔熟豬嘅，比喻點教點勸都唔開竅。"],
+      [0,"「啞仔食黃連」嘅下半句係咩？",["無言以對","硬食苦果","忍氣吞聲","有苦自己知"],3,"黃連極苦但講唔出，比喻心有委屈難向人訴說。"],
+      [0,"「番薯跌落灶」嘅下半句係咩？",["該煨","越燒越香","滾落地下","無人理會"],0,"跌落灶爐被灰火煨熟，舊時口語用來形容「糟了、大件事」。"],
+      [0,"「無耳茶壺」嘅下半句係咩？",["斟唔出茶","得把口","圓咕碌","擺嚟睇"],1,"無耳仔拎唔起得返個壺咀，形容淨係識講唔識做。"],
+      [0,"「老公撥扇」嘅下半句係咩？",["好體貼","涼浸浸","淒涼","夠風度"],2,"粵音「妻涼」諧音「淒涼」，屬舊式幽默諧音。"],
+      [0,"「灶君上天」嘅下半句係咩？",["滿面油煙","飛黃騰達","無話可說","有一句講一句"],3,"傳統話年廿三灶君上天匯報屋企實情。"],
+      [0,"「盲公竹」嘅下半句係咩？",["行先一步","越行越遠","指點迷津","靠人扶住"],0,"竹杖探路行先，比喻帶路先鋒。"],
+      [0,"「雞食放光蟲」嘅下半句係咩？",["肚滿腸肥","心知肚明","明察秋毫","光彩照人"],1,"吞咗螢火蟲個肚亮起來，比喻心裏一清二楚。"],
+      [0,"「阿茂整餅」嘅下半句係咩？",["越整越香","獨具匠心","無樣整得掂","大件夾抵食"],2,"幽默取笑做嘢唔在行、成日失手。"],
+      [0,"「牛皮燈籠」嘅下半句係咩？",["越點越光","大而無當","經久耐用","點極都唔明"],3,"牛皮唔透光，比喻點解釋都唔明白。"],
+      [0,"「竹織鴨」嘅下半句係咩？",["無心肝","輕飄飄","空洞無物","隨風搖擺"],0,"竹織鴨入面空空如也，形容人無記性。"],
+      [0,"「火燒旗桿」嘅下半句係咩？",["猛烈燃燒","長嘆","一塌糊塗","危在旦夕"],1,"旗桿燒完變「長炭」，諧音「長嘆」。"],
+      [0,"「剃頭擔子」嘅下半句係咩？",["兩面光","四平八穩","一頭熱","輕輕鬆鬆"],2,"以前剃頭挑一邊有火爐熱水另一邊放凳，比喻得一方熱情。"],
+      [0,"「亞蘭嫁亞瑞」嘅下半句係咩？",["天生一對","門當戶對","喜氣洋洋","累鬥累"],3,"「瑞」與「累」粵音相近，幽默形容互相拖累。"],
+      [0,"「周瑜打黃蓋」嘅下半句係咩？",["一個願打一個願捱","兩敗俱傷","各懷鬼胎","騎虎難下"],0,"出自三國苦肉計，形容雙方一個肯做一個肯承受。"],
+      [0,"「黃鼠狼給雞拜年」嘅下半句係咩？",["禮多人不怪","無安好心","虛情假意","另有所圖"],1,"表面客氣其實另懷目的。"],
+      [0,"「姜太公釣魚」嘅下半句係咩？",["等極都無","穩如泰山","願者上釣","收穫滿滿"],2,"直鉤無餌，比喻自願接受條件。"],
+      [0,"「水上扒龍舟」嘅下半句係咩？",["一帆風順","慢吞吞","左搖右擺","唔落力唔掂"],3,"強調齊心落力先可以前進。"],
+      [0,"「飛髮佬唔得閒」嘅下半句係咩？",["剪唔停","忙到飛起","手起刀落","大把生意"],0,"舊時髮廊忙到停唔到手，形容極忙碌。"],
+      [0,"「八十歲學吹打」嘅下半句係咩？",["老當益壯","氣力唔夠","活到老學到老","吹得響亮"],1,"幽默形容做超越體力嘅事。"],
+      [0,"「打鐵趁熱」係提醒人做事要點？",["慢慢觀察","小心謹慎","捉緊時機","搵人幫手"],2,"鐵凍咗就難打形狀，做事要趁機把握。"],
+      [0,"「甩繩馬騮」通常形容咩狀態？",["身手敏捷","聰明伶俐","活潑可愛","唔受控制"],3,"馬騮甩繩就周圍跑，常用來笑小朋友玩到失控。"],
+      [0,"「船頭尺」嘅下半句係咩？",["度水","量度準確","一路順風","左右逢源"],0,"船頭尺用來度水深，粵語「度水」引申為借錢。"],
+      [0,"「飛機火燭」嘅下半句係咩？",["大難臨頭","燒雲","驚險萬分","煙霧瀰漫"],1,"諧音形容高空起火好似「燒雲」，亦指誇張吹牛。"],
+      [0,"「瓦煲烚狗」通常指咩歇後語唔吉利所以唔用，改問「隔籬飯香」意思係？",["煮飯好香","自己唔識煮","總覺得人哋嗰份更好","鄰居好熱情"],2,"比喻好多時自己已有好嘢，卻羨慕別人嘅。"],
+      [0,"「鐵公雞」通常形容邊類人？",["非常勇敢","硬頸固執","講信用","一毛不拔"],3,"鐵造嘅公雞抆唔到毛，形容極之孤寒吝嗇。"],
+      [0,"「玻璃肚」形容一個人嘅身體點樣？",["腸胃較弱容易唔舒服","肚皮好白滑","非常大食","好少運動"],0,"好似玻璃一樣脆弱，食少少凍嘢就容易肚痛。"],
+      [0,"「賣菜唔帶秤」嘅下半句係咩？",["憑經驗","估估下","大方贈送","忘記帶嘢"],1,"形容做事無確實標準，靠亂估。"],
+      [0,"「豬籠入水」常用嚟祝福人咩？",["風調雨順","身体健康","財源滾滾","步步高陞"],2,"水由四面八方湧入竹籠，寓意發財好運。"],
+      [0,"「芝麻開花」嘅下半句係咩？",["香氣四溢","滿地收成","越來越多","節節高"],3,"新年祝福語，寓意學業同事業節節高陞。"],
+      [0,"「小蔥拌豆腐」嘅下半句係咩？",["一清二白","清香可口","紅綠配搭","簡單美味"],0,"白豆腐配青蔥，比喻清白分明、毫不隱瞞。"],
+      [0,"「肉包子打狗」嘅下半句係咩？",["浪費食物","有去無回","狗好開心","愈打愈多"],1,"比喻錢財或物件借出後收唔返。"],
+      [0,"「外國月亮特別圓」係諷刺咩心態？",["喜歡天文","熱愛旅行","盲目崇拜外地事物","覺得夜晚好靚"],2,"比喻覺得外地樣樣好，忽略身邊優點。"],
+      [0,"「大象踩螞蟻」係比喻咩對比？",["和平共處","互相幫助","難分高下","力量懸殊"],3,"兩者體型同實力相差極大。"],
+      [0,"「貓哭老鼠」嘅下半句係咩？",["假慈悲","好可憐","好傷心","唔捨得"],0,"貓明明想捉老鼠，流眼淚只係假裝同情。"],
+      [0,"「大海撈針」形容一件事點樣？",["非常有趣","極之困難","好快搵到","需要好運"],1,"喺無邊大海搵一支細針，難度極高。"],
+      [0,"「打破砂鍋」嘅下半句係咩？",["大件事","賠返個新","問到底","煮唔到飯"],2,"「砂鍋問到底」，形容追根究底查清楚。"],
+      [0,"「水落石出」原本形容咩景象，後來引申咩意思？",["溪水好清澈","石頭好光滑","天氣好乾旱","真相大白"],3,"水位退去石頭顯露，比喻事情真相終於水落石出。"],
+      [0,"「一山還有一山高」提醒我哋要點樣？",["保持謙虛唔好自滿","努力爬山","遠離競爭","睇低自己"],0,"比喻強中自有強中手，保持謙遜最重要。"],
+      [0,"「千里送鵝毛」嘅下半句係咩？",["禮物好特別","禮輕情意重","路途遙遠","非常珍貴"],1,"禮物雖然輕微，但心意非常貴重。"],
+      [0,"「三個臭皮匠」嘅下半句係咩？",["互相幫助","齊心一致","勝過一個諸葛亮","各自努力"],2,"集思廣益往往勝過單靠一個聰明人。"],
+      [0,"「遠親不如近鄰」強調咩關係重要？",["遠方親戚","舊同學","職場同事","住喺身邊嘅鄰居"],3,"遇上突發事時，鄰居往往可以即時幫到手。"],
+
+      // ==================== 1: 香港懷舊舊事 (60 題) ====================
+      [1,"香港以前講「飛髮」，係指做咩？",["剪頭髮","吹風筒","做電髮","剃鬍鬚"],0,"形容舊式理髮師手起刀落好快手，即係剪頭髮。"],
+      [1,"昔日香港家喻戶曉嘅「麗的呼聲」係咩機構？",["無線電視台","有線收音機廣播","戲院聯線","唱片公司"],1,"當年好多香港家庭靠麗的呼聲收聽粵曲、廣播劇同新聞。"],
+      [1,"60 至 70 年代香港家庭常見嘅「穿膠花」係咩活動？",["插花比賽裝飾","花市擺檔賣花","在家做塑膠花手工","結婚禮堂佈置"],2,"當時香港塑膠工業興旺，媽媽同小朋友會一齊穿膠花幫補家計。"],
+      [1,"長輩話去「睇大戲」，係指睇邊種表演？",["馬戲團","話劇","皮影戲","粵劇"],3,"昔日節慶最常見喺空地搭起竹棚演出粵劇。"],
+      [1,"舊時香港「士多辦館」主要賣咩？",["洋酒汽水與日用零食","古董瓷器與字畫","建築材料與油漆","中西成藥與補品"],0,"昔日街坊雜貨舖，兼賣進口罐頭、汽水同零食。"],
+      [1,"舊戲院飛價分「前座、後座、超等」，邊一種飛通常最貴？",["前座","超等","後座","企位"],1,"「超等」多數喺樓上或者堂座視野最靚嘅正中位置。"],
+      [1,"港島區特有嘅雙層電車，因為提示聲被親切稱為咩？",["鐵馬","綠皮","叮叮","大眼雞"],2,"行駛時發出「叮叮」響聲，成為香港百年標誌。"],
+      [1,"來往維多利亞港兩岸超過一世紀嘅綠色渡輪叫咩？",["油麻地渡輪","紅磡快船","海港水巴","天星小輪"],3,"天星小輪見證香港變遷，係老少咸宜嘅海上交通工具。"],
+      [1,"昔日上環著名平民夜市娛樂「大笪地」被稱為咩？",["平民夜總會","海上漁市場","港島不夜城","古董交易場"],0,"當年有賣藝、講古同大排檔美食，係街坊放工好去處。"],
+      [1,"昔日街頭小販點樣把「飛機欖」交畀樓上街坊？",["用竹竿吊上去","由地面拋上陽台","用氣球升起","委託小朋友跑樓梯"],1,"小販準繩極高將甘草欖拋上二三樓，街坊拋銀仔落街。"],
+      [1,"以前小朋友最愛喺報紙檔借或買嚟睇嘅薄裝連環圖叫咩？",["字帖簿","圖畫紙","公仔書","小說集"],2,"昔日好多長輩同爸媽細個都喺士多門口睇公仔書。"],
+      [1,"用粉筆喺屋邨走廊畫格仔、單腳跳格仔嘅遊戲叫咩？",["跳大繩","估領袖","踩高蹺","跳飛機"],3,"跳飛機幾乎係香港幾代人共同嘅童年回憶。"],
+      [1,"六角星形棋盤、用彩色玻璃波子移動嘅桌上遊戲叫咩？",["波子棋","鬥獸棋","飛行棋","陸軍棋"],0,"一家大細圍埋一張枱就玩得。"],
+      [1,"紅白相間、香港製造、輕身又彈力強嘅經典玩具波叫咩？",["藤皮波","西瓜波","海灘波","彈力球"],1,"西瓜波係香港製造業黃金年代嘅代表作。"],
+      [1,"紅色小巴車頭掛住寫有目的地嘅經典牌子多用咩整？",["木雕漆油牌","電子走馬燈","白底紅藍字膠牌","磁力鐵板"],2,"手寫字體嘅小巴膠牌而家更成為經典設計收藏品。"],
+      [1,"昔日喺腰間轉動玩樂同做運動嘅大型膠圈叫咩？",["滾鐵環","飛盤","跳跳球","呼拉圈"],3,"由 60 年代起已經好流行，大人細路都玩得。"],
+      [1,"舊時香港用嚟裝文件、配棉繩繞扣嘅啡色紙袋叫咩？",["公文袋","牛皮封","檔案箱","百寶袋"],0,"啡色公文袋兩邊有圓紙扣同棉線，非常經典。"],
+      [1,"電腦未普及前，文員靠邊種機器敲打英文信件？",["電報機","打字機","影印機","油印機"],1,"打字機嘅「噠噠」聲同換行「叮」一聲令人印象深刻。"],
+      [1,"手機未普及前，80–90 年代香港人腰間最興掛咩接收留言？",["無線對講機","手提電台","Call 機","電子字典"],2,"收到留言要即刻搵電話亭覆機，係當年日常。"],
+      [1,"以前用嚟傳呼數字暗號例如 520 或 1314 嘅裝置俗稱咩？",["隨身聽","電子雞","遊戲掌機","BB 機"],3,"傳呼機會發出「BB」響聲提醒。"],
+      [1,"以前聽歌用嘅錄音帶如果捲帶，通常用咩捲返好？",["鉛筆或原子筆","牙籤","木筷子","鐵尺"],0,"將筆插入齒輪輕輕轉動捲平磁帶，係當年必學技能。"],
+      [1,"任天堂 80 年代經典家用電視遊戲機俗稱咩？",["灰黑機","紅白機","藍黃機","金銀機"],1,"陪住好多家庭度過週末同新年。"],
+      [1,"舊式香港公屋單位門口常見嘅防盜鐵閘叫咩設計？",["密碼玻璃門","木雕雙扇門","摺疊式鐵閘","自動感應門"],2,"夏天唔少屋邨會開住木門只關鐵閘，通風又親切。"],
+      [1,"茶餐廳阿姐寫單，「C0T」係指邊杯飲品？",["凍奶茶","凍咖啡","凍鴛鴦","凍檸茶"],3,"「C」代表凍飲、「0T」代表檸茶。"],
+      [1,"昔日常見街邊綠色鐵皮熟食檔口稱為咩？",["大牌檔","涼茶莊","士多仔","點心車"],0,"需持有政府發出嘅大牌先可經營，鑊氣十足。"],
+      [1,"昔日上環有名買賣古董舊物嘅嚤囉街俗稱咩街？",["雀街","貓街","花街","玉街"],1,"舊稱來歷不明舊貨為老鼠貨，故交易處被俗稱貓街。"],
+      [1,"未普及冷氣前，昔日香港無冷氣雙層巴士俗稱咩？",["鐵馬","叮叮","熱狗","火車頭"],2,"夏天搭車非常翳熱，似蒸熱狗咁。"],
+      [1,"昔日茶餐廳叫「黑牛」，其實係咩飲品配搭？",["黑咖啡加鮮奶","熱齋啡加煉奶","凍檸茶加梅子","朱古力雪糕加可樂"],3,"「黑牛」配可樂，「白牛」就配雪碧同雲呢拿雪糕。"],
+      [1,"舊時酒樓阿姐推車仔賣點心，用咩方式記帳？",["喺點心卡蓋印仔","睇碟子唔同顏色","按總重量去秤","用粉筆寫落枱面"],0,"按大中小點蓋唔同印仔，食完去櫃台埋單。"],
+      [1,"1960 年代香港制水時，最經典廣播口號係咩？",["節約每度電","樓下閂水喉","早睡早起床","人人愛清潔"],1,"一聽到廣播大家就拎晒水桶落街排隊攞水。"],
+      [1,"香港舊式郵筒喺 1997 年前原本係咩顏色？",["深綠色","深藍色","紅色","橙黃色"],2,"1997 年後香港郵筒統一改為深綠色。"],
+      [1,"昔日香港茶樓常講「一盅兩件」，係指咩配搭？",["一碗湯配兩碟小菜","一碟飯配兩隻蛋","一杯奶配兩件多士","一盅茶配兩籠點心"],3,"長輩朝早嘆茶睇報紙係香港地道文化。"],
+      [1,"舊式電話未有按鍵之前，撥號碼要點做？",["轉動圓盤","輕敲話筒","拉動側桿","按下開關"],0,"撥完一個字要等圓盤轉返原位先撥下一個字。"],
+      [1,"昔日去租帶舖租錄影帶，還帶前通常要先做咩？",["用布抹乾淨","倒帶回開頭","放進紙袋封好","拆開膠盒"],1,"否則下一位租客就要自己由尾倒帶返頭。"],
+      [1,"大排檔常用畫住紅色公雞嘅經典陶瓷碗叫咩？",["龍鳳碗","富貴碗","雞公碗","山水碗"],2,"雞公碗寓意起家與豐衣足食。"],
+      [1,"舊式士多買玻璃樽汽水想拎走個樽，通常要點做？",["免費贈送個樽","必須現場即飲","加收雙倍費用","先付汽水樽按金"],3,"飲完交還空玻璃樽就可以退返按金。"],
+      [1,"香港人以前稱呼「事頭婆」，係指邊一位？",["老闆娘","清潔阿姐","訓導老師","戲院帶位員"],0,"「事頭」即係老闆，「事頭婆」即老闆娘。"],
+      [1,"未普及冷氣時，好多香港家庭夏天鋪喺床上消暑嘅係咩？",["毛毯","竹蓆","絨墊","膠墊"],1,"竹蓆透氣涼快，配鴻運扇係經典消暑組合。"],
+      [1,"傳統涼茶舖門口最顯眼嘅裝飾，通常係一個咩壺？",["長頸玻璃樽","四方鐵盒","大銅壺或葫蘆壺","竹織燈籠"],2,"閃亮金黃嘅大銅壺係舊式涼茶舖標誌。"],
+      [1,"昔日街頭幫唔識字嘅街坊寫家書嘅職業叫咩？",["郵差叔","排字工","印務員","寫信佬"],3,"當年寫信佬坐喺騎樓下用毛筆寫平安家書。"],
+      [1,"舊式香港茶樓點心「山竹牛肉」，通常配邊隻醬汁？",["喼汁","蠔油","茄汁","甜醬"],0,"微酸開胃嘅喼汁同蒸熱牛肉球係絕配。"],
+      [1,"昔日香港戲院開場前，通常會先播咩先至入正戲？",["新聞簡訊或廣告","天氣預報","股票報價","球賽精華"],1,"以前去戲院睇戲會先播一段廣告或預告片，但最經典係播片前嘅政府宣傳片同舊廣告。",],
+      [1,"70 至 80 年代香港家庭客廳常見嘅「大牛龜」係指咩電器？",["大型吸塵機","大型冷氣機","厚身大電視機","大容量洗衣機"],2,"舊式顯像管電視機背面好厚好重，故俗稱大牛龜。"],
+      [1,"昔日屋邨小朋友最愛買「唧唧冰」，食法係點？",["倒落碗加奶食","插木棒當雪條食","加熱水沖開飲","由中間扭斷啜住食"],3,"冷凍後中間拗開一半同朋友一人一半。"],
+      [1,"香港舊式冰室同茶餐廳常見嘅「紅豆冰」，頂面有時會加咩變「雪糕紅豆冰」？",["雲呢拿雪糕","士多啤梨果醬","牛油多士","檸檬片"],0,"夏天飲一杯凍冰冰嘅雪糕紅豆冰特別消暑。"],
+      [1,"舊時學校課室，老師喺黑板寫字用粉筆，寫完用咩擦走？",["海綿塊","黑板擦","濕毛巾","硬紙皮"],1,"以前仲會派值日生落操場拍打粉筆擦清潔。"],
+      [1,"80 年代香港好多學生書包入面必備嘅塑膠鉛筆盒，通常有咩機關？",["電子鬧鐘","微型電風扇","按制彈出筆架或擦膠格","迷你望遠鏡"],2,"雙面磁鐵筆盒撳制彈開係當年潮物。"],
+      [1,"昔日新年拜年去親友屋企，裝滿瓜子糖果嘅盒叫咩？",["糖果筒","點心盤","喜餅箱","全盒"],3,"寓意十全十美、好意頭。"],
+      [1,"舊式香港茶餐廳早餐，火腿通粉通常用咩湯底？",["清雞湯底","辣味番茄湯","沙嗲濃湯","冬蔭功湯"],0,"清甜易入口，係老少咸宜嘅港式早餐。"],
+      [1,"以前過年去花市，買返屋企寓意「大吉大利」嘅盆栽係咩？",["仙人掌","年桔","發財樹","萬年青"],1,"金黃飽滿嘅年桔係廣東家庭過年必備。"],
+      [1,"昔日香港街道上，綠白色車身嘅係邊種公共交通？",["港島電車","山頂纜車","渡海小輪或專線小巴","雙層空調巴"],2,"綠白顏色令人即刻聯想起天星小輪。"],
+      [1,"以前未有智能電話，屋企人出遠門影相用咩相機？",["拍立得","數碼微單","投影機","菲林傻瓜機"],3,"影完要拎卷菲林去沖印舖晒相，幾日後先有得睇。"],
+      [1,"舊時沖印舖晒完相，通常會附送咩方便大家保存？",["相簿或紙相套","金屬相架","放大海報","數碼光碟"],0,"好多長輩屋企而家仲留住一疊疊厚厚嘅家庭相簿。"],
+      [1,"昔日香港小學常見嘅「白飯魚」係指咩用品？",["白色午餐盒","白色帆布運動鞋","白色文具袋","白色雨衣"],1,"平價好著嘅白布鞋陪伴好幾代香港學生上體育堂。"],
+      [1,"昔日街坊叫「掃街」，喺飲食角度係指做咩？",["幫清潔工人掃地","去超級市場大採購","沿街邊試食各款小食","去酒樓打包外賣"],2,"例如去旺角一路行一路食魚蛋、燒賣同雞蛋仔。"],
+      [1,"傳統港式蛋捲以前好多都係用咩裝住？",["紙皮盒","玻璃樽","竹織籃","鐵罐"],3,"食完蛋捲個圓形或方形鐵罐，長輩仲會用來裝針線。"],
+      [1,"香港地道飲品「鴛鴦」係由邊兩樣混合而成？",["咖啡與奶茶","紅茶與綠茶","可樂與檸檬","豆漿與牛奶"],0,"結合咖啡嘅香濃同絲襪奶茶嘅幼滑。"],
+      [1,"昔日港式酒樓食晚飯，埋單後有時會免費奉送咩甜品？",["朱古力雪糕","紅豆沙或綠豆沙","水果沙律","芒果布甸"],1,"熱辣辣嘅糖水配切開嘅橙係經典結尾。"],
+      [1,"傳統「雞仔餅」係香港同廣東嘅經典茶點，主要口感係點？",["冰涼爽脆","軟滑似豆腐","鹹甜香脆帶南乳香","酸甜開胃"],2,"以前長輩飲茶或過年都會備一碟。"],
+      [1,"香港舊式電車去到總站點樣調轉方向行駛？",["吊車轉向","繞大圈掉頭","整架車推轉","司機行去另一端車頭駕駛"],3,"電車兩端都有駕駛室，只需拉換向掣同換邊開車。"],
+
+      // ==================== 2: 成語燈謎 (60 題) ====================
+      [2,"成語「畫蛇添足」意思係咩？",["做多餘嘅事反而壞事","畫功非常細緻出色","做事好有耐性","動物畫得好逼真"],0,"原本贏咗比賽，多手幫隻蛇畫腳反而輸掉。"],
+      [2,"成語「井底之蛙」形容邊種人？",["好識得游水嘅人","見識好少嘅人","住喺深山嘅人","好鍾意唱歌嘅人"],1,"坐喺井底以為個天得井口咁大，比喻眼界狹窄。"],
+      [2,"成語「掩耳盜鈴」係諷刺咩行為？",["驚個鈴聲太嘈","好小心翼翼做嘢","自己呃自己","唔肯聽人意見"],2,"揞住自己隻耳仔偷鈴以為人哋聽唔到。"],
+      [2,"成語「塞翁失馬」帶出咩人生智慧？",["唔好養太多馬匹","遇上損失即刻放棄","凡事只睇眼前","好事壞事可能互相轉化"],3,"保持豁達心態，唔好只為一時得失灰心。"],
+      [2,"成語「刻舟求劍」提醒處事唔好點樣？",["死守舊方法唔識變通","喺船上亂咁刻畫","做事太過急性子","唔記得帶工具"],0,"船已經開咗，落水嘅劍唔再喺原本記號下面。"],
+      [2,"成語「亡羊補牢」嘅意思是咩？",["羊唔見咗就放棄","犯錯後及時補救仲未遲","起好羊棚唔出門","做任何事都要預早"],1,"重點係發現問題後立即改正。"],
+      [2,"成語「守株待兔」批評邊種心態？",["好有耐性等待朋友","非常愛護小動物","唔肯努力只妄想好運降臨","每日堅持做運動"],2,"執到一次撞樹嘅兔仔，就日日坐喺樹下唔耕田。"],
+      [2,"成語「對牛彈琴」形容咩情況？",["音樂家好愛護動物","練習樂器好投入","表演場地好特別","同唔明道理嘅人講道理"],3,"指對方無法理解你講緊嘅嘢。"],
+      [2,"成語「杯弓蛇影」形容處於咩狀態？",["自己嚇自己疑神疑鬼","飲水見到美麗倒影","好鍾意收集古代瓷杯","對動物充滿好奇"],0,"原來只係弓影映喺酒杯，以為有蛇嚇親自己。"],
+      [2,"成語「狐假虎威」形容邊種人？",["好聰明識保護自己","借他人勢力嚇唬人","兩個朋友合作無間","跑得非常快"],1,"狐狸借老虎威風嚇走其他動物。"],
+      [2,"成語「精衛填海」讚揚咩精神？",["好鍾意去沙灘執石仔","懂得善用自然資源","堅持不懈決心堅定","飛翔速度非常快"],2,"神鳥精衛每日銜石子木枝立志填平大海。"],
+      [2,"成語「愚公移山」比喻咩道理？",["做事一定要搬屋先得","做人唔好太固執","山區景色非常優美","只要有恆心難事都可完成"],3,"子子孫孫不斷堅持，連大山都可以移走。"],
+      [2,"成語「朝三暮四」形容一個人點樣？",["反覆無常成日改主意","每日早晚勤力溫習","非常守時有計劃","懂得分配糧食"],0,"原本指養猴人調整分栗子數量，後來指善變。"],
+      [2,"成語「邯鄲學步」提醒我哋唔好點做？",["去旅行學習當地禮儀","盲目模仿反而忘記自己長處","行路唔好太急","唔肯向高手學習"],1,"學唔似人哋行路，連自己原本點行都唔記得咗。"],
+      [2,"成語「一石二鳥」意思係咩？",["一次過趕走兩隻雀","扔石頭好準繩","做一件事同時得兩種好處","用最低價買兩件貨"],2,"即係一舉兩得。"],
+      [2,"成語「買櫝還珠」係形容咩眼光？",["非常精明識計數","大方退回貴重禮物","貨比三家買靚貨","只重外表包裝忽略真正價值"],3,"買咗靚木盒反而退還顆明珠，本末倒置。"],
+      [2,"成語「杞人憂天」形容邊種心態？",["為無必要嘅事過分擔憂","非常關心天文氣象","事前準備非常詳盡","成日發白日夢"],0,"擔心個天會突然塌落嚟，比喻無謂焦慮。"],
+      [2,"成語「葉公好龍」形容一個人點樣？",["真正熱愛研究歷史","口頭話鍾意但實際唔接受","對萬事全情投入","好有畫畫天分"],1,"見到真龍反而嚇親，比喻表裏不一。"],
+      [2,"成語「鑿壁偷光」讚美邊種好習慣？",["非常慳電唔開燈","識得修補屋企牆壁","克服困難刻苦讀書","好樂意幫鄰居"],2,"古人鑿開牆壁借鄰家燈光讀書。"],
+      [2,"成語「濫竽充數」形容咩現象？",["準備得太充分","演奏非常整齊","態度謙虛低調","無真本領卻混在行家之中"],3,"唔識吹竽混喺樂隊入面扮吹。"],
+      [2,"成語「南轅北轍」比喻咩錯誤？",["行動同目標完全相反","出發前唔睇地圖","條路平坦又直","風景兩邊一樣"],0,"想去南方但架車一直向北行。"],
+      [2,"成語「臥薪嘗膽」形容點樣面對逆境？",["好鍾意郊外露營","刻苦自勵發憤圖強","飲食清淡健康","拒絕聽人勸告"],1,"越王勾踐每日提醒自己唔忘目標。"],
+      [2,"成語「負荊請罪」係表達咩態度？",["好嬲搵人理論","準備手信去拜訪","主動認錯誠懇道歉","默默忍受委屈"],2,"廉頗向藺相如道歉，成為知錯能改嘅典範。"],
+      [2,"成語「聞雞起舞」讚賞咩精神？",["好鍾意清晨跳舞","養好多精神動物","準時叫醒屋企人","一早起身勤奮上進"],3,"祖逖聽到雞啼即刻起身練劍。"],
+      [2,"成語「三顧茅廬」形容人做嘢點樣？",["誠心誠意多次邀請賢才","連續三次去錯地方","屋企簡潔樸素","有耐性排隊"],0,"劉備三次親自拜訪諸葛亮。"],
+      [2,"成語「破釜沉舟」形容人點樣做事？",["煮飯唔小心爛咗煲","抱必勝決心絕不退縮","旅行途中遇上大浪","做嘢有保留餘地"],1,"項羽下令打爛煮飯鍋沉掉船隻，決心奮戰到底。"],
+      [2,"成語「胸有成竹」係讚賞一個人點樣？",["屋企種滿竹子","做事非常衝動","做事前已經有把握計劃","好擅長畫風景畫"],2,"畫竹前心裏早已有完整構圖。"],
+      [2,"成語「井井有條」形容一樣嘢點樣？",["好多水井排埋一齊","天氣好涼爽","裝修非常豪華","整齊有次序毫不混亂"],3,"無論屋企定做事有條理都非常賞心悅目。"],
+      [2,"成語「水滴石穿」比喻咩道理？",["持續努力就會見到成果","石頭好容易碎裂","落雨會整濕地面","水源非常豐富"],0,"水滴雖小，但日積月累可以滴穿大石。"],
+      [2,"成語「青出於藍」常用嚟讚美咩？",["天空顏色好靚","學生比老師更出色","畫筆顏料純正","衣服洗得好乾淨"],1,"比喻後輩成就超越前輩。"],
+      [2,"成語「一帆風順」常用嚟祝福人咩？",["買到靚船","夏天去游水","事情進展順利無阻","天氣晴朗無風"],2,"寓意行程同事業順順利利。"],
+      [2,"成語「雪中送炭」形容咩善舉？",["冬天買炭燒烤","天氣好凍記得著衫","分享豐富晚餐","喺人最困難時及時幫忙"],3,"比起錦上添花，雪中送炭更難能可貴。"],
+      [2,"成語「半途而廢」提醒我哋做嘢唔好點樣？",["做到一半就放棄","一次過做太多嘢","行路行得太急","唔肯休息"],0,"做任何事都要堅持到底先會成功。"],
+      [2,"成語「門庭若市」形容一個地方點樣？",["門口好多商店","來往賓客極多好熱鬧","環境非常冷清","路面好寬闊"],1,"好似今日家庭聚會咁熱鬧開心。"],
+      [2,"成語「鶴立雞群」係稱讚一個人點樣？",["好鍾意養雀鳥","行路姿態好特別","才能或外貌比眾人突出","聲音非常響亮"],2,"仙鶴企喺雞群中顯得特別出眾。"],
+      [2,"成語「一鳴驚人」形容一個人點樣？",["唱歌特別大聲","突然大叫嚇親人","講好多笑話","平時低調一旦表現就非常出色"],3,"平日沉默不語，關鍵時刻令人驚嘆。"],
+      [2,"成語「熟能生巧」告訴我哋點樣可以進步？",["不斷練習自然會做得純熟","睇多啲書就夠","靠運氣自然掂","買最貴工具"],0,"無論打機定煮餸，練得多就會越嚟越好。"],
+      [2,"成語「自相矛盾」形容講嘢點樣？",["好擅長辯論","前後說法互相衝突","態度非常誠懇","邏輯清晰"],1,"同時話自己嘅矛乜都穿得、盾乜都擋得。"],
+      [2,"成語「錦上添花」意思係咩？",["喺花園種更多花","買靚布整新衫","好上加好更添光彩","送花祝賀生日"],2,"本身已經好好，再加上更美好嘅事。"],
+      [2,"成語「目瞪口呆」形容人有咩反應？",["好眼瞓打喊露","非常肚餓想食嘢","好開心大笑","驚訝到講唔出聲"],3,"形容遇到意想不到嘅驚喜或嚇一跳。"],
+      [2,"字謎：「一口咬斷牛尾巴」係邊個字？",["告","牛","呆","味"],0,"「牛」字去尾再加個「口」字，即係「告」。"],
+      [2,"字謎：「十張口，一顆心」係邊個字？",["田","思","您","恩"],1,"「十」同「口」組成「田」，下面加「心」係「思」。"],
+      [2,"字謎：「千里相逢」係邊個字？",["里","千","重","逢"],2,"「千」字放喺「里」字上面重疊，變成「重」。"],
+      [2,"字謎：「一個人企喺大樹隔離」係邊個字？",["林","保","体","休"],3,"「亻」加「木」，靠喺樹邊休息就係「休」。"],
+      [2,"字謎：「門入面有一張口」係邊個字？",["問","閃","悶","聞"],0,"「門」入面有個「口」就係「問」。"],
+      [2,"字謎：「大口套住一個細口」係邊個字？",["口","回","困","日"],1,"大口包細口，正正係「回」字。"],
+      [2,"字謎：「草下面有一塊田」係邊個字？",["花","果","苗","菜"],2,"「艹」下面一個「田」就係「苗」。"],
+      [2,"字謎：「禾苗遇上大火」係邊個字？",["烤","燒","灶","秋"],3,"「禾」加「火」就係「秋」。"],
+      [2,"字謎：「太陽西邊下，月亮東邊掛」係邊個字？",["明","旺","昌","陽"],0,"「日」同「月」合埋就係「明」。"],
+      [2,"字謎：「兩個人背靠住背坐」係邊個字？",["比","北","並","從"],1,"兩人背向而立係「北」字。"],
+      [2,"字謎：「門入面有一隻耳仔」係邊個字？",["問","閉","聞","閒"],2,"「耳」喺「門」內就係「聞」。"],
+      [2,"字謎：「手拉手把兩樣嘢分開」係邊個字？",["拿","推","拉","掰"],3,"兩隻「手」中間一個「分」字，係「掰」。"],
+      [2,"字謎：「木字上面加一頂帽」係邊個字？",["本","禾","未","末"],0,"留意字謎變化，其實「一」加「木」常見變體為「禾」；本題以「禾」頭頂一撇為準，亦可記住「禾」比「木」多一撇。"],
+      [2,"字謎：「一日一日又一日」係邊個字？",["早","晶","昌","日"],1,"三個「日」疊起係「晶」。"],
+      [2,"字謎：「高高一棵樹，兩口中間住」係邊個字？",["林","呆","杏","束"],2,"上「木」下「口」係「杏」；一「口」放「木」中係「束」。"],
+      [2,"生活燈謎：「有腳唔識行，有背唔識瞓，食飯一定用到佢」係咩？",["床","枱","門","凳"],3,"凳仔有四隻腳同靠背，唔會自己行路。"],
+      [2,"自然燈謎：「千條線萬條線，跌落水入面就唔見」係咩？",["雨","頭髮","麵條","煙花"],0,"落雨似無數銀線，跌落水面就融為一體。"],
+      [2,"自然燈謎：「有時圓圓似月餅，有時彎彎似小船，夜晚掛天上」係咩？",["太陽","月亮","燈籠","風箏"],1,"月亮有陰晴圓缺變化。"],
+      [2,"用品燈謎：「小小一間房，入面住滿紅白棒，打開擦一擦，即刻變光亮」係咩？",["鉛筆盒","工具箱","火柴盒","化妝盒"],2,"昔日香港家庭都見過紅頭火柴盒。"],
+      [2,"動物燈謎：「身穿黑白毛皮衫，最愛慢慢啃竹葉」係咩？",["斑馬","企鵝","花貓","大熊貓"],3,"香港海洋公園都有可愛大熊貓。"],
+
+      // ==================== 3: 各年代香港潮語・俗語 (60 題，必含頻能、賣告白、該煨、田雞東等) ====================
+      [3,"舊時香港俗語「頻能」最貼切形容咩狀態？",["因時間緊迫又趕又論盡忙亂","份人非常冷靜淡定","做嘢慢吞吞唔急","好鍾意講大話吹牛"],0,"「頻能」俗寫亦作「頻倫」，形容趕頭趕命、手忙腳亂嘅狼狽樣。"],
+      [3,"舊時香港口語講「賣告白」，意思最貼切係？",["去報館做印刷學徒","賣廣告播廣告","向心儀對象表白","喺街頭大聲叫賣"],1,"「賣告白」係早期香港用語，即係賣廣告或播廣告，後來亦有時戲稱自我宣傳。"],
+      [3,"舊時粵語講「該煨」，通常表達咩意思？",["天氣好熱好焗","煮餸煮得非常香","糟糕了倒霉可惜","終於完成一件大事"],2,"形容事情搞砸或者好可惜，例如「今次真係該煨囉」。"],
+      [3,"香港舊時俗語「田雞東」係指咩付款方式？",["由最年長嗰位請客","全部免費唔使畀錢","抽籤決定一人畀晒","AA制大家夾錢"],3,"舊稱一齊食飯大家平均分擔夾錢叫「田雞東」或「夾份」。"],
+      [3,"舊時香港讚一個人屬於「醒字派」，意思係？",["反應快好醒目機靈","朝早好早起身","著衫非常搶眼","聲音好響亮"],0,"形容人非常聰明伶俐、識睇環境。"],
+      [3,"香港經典俗語「一嚿水」係指幾多錢？",["十蚊","一百蚊","一千蚊","一萬蚊"],1,"「一嚿水」係 $100，「一皮」係 $10,000，「一餅」則指 $1,000。"],
+      [3,"舊時粵語稱呼一個無足輕重嘅小角色為「二打六」，意思係？",["非常關鍵嘅主角","排名第二嘅高手","微不足道嘅普通角色","做嘢速度極快"],2,"出自粵劇班底或傳統說法，指跑龍套嘅小角色。"],
+      [3,"粵語話人好似「阿茂整餅」，意思最貼切係？",["手藝非常精湛","整嘢好有創意","非常守時整齊","經常失手無樣掂"],3,"係非常幽默嘅傳統打趣用語。"],
+      [3,"打機同討論區興起嘅「屈機」，意思係？",["實力超強到對手無得打","機器唔小心整壞","做嘢太過固執","輸到無晒心機"],0,"而家亦常形容美食好味到「屈機」。"],
+      [3,"由英文 Level 演變出嘅「升呢」，意思係？",["搭𨋢上頂樓","能力或地位升級進步","價格突然加倍","唔小心跌落低谷"],1,"例如讚小朋友「你讀書同運動都升咗呢喎」。"],
+      [3,"潮語「O嘴」最貼切形容邊種表情？",["好開心大笑","唔滿意嘟嘴","驚訝到擘大個口","好眼瞓打喊露"],2,"個口擘大到似英文字母 O 一樣。"],
+      [3,"香港流行講「爛gag」，係指邊類笑話？",["好感人嘅故事","好恐怖嘅鬼故","好深奧嘅推理","無厘頭好冷門嘅冷笑話"],3,"雖然聽完會唔好意思笑，但氣氛通常即刻輕鬆晒。"],
+      [3,"俗語「穿煲」意思係？",["秘密或謊言被揭穿","煮飯燒焦個煲","件衫穿咗個窿","生意賺到滿"],0,"好似個煲漏水穿窿，原本隱瞞嘅事俾人睇穿。"],
+      [3,"俗語「踢爆」係指做咩？",["唔小心踢爛氣球","當場揭破假話或把戲","足球射門入網","大讚對方表現"],1,"一眼睇穿並直接講破真相。"],
+      [3,"俗語「食死貓」意思最貼切係咩？",["食咗變壞嘅海鮮","揀錯餐廳","無辜替人背黑鍋受冤枉","自己做錯主動認罪"],2,"唔關自己事但被迫承擔責任或受責罵。"],
+      [3,"形容一件事好「濕滯」，即係點？",["落大雨條街好濕","食物唔夠乾爽","氣氛輕鬆有趣","棘手麻煩令人頭痕"],3,"遇上棘手難題就會話「今次真係濕滯」。"],
+      [3,"粵語形容一個人做嘢好「論盡」，意思係？",["笨手笨腳唔夠俐落","非常細心條理分明","說話好有深度","行路特別快"],0,"做事容易甩漏或者倒瀉籮蟹。"],
+      [3,"形容一個人「大頭蝦」，係指佢有咩特點？",["個頭特別大","粗心大意成日唔記得嘢","好鍾意食大蝦","對朋友大方"],1,"漏帶鎖匙或記錯時間就會俾人笑大頭蝦。"],
+      [3,"廣東話講「好牙煙」，意思係？",["牙齒整齊潔白","非常刺激好玩","好危險令人捏一把汗","好肚餓想食嘢"],2,"見到高風險動作，長輩會話「咁樣好牙煙」。"],
+      [3,"俗語「孤寒」形容一個人點樣？",["怕凍著好多衫","性格內向少朋友","好鍾意獨自旅行","吝嗇小氣唔捨得使錢"],3,"連極少錢都計到盡就會叫孤寒。"],
+      [3,"舊時香港講「白撞」，係指咩人？",["無故登門搵藉口借錢或呃人","喺街上唔小心撞到人","穿著全白色衫褲","無預約去飲茶"],0,"以前街坊會互提唔好俾陌生「白撞」入屋。"],
+      [3,"形容一個人好「牙擦」，即係點？",["非常愛護牙齒","串嘴自大鍾意吹牛認叻","講嘢溫柔斯文","做嘢勤力"],1,"成日吹噓自己有幾勁嘅性格。"],
+      [3,"俗語話人「巴閉」，通常係指？",["非常有禮貌謙虛","做生意非常老實","威風聲勢浩大或架子大","身手敏捷"],2,"有時係讚人厲害，有時係打趣人架子大。"],
+      [3,"形容一樣嘢「唔湯唔水」，意思係？",["煲湯唔夠滾熱","味道太清淡","天氣半晴半雨","不倫不類兩頭唔到岸"],3,"指唔夠鮮明或者做到半吊子。"],
+      [3,"形容大型傢俬好「掗拃」，即係點？",["霸佔好多地方阻住晒","非常輕巧易搬","顏色太鮮艷","款式好復古"],0,"例如成個客廳放滿雜物就會顯得好掗拃。"],
+      [3,"形容一個人「鬼五馬六」，意思係？",["非常熱鬧開心","鬼祟古惑似有計謀","著衫好時髦","熱情慷慨"],1,"指行為鬼祟唔夠光明磊落。"],
+      [3,"形容外形「三尖八角」，意思係？",["好有藝術設計感","對稱又四正","外形奇奇怪怪唔工整","線條圓潤可愛"],2,"幽默形容唔規則又奇特嘅形狀。"],
+      [3,"俗語「大隻講」形容邊種人？",["身形健碩嘅運動員","說話好大聲夠氣勢","好鍾意講笑話","淨係識吹牛做唔到實事"],3,"指淨係靠把口但無實際行動。"],
+      [3,"俗語「搵笨」，意思最貼切係？",["呃人佔人便宜","幫朋友搵工具","做嘢唔細心","覺得好無聊"],0,"如果覺得件貨貴得離譜，會話「咪搵笨啦」。"],
+      [3,"以前去街市最怕檔主「呃秤」，即係點？",["計錯找贖","報大重量偷工減料","賣唔新鮮嘅菜","收貴運費"],1,"令實際重量少過秤上顯示嘅數字。"],
+      [3,"潮語「食檸檬」係指發生咩事？",["去茶餐廳叫凍檸茶","食到好酸嘅生果","表白或邀請被禮貌拒絕","抽獎中安慰獎"],2,"代表被拒但又帶點幽默自嘲。"],
+      [3,"約咗朋友但對方臨時「放飛機」，即係點？",["去機場接機","玩遙控飛機","提早到場等大家","臨時失約唔出現"],3,"失約令其他人白等一場。"],
+      [3,"俗語「食白果」意思係？",["一無所獲白行一趟","去飲糖水","買嘢執平貨","比賽拎冠軍"],0,"例如去釣魚成日釣唔到魚就叫食白果。"],
+      [3,"80–90 年代年輕人夜晚常「煲電話粥」，係指？",["一邊煲粥一邊聽電話","打電話傾偈傾好耐","用電話訂外賣","不斷打錯號碼"],1,"以前未普及手機，成日霸住屋企條固網電話。"],
+      [3,"廣東話講「打牙骹」，其實係指做咩？",["去睇牙醫整牙","兩個人大吵一架","輕鬆吹水閒聊講笑","開會認真匯報"],2,"一家人飲完茶最啱坐定定打牙骹。"],
+      [3,"潮語「抽水」喺幽默場合係指？",["去清理積水","謙虛退居幕後","認真檢討過失","借話題乘機取笑或博關注"],3,"網民見到大新聞常會順勢抽下水。"],
+      [3,"討論區時代講「潛水」，意思係？",["只看不留言或突然唔見人","去海島學游水","非常努力溫習","主動幫大家解決問題"],0,"喺群組淨係睇唔覆都可以叫做潛水。"],
+      [3,"早期網絡潮語「Orz」個形狀模擬人點樣？",["開心舉起雙手","五體投地拜服或失落跪地","喺沙灘曬太陽","坐喺度睇書"],1,"O 係頭、r 係手身、z 係雙腳跪地。"],
+      [3,"2000 年代興起嘅「火星文」係指咩？",["外星人電影對白","高深文言文","混合符號同諧音嘅網文","新聞報道標題"],2,"當年 ICQ 同 MSN 年代非常流行。"],
+      [3,"香港流行用「MK」形容邊種街頭風格？",["中環西裝返工族","沙田郊遊單車客","南丫島慢活居民","旺角潮流打扮嘅年青人文化"],3,"源自旺角 Mong Kok 嘅英文簡稱。"],
+      [3,"香港潮語「HEA」最貼切形容邊種狀態？",["悠閒放鬆隨意度日","非常緊張趕時間","全情投入拼命做","嚴肅開會"],0,"放假留喺屋企 Hea 一日非常寫意。"],
+      [3,"潮語「chok」形容一個人影相點樣？",["突然嚇到震","刻意擺型格表情好用力","笑到停唔到","非常自然唔做作"],1,"常用「chok 樣」幽默形容擺 pose。"],
+      [3,"潮語「摺埋」通常形容一個朋友最近點樣？",["將衫摺得好整齊","忙到無時間食飯","靜靜地少出街蒲頭聚會","搬去外地"],2,"留喺屋企休息多、少出席聚會。"],
+      [3,"90 年代電影爆紅嘅「無厘頭」係指咩風格？",["好認真感人劇情","嚴謹推理","節奏緩慢紀錄片","唔按常理天馬行空又好笑"],3,"成為香港喜劇電影嘅經典招牌。"],
+      [3,"形容人圓滑識做人邊面都不得罪叫咩？",["世界仔","大頭蝦","鐵公雞","無尾飛陀"],0,"通常帶點聰明又世故嘅意味。"],
+      [3,"粵語「水魚」通常形容邊種消費者？",["好識得遊水嘅人","唔知價容易被人抬價嘅人","非常精明格價","成日去海鮮檔"],1,"被當成「水魚」即係俾人斬一頸血。"],
+      [3,"廣東話「蛇王」意思係？",["好驚蛇嘅人","養蛇專家","工作時偷懶開小差","領袖級高手"],2,"返工偷懶去飲茶或者休息叫蛇王。"],
+      [3,"形容事情做到最後關頭叫「臨急抱佛腳」，粵語俗語亦常講？",["慢工出細貨","早睡早起","穩打穩紮","打瀉籮蟹"],3,"比喻忙到亂晒大龍、手忙腳亂。"],
+      [3,"舊時稱讚件衫着得好好睇好貼身，會話佢好？",["稱身","鬆動","掗拃","失禮"],0,"廣東話「稱身」意思係啱啱好合身。"],
+      [3,"廣東話「肉赤」係表達邊種感受？",["皮膚曬傷","見到使錢或貴重嘢浪費好心痛","好嬲想鬧人","覺得好凍"],1,"買貴咗或者唔見銀包就會好肉赤。"],
+      [3,"舊時講「唔該晒」同「多謝晒」最大分別係？",["無任何分別","只適用於寫信","幫手勞務用唔該、收禮物用多謝","只適用於長輩"],2,"呢個禮貌分別係好多香港父母細個必教。"],
+      [3,"廣東話「手緊」通常指？",["握力好強","做事好小心","好鍾意畫畫","最近銀根短缺唔多錢"],3,"相反手頭鬆動就係「手頭闊綽」。"],
+      [3,"形容兩個人夾份做嘢非常合拍，俗語話？",["拍住上","各自飛","無頭緒","頂住先"],0,"好似爸爸媽媽一齊教小朋友咁默契十足。"],
+      [3,"廣東話「醒神」係讚一個人或嘢點樣？",["好眼瞓","精神飽滿令人振奮","非常冷靜","好低調"],1,"朝早飲杯熱奶茶即刻成個人醒神晒。"],
+      [3,"舊時講「吹水」意思係？",["飲太多水","用口吹氣球","輕鬆傾偈講笑吹牛","游水換氣"],2,"家人聚會圍埋吹水最開心。"],
+      [3,"廣東話形容好易做唔需要費力叫？",["好牙煙","好濕滯","好論盡","濕濕碎"],3,"即係「小事一樁、完全無難度」。"],
+      [3,"形容一個人做嘢非常有衝勁叫？",["搏晒命","HEA住做","慢半拍","摺埋"],0,"指全情投入盡全力去做。"],
+      [3,"昔日香港講「買飛」，意思係？",["買飛機模型","買車票或戲票","買郵票","買食材"],1,"以前去戲院同搭渡輪都會講「去買飛」。"],
+      [3,"廣東話講「老友鬼鬼」，形容咩關係？",["完全唔識","成日嗌交","非常要好嘅老朋友","剛認識嘅同事"],2,"好似親密好友之間非常熟絡。"],
+      [3,"俗語「大功告成」同粵語邊句最接近？",["仲有排搞","未開始做","搞到一團糟","搞掂晒"],3,"「搞掂」係最萬用嘅廣東話之一。"],
+
+      // ==================== 4: 現代香港潮語 (60 題，必含世一、大癲、好Firm、0尊、0傾、那咋了、繃不住、中伏、I仔與E仔、老best、脆友、廢水、FF) ====================
+      [4,"現代潮語「世一」係邊四個字嘅簡稱？",["世界第一","世紀唯一","一世唯一","一世第一"],0,"後生仔最常用嚟大讚食物或偶像係最好。"],
+      [4,"年輕人驚嘆一件事「大癲」，意思係？",["天氣突然好凍","好瘋狂令人覺得不可思議","覺得好眼瞓","完全無乜感覺"],1,"有時讚勁到不可思議，有時覺得離譜得誇張。"],
+      [4,"香港潮語「好Firm」，意思最貼切係？",["條線好幼","覺得有啲軟弱","非常肯定確實無誤","暫時仲未決定"],2,"「Firm 晒」代表已經鐵板釘釘、完全確定。"],
+      [4,"潮語「0尊」係指對方表現出咩態度？",["零成本","完全零錯誤","非常有禮貌","完全唔尊重人"],3,"即係「零尊重」，取笑人無禮貌或者太離譜。"],
+      [4,"香港後生仔講「0傾」，意思係咩？",["完全無得商量傾偈","零時零分開始傾","非常願意溝通","靜靜聽大家講"],0,"即「零傾」，代表態度強硬完全無偈傾。"],
+      [4,"網絡流行語「那咋了」，通常係表達咩語氣？",["非常抱歉認錯","反問「咁又點啫」帶自信豁達","驚訝到講唔出聲","表示完全明白"],1,"源自人氣動畫角色台詞，帶點「做自己、咁又如何」嘅豁達態度。"],
+      [4,"潮語「繃不住」係形容一個人處於咩反應？",["好冷靜保持微笑","綁緊鞋帶唔甩","忍唔住笑或者情緒激動湧出嚟","完全唔感興趣"],2,"例如見到太好笑嘅畫面就會話「我真係繃不住喇」。"],
+      [4,"潮語「中伏」同邊一個詞意思最接近？",["爆 seed","回帶","放閃","踩雷"],3,"去咗間唔好食嘅餐廳或者買錯貨就叫中伏。"],
+      [4,"潮語「I仔」同「E仔」嘅分類主要源自咩性格測試？",["MBTI 內向與外向性格","血型分析","星座運程","生肖屬性"],0,"I 仔喜歡獨處充電，E 仔喺熱鬧社交中越玩越精神。"],
+      [4,"年輕人叫最好嘅知心朋友做「老best」，意思係？",["最有錢嘅朋友","多年最好嘅閨蜜死黨","最年長嘅同學","公司上司"],1,"即係 Best Friend 嘅親切香港混合叫法。"],
+      [4,"社交平台近年常講嘅「脆友」，係指邊一個平台嘅用戶？",["YouTube","Instagram","Threads","Facebook"],2,"因為 Threads 讀音近似「脆」，所以香港網民親切稱用戶為脆友。"],
+      [4,"香港後生仔口中所講嘅「廢水」，通常係指邊類飲品？",["唔乾淨嘅污水","純淨蒸餾水","中藥涼茶","手搖台式飲品或高糖甜飲"],3,"雖然戲稱「廢水」，但好多香港人依然好鍾意間中飲一杯解悶。"],
+      [4,"潮語「FF」係邊兩個英文字嘅縮寫，意思係自己幻想？",["Final Fantasy","Fast Food","Full Friend","Free Flow"],0,"戲稱喺腦海入面自己幻想美好或誇張情節。"],
+      [4,"網絡流行「YYDS」係普通話拼音邊四個字縮寫？",["永遠得勝","永遠的神","樣樣得手","一樣都掂"],1,"用嚟大力稱讚偶像、美食或者高手。"],
+      [4,"香港後生仔話一個人好「Kam」，意思最貼切係？",["非常冷靜有條理","打扮好潮流","奇怪尷尬唔太識睇氣氛","非常有錢"],2,"源自「尷尬」變體讀音，形容令人忍俊不禁嘅古怪舉動。"],
+      [4,"形容陌生人聚會緊張叫「社恐」，相反擅長交際叫咩？",["社熊","社貓","社虎","社牛"],3,"社交達人喺人群中非常自在。"],
+      [4,"潮語「Chill」最貼切形容邊種氛圍？",["寫意放鬆享受當下","行程趕到喘唔過氣","環境好嘈雜混亂","周圍靜到驚"],0,"一家人飲茶吹水就係最 Chill 嘅時光。"],
+      [4,"近年興起嘅「Citywalk」係指咩活動？",["室內跑步機快步走","無特定目的地喺城市慢步探索","搭觀光巴士","去商場掃貨"],1,"行下舊街小店、發掘生活風景。"],
+      [4,"潮語「破防」形容一個人處於咩瞬間？",["用力打開一道門","完全聽唔明對方","內心被說話或笑料觸動到忍唔住","轉移話題"],2,"感動到喊或者笑到停唔到都可以話破防。"],
+      [4,"潮語「躺平」最初形容點面對過大壓力？",["日日瞓床唔郁","去高級酒店度假","拼命加班賺錢","降低過高要求減少無謂內捲"],3,"提醒適度放鬆唔好逼自己太緊。"],
+      [4,"潮語「內捲」通常形容咩現象？",["競爭過激令大家越做越辛苦","文件疊到成座山","天氣凍唔出門","工作輕鬆寫意"],0,"喺有限資源內不斷加碼競爭。"],
+      [4,"英文潮語「emo」形容邊種情緒？",["非常興奮大笑","感性唔開心或情緒低落","好肚餓想食嘢","充滿鬥志"],1,"源自 emotional，常形容夜晚容易多愁善感。"],
+      [4,"英文潮語「slay」大讚一個人點樣？",["好眼瞓無精神","做事唔細心","表現超水準搶鏡又型爆","低調唔出聲"],2,"形容氣場全開、表現極佳。"],
+      [4,"英文潮語「delulu」源自邊個字縮寫？",["Delicious","Delivery","Deluxe","Delusional"],3,"後生仔幽默自嘲「諗得太美好」。"],
+      [4,"潮語「rizz」最貼切形容一個人有咩特質？",["散發魅力識得同人互動傾偈","非常鍾意食米飯","跑得非常快","記憶力超強"],0,"源自 charisma，即個人魅力。"],
+      [4,"源自打機嘅「NPC」，現實中用嚟笑邊類表現？",["超級有主見嘅領袖","機械式重複對白嘅路人","熱情主動幫人","周圍旅遊"],1,"Non-Player Character，指似遊戲入面固定角色。"],
+      [4,"英文潮語「cringe」表達邊種感受？",["非常香脆可口","感動到流淚","令人打冷震嘅尷尬感","輕鬆自在"],2,"見到太刻意或太肉麻嘅畫面容易覺得 cringe。"],
+      [4,"交友話題常講「red flag」，係代表咩？",["好熱情大方","鍾意著紅色衫","成績出色","令人要警惕嘅警號或壞習慣"],3,"相反「green flag」代表值得信賴嘅好特質。"],
+      [4,"相對 red flag，「green flag」代表咩？",["可靠溫柔值得信賴嘅好特質","鍾意種植物","做事比較急躁","好少講嘢"],0,"形容好朋友或好伴侶嘅加分特質。"],
+      [4,"通訊軟件講「ghost」係指點做？",["半夜講鬼故","突然已讀不回蒸發無蹤","換咗透明頭像","瘋狂發訊息"],1,"好似鬼魂咁無聲無息消失。"],
+      [4,"潮語「CP」形容兩個角色或藝人點樣？",["做嘢效率高","成日嗌交","好登對好似一對咁合拍","唔認識對方"],2,"源自 Coupling，常用「CP 感滿滿」。"],
+      [4,"香港潮語「派膠」意思係？",["去超市買膠袋","免費派糖果","認真開會做紀錄","做出令人好笑又無語嘅舉動"],3,"帶幽默同無奈嘅搞笑意味。"],
+      [4,"潮語「食花生」係指做緊咩？",["輕鬆坐喺旁邊睇熱鬧聽八卦","去街市買花生","幫忙調解誤會","認真做筆記"],0,"自己唔介入爭拗，舒服坐住睇戲。"],
+      [4,"香港潮語「自肥」幽默形容邊種行為？",["每日食太多宵夜","趁機會令自己享受到好處或美食","努力減肥做運動","將獎品送晒人"],1,"藉工作之便順便享受美味或福利。"],
+      [4,"網絡潮語「智商稅」係指咩消費？",["讀大學交學費","買書增值自己","價錢貴但實際無效唔抵嘅消費","去醫院睇醫生"],2,"幽默形容花錢買咗個教訓。"],
+      [4,"打機或追星講「課金」，意思係？",["交補習費","儲零用錢","免費領禮券","真金白銀畀錢支持或買道具"],3,"現已廣泛用於各種喜愛事物嘅消費。"],
+      [4,"去靚餐廳影相放上網叫「打卡」，亦常講邊句？",["相機食先","慢慢嘆先","打包走先","數人數先"],0,"美食上枱影完靚相先起筷。"],
+      [4,"形容長輩或名人好「貼地」，即係點？",["好鍾意坐地下","親民貼近現實理解大眾","經常搭地鐵","講嘢細聲"],1,"相反離地就係唔了解民間實際情況。"],
+      [4,"形容一個人「佛系」，代表點面對生活？",["凡事一定要搶第一","日日好焦慮緊張","不爭不搶順其自然睇得開","容易發脾氣"],2,"心態平和隨遇而安。"],
+      [4,"潮語「斜槓族」係指邊種工作模式？",["返工時間極固定","住喺斜坡附近","專門畫直線設計","同時擁有多種職業或身分"],3,"用斜線區分唔同專長同身分。"],
+      [4,"潮語「情緒價值」高嘅家人會令你覺得點？",["被理解安慰同感到窩心","覺得好緊張","只講效率","對話沉悶"],0,"願意傾聽同鼓勵家人就係最好嘅情緒價值。"],
+      [4,"潮語「鬆弛感」係讚賞人處事點樣？",["成日唔做嘢","淡定從容唔易慌張焦慮","講嘢非常大聲","唔理會任何人"],1,"面對突發情況依然保持自在冷靜。"],
+      [4,"近年常講「邊界感」，係強調相處要點？",["去旅行經過邊境","坐位要隔好遠","尊重彼此私人空間同底線","乜嘢都要共享"],2,"家人之間亦需要互相尊重。"],
+      [4,"形容可愛動物或溫暖風景好「治癒系」，意思係？",["有神奇醫學療效","價錢平價","色彩刺眼","睇完令心情平靜放鬆開心"],3,"睇住全家人一齊笑就最治癒。"],
+      [4,"讚一個人影相「零死角」，即係點？",["任何角度影出來都好靚","間房無轉角","架相機無盲點","企正中間影"],0,"無論側面定正面都一樣上鏡。"],
+      [4,"香港人謙虛回應稱讚講「講呢啲」，意思係？",["唔准再講落去","唔好意思啦邊度需要咁客氣","完全唔同意","再讚多幾句"],1,"親切貼地嘅香港日常對白。"],
+      [4,"潮語「小確幸」係指咩？",["突然中頭獎","做錯嘢無人知","生活中細小但實在嘅幸福","每日做一件大事"],2,"例如今日一家 20 人齊齊整整聚埋一齊。"],
+      [4,"潮語「爆 seed」形容比賽時點樣？",["講錯答案","覺得時間太長","將分數讓俾人","突然超水準發揮連贏幾分"],3,"長輩連中幾題絕對值得大叫「爆 seed」！"],
+      [4,"潮語「斷捨離」鼓勵大家點做？",["放低唔需要嘅物件同雜念","減少同朋友聯絡","將傢俬全部丟掉","減價買更多存貨"],0,"保持屋企同心情清爽自在。"],
+      [4,"網絡形容一件事「好有氛圍感」，即係？",["空氣好大風","環境光線情緒配搭好舒服靚仔","冷氣開得好凍","人群好擠迫"],1,"好似咖啡店配輕柔音樂就非常有氛圍感。"],
+      [4,"後生仔講「打卡位」，係指咩地方？",["寫字樓拍卡機","巴士八達通機","風景靚最適合影相留念嘅位","停車場入口"],2,"一家大細去旅行最愛搵靚打卡位合照。"],
+      [4,"形容一個訊息或故事令人「秒懂」，意思係？",["一秒鐘後刪除","要用好多時間睇","睇完都唔明","瞬間完全明白"],3,"簡單直接唔使兜彎。"],
+      [4,"潮語「已讀亂回」形容咩爆笑情況？",["睇完訊息答非所問令人好笑","睇完完全唔覆","即時打電話解釋","寫得非常認真"],0,"長輩或小朋友間中都會出現已讀亂回嘅可愛畫面。"],
+      [4,"讚一份甜品或食物「好邪惡」，其實係咩意思？",["食物變壞咗","好高卡路里但好味到忍唔住食","包裝好暗黑","味道好辣"],1,"通常係一邊讚好味一邊笑自己要減肥。"],
+      [4,"網絡常用「回帶」，係指做咩？",["用鉛筆捲錄音帶","去租帶舖還帶","重溫以前發生過嘅舊片段或舊話題","將影片加速播放"],2,"聚會睇返舊相一齊講故事就似現場回帶。"],
+      [4,"潮語「放閃」係指邊種行為？",["開電筒周圍照","影相開錯閃光燈","著好反光嘅衫","公開曬恩愛或者甜蜜合照"],3,"令人見到覺得好甜好羨慕。"],
+      [4,"年輕人話「早買早享受，遲買平幾舊」，反映咩心態？",["喜歡搶先體驗新產品","一定會等清貨","唔鍾意購物","只買二手貨"],0,"幽默自我說服買心頭好。"],
+      [4,"潮語「秒殺」喺購物或美食場合指？",["一秒鐘賣光或者食晒","唔小心跌爛","完全無人問津","慢慢品嚐"],1,"搶手限量甜品通常一開賣就被秒殺。"],
+      [4,"現代潮語「社畜」係自嘲邊個族群？",["喺農場做嘢嘅人","學校學生","為生計辛苦打工嘅上班族","退休旅遊人士"],2,"帶點無奈同幽默感嘅自我調侃。"],
+      [4,"潮語「神隊友」係讚賞同隊拍檔點樣？",["成日掛機唔出手","經常幫倒忙","淨係識指揮","關鍵時刻非常可靠好夾好幫手"],3,"希望今日每隊親子長輩組合都係「神隊友」！"]
+    ];
+
+    function toQuestionObj(raw, id) {
+      if (Array.isArray(raw)) {
+        const [catIdx, q, opts, ans, exp] = raw;
+        return {
+          id,
+          catIdx: Math.max(0, Math.min(4, Number(catIdx) || 0)),
+          q: stripBrackets(q),
+          options: (Array.isArray(opts) ? opts : []).slice(0, 4).map(o => stripBrackets(o)),
+          ans: Math.max(0, Math.min(3, Number(ans) || 0)),
+          exp: String(exp || "").trim(),
+          source: id.startsWith("core_") ? "core" : "extra"
+        };
+      }
+      if (raw && typeof raw === "object") {
+        let catIdx = raw.catIdx ?? raw.categoryIndex;
+        if (catIdx === undefined) {
+          const c = String(raw.category ?? raw.cat ?? "0");
+          const found = CATEGORIES.findIndex(x => x.name === c || String(x.idx) === c);
+          catIdx = found >= 0 ? found : 0;
+        }
+        const opts = Array.isArray(raw.options) ? raw.options : [raw.o0, raw.o1, raw.o2, raw.o3];
+        const ans = raw.ans ?? raw.answer ?? raw.answerIndex ?? 0;
+        return {
+          id,
+          catIdx: Math.max(0, Math.min(4, Number(catIdx) || 0)),
+          q: stripBrackets(raw.q || raw.question || ""),
+          options: opts.slice(0, 4).map(o => stripBrackets(o)),
+          ans: Math.max(0, Math.min(3, Number(ans) || 0)),
+          exp: String(raw.exp || raw.explanation || "").trim(),
+          source: id.startsWith("core_") ? "core" : "extra"
+        };
+      }
+      return null;
+    }
+
+    const CORE_BANK = RAW_CORE_BANK.map((r, i) => toQuestionObj(r, `core_${i + 1}`)).filter(Boolean);
+
+    // IndexedDB 大容量題庫儲存（支援 2,000+ 題唔爆 5MB localStorage）
+    const IDB_NAME = "hk_family_quiz_db_v3";
+    const IDB_STORE = "extra_questions";
+    function idbOpen() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error("no idb"));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function idbLoadExtra() {
+      try {
+        const db = await idbOpen();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, "readonly");
+          const req = tx.objectStore(IDB_STORE).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (_) {
+        try { return JSON.parse(localStorage.getItem("hkfq_extra_fallback_v3") || "[]"); }
+        catch { return []; }
+      }
+    }
+    async function idbSaveExtra(list) {
+      try {
+        const db = await idbOpen();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          const st = tx.objectStore(IDB_STORE);
+          st.clear();
+          list.forEach(item => st.put(item));
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (_) {
+        try { localStorage.setItem("hkfq_extra_fallback_v3", JSON.stringify(list)); } catch {}
+      }
+    }
+
+    // 輕柔 Web Audio 提示音（預設靜音保護嬰兒）
+    class GentleSound {
+      constructor() { this.enabled = false; this.ctx = null; }
+      ensure() {
+        if (!this.ctx && typeof AudioContext !== "undefined") {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+      }
+      beep(freq, dur = 0.12, vol = 0.04, delay = 0) {
+        if (!this.enabled) return;
+        this.ensure();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        o.connect(g); g.connect(this.ctx.destination);
+        o.start(now); o.stop(now + dur + 0.02);
+      }
+      tap() { this.beep(520, 0.06, 0.035); }
+      start() { this.beep(440, 0.1, 0.04); this.beep(554, 0.15, 0.04, 0.09); }
+      reveal() { this.beep(523, 0.1, 0.04); this.beep(659, 0.12, 0.04, 0.09); this.beep(784, 0.2, 0.04, 0.18); }
+    }
+
+    // 主應用程式類別
+    class FamilyQuizApp {
+      constructor() {
+        this.sound = new GentleSound();
+        this.extraBank = [];
+        this.allBank = [...CORE_BANK];
+        this.usedQuestionIds = new Set();
+
+        this.connMode = "init"; // firebase | local
+        this.fbApp = null;
+        this.auth = null;
+        this.db = null;
+        this.uid = localStorage.getItem("hkfq_uid_v3") || ("p_" + Math.random().toString(36).slice(2, 10));
+        localStorage.setItem("hkfq_uid_v3", this.uid);
+
+        this.bc = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel("hk_family_quiz_v3") : null;
+        this.role = "home"; // host | player | solo
+        this.roomCode = "";
+        this.room = null;
+        this.players = {}; // keyed by playerUid
+        this.votes = {};   // keyed by `${qIndex}_${playerUid}`
+        this.unsubs = [];
+        this.timerHandle = null;
+
+        this.selectedJoinAvatar = "🐼";
+        this.renameTargetUid = null;
+        this.renameSelectedAvatar = "🐼";
+        this.bankPage = 1;
+        this.bankPageSize = 30;
+        this.confettiTimer = null;
+
+        this.init();
+      }
+
+      loadJson(key, fb) {
+        try { const s = localStorage.getItem(key); return s ? JSON.parse(s) : fb; }
+        catch { return fb; }
+      }
+      saveJson(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+      }
+
+      async init() {
+        const savedFont = localStorage.getItem("hkfq_font_v3") || "normal";
+        this.setFontSize(savedFont, false);
+        this.renderAvatarPicker("join-avatar-grid", this.selectedJoinAvatar, av => {
+          this.selectedJoinAvatar = av;
+          this.renderAvatarPicker("join-avatar-grid", av, arguments.callee);
+        });
+        this.setupDropzone();
+        this.setupBroadcastChannel();
+
+        // 載入 IndexedDB 題庫 + 靜默檢查 GitHub Pages 同目錄 ./questions_extra.json
+        this.extraBank = await idbLoadExtra();
+        await this.tryAutoLoadExtraJson();
+        this.rebuildBankUI();
+        this.refreshStartAvailability();
+
+        await this.initFirebase();
+
+        // 自動讀取 ?room=XXXX
+        const params = new URLSearchParams(window.location.search);
+        const urlRoom = params.get("room");
+        if (urlRoom && /^\d{4}$/.test(urlRoom)) {
+          document.getElementById("join-code").value = urlRoom;
+          this.showView("join");
+          this.toast(`已自動帶入房號 ${urlRoom}，揀好名同頭像即玩得！`, "success");
+        } else {
+          // 嘗試自動重連
+          const sess = this.loadJson("hkfq_session_v3", null);
+          if (sess && sess.roomCode && this.connMode === "firebase") {
+            await this.tryReconnect(sess);
+          }
+        }
+      }
+
+      async tryAutoLoadExtraJson() {
+        try {
+          const res = await fetch("./questions_extra.json", { cache: "no-cache" });
+          if (!res.ok) return;
+          const data = await res.json();
+          const arr = Array.isArray(data) ? data : (Array.isArray(data.questions) ? data.questions : []);
+          if (!arr.length) return;
+          const seen = new Set([...CORE_BANK, ...this.extraBank].map(q => normKey(q.q)));
+          let added = 0;
+          arr.forEach((raw, idx) => {
+            const obj = toQuestionObj(raw, `gh_${idx}_${Date.now()}`);
+            if (!obj || !obj.q || obj.options.length !== 4 || obj.options.some(o => !o)) return;
+            const k = normKey(obj.q);
+            if (seen.has(k)) return;
+            seen.add(k);
+            this.extraBank.push(obj);
+            added++;
+          });
+          if (added > 0) await idbSaveExtra(this.extraBank);
+        } catch (_) {
+          // 靜默忽略 404 或離線錯誤
+        }
+      }
+
+      getActiveFbConfig() {
+        const custom = this.loadJson("hkfq_fb_override_v3", null);
+        if (custom && custom.apiKey && custom.projectId) return custom;
+        return DEFAULT_FIREBASE_CONFIG;
+      }
+
+      async initFirebase() {
+        const cfg = this.getActiveFbConfig();
+        document.getElementById("fb-config-input").value = JSON.stringify(cfg, null, 2);
+        const dot = document.getElementById("conn-dot");
+        const txt = document.getElementById("conn-text");
+        const banner = document.getElementById("host-conn-banner");
+        const modalStatus = document.getElementById("fb-modal-status");
+
+        try {
+          this.fbApp = initializeApp(cfg);
+          this.auth = getAuth(this.fbApp);
+          this.db = getFirestore(this.fbApp);
+
+          await new Promise((resolve, reject) => {
+            const unsub = onAuthStateChanged(this.auth, user => {
+              if (user) { unsub(); resolve(user); }
+            }, err => { unsub(); reject(err); });
+            signInAnonymously(this.auth).catch(reject);
+          });
+
+          if (this.auth.currentUser && this.auth.currentUser.uid) {
+            this.uid = this.auth.currentUser.uid;
+            localStorage.setItem("hkfq_uid_v3", this.uid);
+          }
+
+          this.connMode = "firebase";
+          dot.className = "w-2 h-2 rounded-full bg-jade shrink-0";
+          txt.textContent = `Firebase 已連線：${cfg.projectId}`;
+          if (banner) {
+            banner.className = "rounded-2xl p-3 text-xs sm:text-sm font-bold border-2 bg-jade/10 border-jade/40 text-jade";
+            banner.textContent = `🟢 Firebase 已連線（${cfg.projectId}）！20 部手機掃碼即刻同步投票。`;
+          }
+          if (modalStatus) modalStatus.textContent = `🟢 已成功連接 Firebase 專案「${cfg.projectId}」（匿名登入有效）。`;
+        } catch (err) {
+          console.warn("Firebase 連線失敗，降級為本機模式：", err);
+          this.connMode = "local";
+          dot.className = "w-2 h-2 rounded-full bg-gold shrink-0";
+          txt.textContent = "本機模擬模式";
+          if (banner) {
+            banner.className = "rounded-2xl p-3 text-xs sm:text-sm font-bold border-2 bg-goldLight border-gold text-indigoHK";
+            banner.textContent = "🟡 未能連接 Firebase，已自動切換為本機 BroadcastChannel 模擬模式。";
+          }
+          if (modalStatus) modalStatus.textContent = "🟡 未能連接 Firebase，目前以本機模擬模式運作。";
+        }
+      }
+
+      saveFirebaseConfig() {
+        try {
+          const parsed = JSON.parse(document.getElementById("fb-config-input").value.trim());
+          if (!parsed.apiKey || !parsed.projectId) return this.toast("JSON 缺少 apiKey 或 projectId", "error");
+          this.saveJson("hkfq_fb_override_v3", parsed);
+          this.toast("已儲存設定，正在重新整理…", "success");
+          setTimeout(() => location.reload(), 500);
+        } catch { this.toast("JSON 格式有誤", "error"); }
+      }
+      resetFirebaseConfig() {
+        localStorage.removeItem("hkfq_fb_override_v3");
+        this.toast("已還原預設 familygame01，正在重新整理…", "success");
+        setTimeout(() => location.reload(), 500);
+      }
+
+      setupBroadcastChannel() {
+        if (!this.bc) return;
+        this.bc.onmessage = e => {
+          const m = e.data || {};
+          if (this.connMode !== "local" || !this.roomCode || m.roomCode !== this.roomCode) return;
+          if (m.type === "SYNC") {
+            this.room = m.room;
+            this.players = m.players || {};
+            this.votes = m.votes || {};
+            this.renderState();
+          } else if (m.type === "JOIN" && this.role === "host") {
+            this.players[m.player.uid] = m.player;
+            this.broadcastLocal();
+            this.renderState();
+          } else if (m.type === "VOTE" && this.role === "host") {
+            this.votes[`${m.vote.qIndex}_${m.vote.uid}`] = m.vote;
+            this.broadcastLocal();
+            this.renderState();
+          } else if (m.type === "PLAYER_RENAME" && this.role === "host") {
+            if (this.players[m.uid]) {
+              this.players[m.uid] = { ...this.players[m.uid], name: m.name, avatar: m.avatar, updatedAt: Date.now() };
+              this.broadcastLocal();
+              this.renderState();
+            }
+          } else if (m.type === "REQ_SYNC" && this.role === "host" && this.room) {
+            this.broadcastLocal();
+          }
+        };
+      }
+
+      broadcastLocal() {
+        if (!this.room) return;
+        const payload = { room: this.room, players: this.players, votes: this.votes };
+        this.saveJson("hkfq_local_" + this.roomCode, payload);
+        if (this.bc) this.bc.postMessage({ type: "SYNC", roomCode: this.roomCode, ...payload });
+      }
+
+      // === UI 工具 ===
+      setFontSize(sz, save = true) {
+        const html = document.documentElement;
+        html.classList.remove("font-normal", "font-large", "font-xlarge");
+        html.classList.add("font-" + sz);
+        ["normal", "large", "xlarge"].forEach(k => {
+          const b = document.getElementById("btn-font-" + k);
+          if (b) b.className = (k === sz)
+            ? "px-2 py-1 rounded-lg bg-indigoHK text-white"
+            : "px-2 py-1 rounded-lg text-muted hover:text-indigoHK";
+        });
+        if (save) localStorage.setItem("hkfq_font_v3", sz);
+      }
+
+      toggleSound() {
+        this.sound.enabled = !this.sound.enabled;
+        document.getElementById("sound-icon").textContent = this.sound.enabled ? "🔔" : "🔇";
+        document.getElementById("sound-label").textContent = this.sound.enabled ? "音效開" : "靜音";
+        if (this.sound.enabled) this.sound.tap();
+      }
+
+      showView(name) {
+        ["home", "host-setup", "join", "lobby", "game", "results"].forEach(v => {
+          document.getElementById("view-" + v).classList.toggle("hidden", v !== name);
+        });
+        const showIdBar = (name === "lobby" || name === "game" || name === "results") && !!this.players[this.uid];
+        document.getElementById("player-identity-bar").classList.toggle("hidden", !showIdBar);
+        if (showIdBar) this.updateIdentityBar();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      updateIdentityBar() {
+        const me = this.players[this.uid];
+        if (!me) return;
+        document.getElementById("id-bar-avatar").textContent = me.avatar || "🐼";
+        document.getElementById("id-bar-name").textContent = me.name || "未命名";
+        document.getElementById("id-bar-score").textContent = `${me.score || 0} 分`;
+      }
+
+      openModal(id) { document.getElementById(id).classList.remove("hidden"); }
+      closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+
+      goHomeConfirm() {
+        this.stopTimer();
+        this.stopConfetti();
+        this.clearUnsubs();
+        this.role = "home";
+        this.room = null;
+        this.roomCode = "";
+        localStorage.removeItem("hkfq_session_v3");
+        this.showView("home");
+      }
+
+      clearUnsubs() {
+        this.unsubs.forEach(fn => { try { fn(); } catch {} });
+        this.unsubs = [];
+      }
+
+      toast(msg, type = "info") {
+        const w = document.getElementById("toast-wrap");
+        const el = document.createElement("div");
+        const bg = type === "error" ? "bg-vermilion" : (type === "success" ? "bg-jade" : "bg-indigoHK");
+        el.className = `toast-in ${bg} text-white border-2 border-borderWarm font-bold text-xs sm:text-sm px-4 py-2.5 rounded-2xl shadow-lg text-center max-w-[92vw]`;
+        el.textContent = msg;
+        w.appendChild(el);
+        setTimeout(() => el.remove(), 3200);
+      }
+
+      esc(s) {
+        return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      renderAvatarPicker(containerId, current, onPick) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        el.innerHTML = AVATARS.map(av => `
+          <button type="button" data-av="${av}"
+            class="h-9 rounded-xl border-2 text-lg flex items-center justify-center transition ${av === current ? "bg-goldLight border-vermilion scale-105" : "bg-paper border-borderSoft hover:border-gold"}">
+            ${av}
+          </button>
+        `).join("");
+        el.querySelectorAll("button").forEach(btn => {
+          btn.onclick = () => onPick(btn.getAttribute("data-av"));
+        });
+      }
+
+      // === 加入後隨時更改名稱（玩家本人 & 主持代改） ===
+      openRenameModal(targetUid) {
+        const uid = targetUid || this.uid;
+        const p = this.players[uid];
+        if (!p) return;
+        this.renameTargetUid = uid;
+        this.renameSelectedAvatar = p.avatar || "🐼";
+        document.getElementById("rename-modal-title").textContent = (uid === this.uid)
+          ? "✏️ 更改我的名稱與頭像"
+          : `✏️ 幫「${p.name}」更改名稱與頭像`;
+        const inp = document.getElementById("rename-input");
+        inp.value = p.name || "";
+        const checkDup = () => {
+          const val = inp.value.trim();
+          const dup = Object.values(this.players).some(x => x.uid !== uid && x.name === val);
+          document.getElementById("rename-dup-note").classList.toggle("hidden", !dup);
+        };
+        inp.oninput = checkDup;
+        checkDup();
+
+        const pickFn = av => {
+          this.renameSelectedAvatar = av;
+          this.renderAvatarPicker("rename-avatar-grid", av, pickFn);
+        };
+        this.renderAvatarPicker("rename-avatar-grid", this.renameSelectedAvatar, pickFn);
+        this.openModal("modal-rename");
+        setTimeout(() => inp.focus(), 60);
+      }
+
+      async submitRename() {
+        const uid = this.renameTargetUid || this.uid;
+        const newName = document.getElementById("rename-input").value.trim();
+        if (!newName || newName.length > 16) {
+          return this.toast("請輸入 1 至 16 個字嘅名稱", "error");
+        }
+        const newAvatar = this.renameSelectedAvatar || "🐼";
+        const now = Date.now();
+
+        if (!this.players[uid]) return;
+        this.players[uid] = { ...this.players[uid], name: newName, avatar: newAvatar, updatedAt: now };
+
+        // 若為本人改名，即時更新 localStorage session
+        if (uid === this.uid) {
+          const sess = this.loadJson("hkfq_session_v3", {});
+          this.saveJson("hkfq_session_v3", { ...sess, roomCode: this.roomCode, playerUid: this.uid, name: newName, avatar: newAvatar });
+          this.updateIdentityBar();
+        }
+
+        if (this.role !== "solo") {
+          if (this.connMode === "firebase" && this.db && this.roomCode) {
+            try {
+              await setDoc(doc(this.db, "rooms", this.roomCode, "players", uid), {
+                name: newName,
+                avatar: newAvatar,
+                updatedAt: now
+              }, { merge: true });
+            } catch (e) {
+              this.toast("改名同步失敗，請再試一次", "error");
+              return;
+            }
+          } else {
+            if (this.bc) this.bc.postMessage({ type: "PLAYER_RENAME", roomCode: this.roomCode, uid, name: newName, avatar: newAvatar });
+            this.broadcastLocal();
+          }
+        }
+
+        this.closeModal("modal-rename");
+        this.toast(`已改名為「${newName}」，分數及作答紀錄完整保留！`, "success");
+        this.renderState();
+      }
+
+      // === 抽題（保證無括號、平均分配組別、可避開已玩題目） ===
+      pickRoundQuestions(catIndices, qCount, excludeIds = new Set()) {
+        const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
+        let pool = this.allBank.filter(q => catIndices.includes(q.catIdx) && !excludeIds.has(q.id));
+        if (pool.length < qCount) pool = this.allBank.filter(q => catIndices.includes(q.catIdx));
+        if (!pool.length) return [];
+
+        const perCat = Math.ceil(qCount / catIndices.length);
+        const chosen = [];
+        const picked = new Set();
+
+        catIndices.forEach(ci => {
+          const list = shuffle(pool.filter(q => q.catIdx === ci));
+          let n = 0;
+          for (const q of list) {
+            if (n >= perCat) break;
+            if (!picked.has(q.id)) { chosen.push(q); picked.add(q.id); n++; }
+          }
+        });
+        const rest = shuffle(pool.filter(q => !picked.has(q.id)));
+        while (chosen.length < qCount && rest.length) chosen.push(rest.shift());
+
+        return shuffle(chosen).slice(0, Math.min(qCount, chosen.length)).map(q => {
+          const pairs = q.options.map((t, i) => ({ t: stripBrackets(t), ok: i === q.ans }));
+          const sh = shuffle(pairs);
+          return {
+            id: q.id,
+            catIdx: q.catIdx,
+            q: stripBrackets(q.q),
+            options: sh.map(x => x.t),
+            ans: sh.findIndex(x => x.ok),
+            exp: q.exp || ""
+          };
+        });
+      }
+
+      refreshStartAvailability() {
+        const cats = Array.from(document.querySelectorAll(".cat-cb:checked")).map(c => Number(c.value));
+        const poolCount = this.allBank.filter(q => cats.includes(q.catIdx)).length;
+        const hint = document.getElementById("host-selected-pool-hint");
+        const btn = document.getElementById("btn-create-room");
+        if (hint) hint.textContent = cats.length ? `已選組別共有 ${poolCount} 題可供隨機抽取` : "請最少勾選 1 個組別";
+        if (btn) {
+          btn.disabled = cats.length === 0 || poolCount === 0;
+          btn.classList.toggle("opacity-50", btn.disabled);
+        }
+      }
+
+      // === 主持開房 ===
+      async createRoom() {
+        const cats = Array.from(document.querySelectorAll(".cat-cb:checked")).map(c => Number(c.value));
+        if (!cats.length) return this.toast("請最少勾選 1 個組別", "error");
+        const qCount = Number(document.getElementById("host-qcount").value) || 20;
+        const timeLimit = Number(document.getElementById("host-timelimit").value) || 60;
+        const difficulty = document.getElementById("host-difficulty").value;
+        const alsoPlay = document.getElementById("host-also-play").checked;
+
+        const questions = this.pickRoundQuestions(cats, qCount);
+        questions.forEach(q => this.usedQuestionIds.add(q.id));
+        const now = Date.now();
+        this.role = "host";
+        this.roomCode = String(Math.floor(1000 + Math.random() * 9000));
+        this.room = {
+          hostUid: this.uid,
+          status: "lobby",
+          createdAt: now,
+          settings: { qCount: questions.length, timeLimit, difficulty, categories: cats },
+          currentQIndex: 0,
+          questionEndsAt: 0,
+          revealAt: 0,
+          questions
+        };
+        this.players = {};
+        this.votes = {};
+        if (alsoPlay) {
+          this.players[this.uid] = { uid: this.uid, name: "主持", avatar: "🏆", score: 0, correctCount: 0, streak: 0, joinedAt: now, updatedAt: now };
+        }
+        this.saveJson("hkfq_session_v3", { role: "host", roomCode: this.roomCode, playerUid: this.uid, name: "主持", avatar: "🏆" });
+
+        if (this.connMode === "firebase" && this.db) {
+          await setDoc(doc(this.db, "rooms", this.roomCode), this.room);
+          if (alsoPlay) {
+            await setDoc(doc(this.db, "rooms", this.roomCode, "players", this.uid), this.players[this.uid]);
+          }
+          this.subscribeRoom(this.roomCode);
+        } else {
+          this.broadcastLocal();
+        }
+        this.showView("lobby");
+        this.renderLobby();
+        this.toast(`房間已開啟！房號：${this.roomCode}`, "success");
+      }
+
+      // === 玩家加入 ===
+      async joinRoom() {
+        const code = document.getElementById("join-code").value.trim();
+        const name = document.getElementById("join-name").value.trim();
+        if (!/^\d{4}$/.test(code)) return this.toast("請輸入 4 位數字房號", "error");
+        if (!name || name.length > 16) return this.toast("請輸入 1–16 字暱稱或隊名", "error");
+
+        this.role = "player";
+        this.roomCode = code;
+        const now = Date.now();
+        const player = { uid: this.uid, name, avatar: this.selectedJoinAvatar, score: 0, correctCount: 0, streak: 0, joinedAt: now, updatedAt: now };
+
+        if (this.connMode === "firebase" && this.db) {
+          try {
+            const snap = await getDoc(doc(this.db, "rooms", code));
+            if (!snap.exists()) return this.toast(`搵唔到房號 ${code}`, "error");
+            // 若玩家重連，保留現有分數
+            const pSnap = await getDoc(doc(this.db, "rooms", code, "players", this.uid));
+            if (pSnap.exists()) {
+              await setDoc(doc(this.db, "rooms", code, "players", this.uid), { name, avatar: this.selectedJoinAvatar, updatedAt: now }, { merge: true });
+            } else {
+              await setDoc(doc(this.db, "rooms", code, "players", this.uid), player);
+            }
+            this.room = snap.data();
+            this.players[this.uid] = pSnap.exists() ? { ...pSnap.data(), name, avatar: this.selectedJoinAvatar } : player;
+            this.saveJson("hkfq_session_v3", { role: "player", roomCode: code, playerUid: this.uid, name, avatar: this.selectedJoinAvatar });
+            this.subscribeRoom(code);
+            this.renderState();
+          } catch (e) {
+            this.toast("入房失敗，請檢查網絡連線", "error");
+          }
+        } else {
+          const cached = this.loadJson("hkfq_local_" + code, null);
+          if (cached) {
+            this.room = cached.room;
+            this.players = cached.players || {};
+            this.votes = cached.votes || {};
+          }
+          this.players[this.uid] = player;
+          this.saveJson("hkfq_session_v3", { role: "player", roomCode: code, playerUid: this.uid, name, avatar: this.selectedJoinAvatar });
+          if (this.bc) {
+            this.bc.postMessage({ type: "JOIN", roomCode: code, player });
+            this.bc.postMessage({ type: "REQ_SYNC", roomCode: code });
+          }
+          this.renderState();
+        }
+      }
+
+      async tryReconnect(sess) {
+        try {
+          const snap = await getDoc(doc(this.db, "rooms", sess.roomCode));
+          if (!snap.exists()) { localStorage.removeItem("hkfq_session_v3"); return; }
+          const data = snap.data();
+          if (data.status === "ended") return;
+          this.role = sess.role || "player";
+          this.roomCode = sess.roomCode;
+          this.room = data;
+          this.subscribeRoom(sess.roomCode);
+          this.renderState();
+          this.toast(`已自動重連房號 ${sess.roomCode}`, "success");
+        } catch {}
+      }
+
+      subscribeRoom(code) {
+        this.clearUnsubs();
+        if (this.connMode !== "firebase" || !this.db) return;
+        const u1 = onSnapshot(doc(this.db, "rooms", code), snap => {
+          if (!snap.exists()) return;
+          this.room = snap.data();
+          this.renderState();
+        });
+        const u2 = onSnapshot(collection(this.db, "rooms", code, "players"), qs => {
+          const map = {};
+          qs.forEach(d => { map[d.id] = d.data(); });
+          this.players = map;
+          this.renderState();
+        });
+        const u3 = onSnapshot(collection(this.db, "rooms", code, "votes"), qs => {
+          const map = {};
+          qs.forEach(d => { map[d.id] = d.data(); });
+          this.votes = map;
+          if (this.room && (this.room.status === "question" || this.room.status === "reveal" || this.room.status === "ended")) {
+            this.renderState();
+          }
+        });
+        this.unsubs = [u1, u2, u3];
+      }
+
+      // === 單機試玩／投屏演示 ===
+      startSoloDemo() {
+        this.role = "solo";
+        this.roomCode = "DEMO";
+        const questions = this.pickRoundQuestions([0, 1, 2, 3, 4], 20);
+        const now = Date.now();
+        this.room = {
+          hostUid: this.uid,
+          status: "question",
+          createdAt: now,
+          settings: { qCount: questions.length, timeLimit: 60, difficulty: "均衡跨代", categories: [0, 1, 2, 3, 4] },
+          currentQIndex: 0,
+          questionEndsAt: now + 60000,
+          revealAt: 0,
+          questions
+        };
+        this.players = {
+          [this.uid]: { uid: this.uid, name: "我（親子隊）", avatar: "🐼", score: 0, correctCount: 0, streak: 0, joinedAt: now, updatedAt: now },
+          bot_1: { uid: "bot_1", name: "外公軍師", avatar: "👴", score: 0, correctCount: 0, streak: 0, joinedAt: now + 1, updatedAt: now },
+          bot_2: { uid: "bot_2", name: "表妹小隊", avatar: "👧", score: 0, correctCount: 0, streak: 0, joinedAt: now + 2, updatedAt: now },
+          bot_3: { uid: "bot_3", name: "阿叔阿嬸", avatar: "👩", score: 0, correctCount: 0, streak: 0, joinedAt: now + 3, updatedAt: now }
+        };
+        this.votes = {};
+        this.sound.start();
+        this.showView("game");
+        this.renderGame();
+        this.runBots();
+      }
+
+      runBots() {
+        if (this.role !== "solo" || !this.room) return;
+        const qi = this.room.currentQIndex;
+        const q = this.room.questions[qi];
+        ["bot_1", "bot_2", "bot_3"].forEach(bid => {
+          setTimeout(() => {
+            if (this.role !== "solo" || this.room.currentQIndex !== qi || this.room.status !== "question") return;
+            const ok = Math.random() < 0.65;
+            const choice = ok ? q.ans : ((q.ans + 1 + Math.floor(Math.random() * 3)) % 4);
+            const elapsedSec = Math.max(0.5, (Date.now() - (this.room.questionEndsAt - this.room.settings.timeLimit * 1000)) / 1000);
+            const isCorrect = choice === q.ans;
+            const pts = isCorrect ? (100 + Math.max(0, Math.round(20 * (1 - elapsedSec / this.room.settings.timeLimit)))) : 0;
+            this.votes[`${qi}_${bid}`] = { qIndex: qi, uid: bid, choice, answeredAt: Date.now(), elapsedSec, isCorrect, pointsAwarded: pts };
+            this.renderGame();
+          }, 900 + Math.random() * 3800);
+        });
+      }
+
+      // === 決定性計分（永遠以 playerUid 計算，再即時讀 latest name/avatar） ===
+      getLeaderboard() {
+        const revealedUpTo = !this.room ? -1 : (this.room.status === "ended" ? this.room.questions.length - 1 : (this.room.status === "reveal" ? this.room.currentQIndex : this.room.currentQIndex - 1));
+        const list = Object.values(this.players).map(p => {
+          let score = 0, correctCount = 0, streak = 0;
+          for (let i = 0; i <= revealedUpTo; i++) {
+            const v = this.votes[`${i}_${p.uid}`];
+            if (v && v.isCorrect) {
+              score += (v.pointsAwarded || 100);
+              correctCount++;
+              streak++;
+            } else {
+              streak = 0;
+            }
+          }
+          return { ...p, score, correctCount, streak };
+        });
+        return list.sort((a, b) => b.score - a.score || b.correctCount - a.correctCount || (a.joinedAt || 0) - (b.joinedAt || 0));
+      }
+
+      renderState() {
+        if (!this.room) return;
+        if (this.room.status === "lobby") { this.stopTimer(); this.showView("lobby"); this.renderLobby(); }
+        else if (this.room.status === "question" || this.room.status === "reveal") { this.showView("game"); this.renderGame(); }
+        else if (this.room.status === "ended") { this.stopTimer(); this.showView("results"); this.renderResults(); }
+      }
+
+      renderLobby() {
+        document.getElementById("lobby-code").textContent = this.roomCode;
+        document.getElementById("lobby-meta").textContent = `共 ${this.room.settings.qCount} 題 · 每題 ${this.room.settings.timeLimit} 秒`;
+        const list = Object.values(this.players).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+        document.getElementById("lobby-count").textContent = `${list.length} 人已加入`;
+        const isHost = this.role === "host";
+        document.getElementById("lobby-players").innerHTML = list.length
+          ? list.map(p => `
+              <div class="bg-paper border-2 border-borderWarm rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-xl shrink-0">${p.avatar || "🐼"}</span>
+                  <span class="font-bold text-sm truncate">${this.esc(p.name)}</span>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  ${(isHost || p.uid === this.uid) ? `<button type="button" onclick="app.openRenameModal('${p.uid}')" title="改名" class="w-7 h-7 rounded-lg bg-white border border-borderWarm text-xs hover:bg-goldLight">✏️</button>` : ""}
+                  ${(isHost && p.uid !== this.uid) ? `<button type="button" onclick="app.kickPlayer('${p.uid}')" title="移除" class="w-7 h-7 rounded-lg bg-white border border-vermilion/40 text-vermilion font-black text-xs">✕</button>` : ""}
+                </div>
+              </div>
+            `).join("")
+          : '<div class="col-span-full text-center text-sm text-muted py-6 font-bold">等待家人掃碼或輸入房號加入…</div>';
+
+        document.getElementById("lobby-host-actions").classList.toggle("hidden", !isHost);
+        document.getElementById("lobby-player-wait").classList.toggle("hidden", isHost);
+
+        const qrEl = document.getElementById("qrcode");
+        const fbEl = document.getElementById("qr-fallback");
+        if (typeof QRCode !== "undefined") {
+          qrEl.innerHTML = "";
+          fbEl.classList.add("hidden");
+          const url = `${window.location.origin}${window.location.pathname}?room=${this.roomCode}`;
+          try { new QRCode(qrEl, { text: url, width: 150, height: 150, colorDark: "#1B365D", colorLight: "#FFFFFF" }); }
+          catch { fbEl.classList.remove("hidden"); }
+        } else {
+          fbEl.classList.remove("hidden");
+        }
+      }
+
+      async kickPlayer(uid) {
+        if (this.connMode === "firebase" && this.db) {
+          await deleteDoc(doc(this.db, "rooms", this.roomCode, "players", uid));
+        } else {
+          delete this.players[uid];
+          this.broadcastLocal();
+          this.renderLobby();
+        }
+      }
+
+      copyRoomLink() {
+        const url = `${window.location.origin}${window.location.pathname}?room=${this.roomCode}`;
+        navigator.clipboard?.writeText(url)
+          .then(() => this.toast("已複製房間連結！可直接貼落家庭群組", "success"))
+          .catch(() => this.toast("請手動複製網址：" + url));
+      }
+
+      // === 主持控場 ===
+      async hostStartGame() {
+        const endsAt = Date.now() + (this.room.settings.timeLimit * 1000);
+        this.room.status = "question";
+        this.room.currentQIndex = 0;
+        this.room.questionEndsAt = endsAt;
+        this.sound.start();
+        if (this.connMode === "firebase" && this.db) {
+          await updateDoc(doc(this.db, "rooms", this.roomCode), { status: "question", currentQIndex: 0, questionEndsAt: endsAt });
+        } else {
+          this.broadcastLocal();
+          this.renderState();
+        }
+      }
+
+      async castVote(choice) {
+        if (!this.room || this.room.status !== "question") return;
+        const qi = this.room.currentQIndex;
+        const q = this.room.questions[qi];
+        const limit = this.room.settings.timeLimit || 60;
+        const now = Date.now();
+        const elapsedSec = Math.max(0, Math.min(limit, (now - (this.room.questionEndsAt - limit * 1000)) / 1000));
+        const isCorrect = choice === q.ans;
+        const pointsAwarded = isCorrect ? (100 + Math.max(0, Math.round(20 * (1 - elapsedSec / limit)))) : 0;
+        const voteObj = { qIndex: qi, uid: this.uid, choice, answeredAt: now, elapsedSec, isCorrect, pointsAwarded };
+
+        this.sound.tap();
+        this.votes[`${qi}_${this.uid}`] = voteObj;
+        if (this.role === "solo") { this.renderGame(); return; }
+        if (this.connMode === "firebase" && this.db) {
+          await setDoc(doc(this.db, "rooms", this.roomCode, "votes", `${qi}_${this.uid}`), voteObj);
+        } else {
+          if (this.bc) this.bc.postMessage({ type: "VOTE", roomCode: this.roomCode, vote: voteObj });
+          this.broadcastLocal();
+          this.renderGame();
+        }
+      }
+
+      async hostReveal() {
+        if (!this.room || this.room.status === "reveal") return;
+        this.stopTimer();
+        const now = Date.now();
+        this.room.status = "reveal";
+        this.room.revealAt = now;
+        this.sound.reveal();
+
+        // 同步更新最新計算分數至 players 文件
+        const board = this.getLeaderboard();
+        board.forEach(p => { if (this.players[p.uid]) this.players[p.uid] = { ...this.players[p.uid], score: p.score, correctCount: p.correctCount, streak: p.streak }; });
+
+        if (this.role === "solo") { this.renderGame(); return; }
+        if (this.connMode === "firebase" && this.db) {
+          await updateDoc(doc(this.db, "rooms", this.roomCode), { status: "reveal", revealAt: now });
+          const batch = writeBatch(this.db);
+          board.forEach(p => {
+            batch.set(doc(this.db, "rooms", this.roomCode, "players", p.uid), {
+              score: p.score, correctCount: p.correctCount, streak: p.streak
+            }, { merge: true });
+          });
+          batch.commit().catch(() => {});
+        } else {
+          this.broadcastLocal();
+          this.renderState();
+        }
+      }
+
+      async hostNext() {
+        const nextIdx = this.room.currentQIndex + 1;
+        const now = Date.now();
+        if (nextIdx >= this.room.questions.length) {
+          this.room.status = "ended";
+          if (this.role === "solo") { this.showView("results"); this.renderResults(); return; }
+          if (this.connMode === "firebase" && this.db) {
+            await updateDoc(doc(this.db, "rooms", this.roomCode), { status: "ended" });
+          } else { this.broadcastLocal(); this.renderState(); }
+          return;
+        }
+        const endsAt = now + (this.room.settings.timeLimit * 1000);
+        this.room.currentQIndex = nextIdx;
+        this.room.status = "question";
+        this.room.questionEndsAt = endsAt;
+        if (this.role === "solo") { this.renderGame(); this.runBots(); return; }
+        if (this.connMode === "firebase" && this.db) {
+          await updateDoc(doc(this.db, "rooms", this.roomCode), { currentQIndex: nextIdx, status: "question", questionEndsAt: endsAt });
+        } else { this.broadcastLocal(); this.renderState(); }
+      }
+
+      async hostReplayNoRepeat() {
+        const cats = this.room.settings.categories || [0, 1, 2, 3, 4];
+        const qCount = this.room.settings.qCount || 20;
+        const questions = this.pickRoundQuestions(cats, qCount, this.usedQuestionIds);
+        questions.forEach(q => this.usedQuestionIds.add(q.id));
+        const now = Date.now();
+        this.votes = {};
+        this.room.questions = questions;
+        this.room.currentQIndex = 0;
+        this.room.status = "question";
+        this.room.questionEndsAt = now + (this.room.settings.timeLimit * 1000);
+        this.stopConfetti();
+        this.sound.start();
+
+        if (this.role === "solo") { this.showView("game"); this.renderGame(); this.runBots(); return; }
+        if (this.connMode === "firebase" && this.db) {
+          const oldVotes = await getDocs(collection(this.db, "rooms", this.roomCode, "votes"));
+          await Promise.all(oldVotes.docs.map(d => deleteDoc(d.ref)));
+          await updateDoc(doc(this.db, "rooms", this.roomCode), {
+            questions, currentQIndex: 0, status: "question", questionEndsAt: this.room.questionEndsAt
+          });
+        } else {
+          this.broadcastLocal();
+          this.renderState();
+        }
+      }
+
+      // === 渲染遊戲畫面 ===
+      renderGame() {
+        if (!this.room) return;
+        const qi = this.room.currentQIndex;
+        const q = this.room.questions[qi];
+        const total = this.room.questions.length;
+        const isRev = this.room.status === "reveal";
+        const players = Object.values(this.players);
+        const myVote = this.votes[`${qi}_${this.uid}`]?.choice;
+        const canVote = !isRev && (this.role === "player" || this.role === "solo" || (this.role === "host" && this.players[this.uid]));
+
+        const counts = [0, 0, 0, 0];
+        let totalVoted = 0;
+        players.forEach(p => {
+          const v = this.votes[`${qi}_${p.uid}`];
+          if (v && v.choice >= 0 && v.choice < 4) { counts[v.choice]++; totalVoted++; }
+        });
+
+        const cat = CATEGORIES[q.catIdx] || CATEGORIES[0];
+        document.getElementById("game-q-badge").textContent = `第 ${qi + 1} / ${total} 題`;
+        document.getElementById("game-cat-badge").textContent = `${cat.icon} ${cat.name}`;
+        document.getElementById("game-room-mini").textContent = `房號 ${this.roomCode}`;
+        document.getElementById("game-solo-tag").classList.toggle("hidden", this.role !== "solo");
+        document.getElementById("game-voted-badge").textContent = `已作答：${totalVoted} / ${players.length} 人`;
+        document.getElementById("game-q-text").textContent = stripBrackets(q.q);
+
+        const letters = ["A", "B", "C", "D"];
+        document.getElementById("game-options").innerHTML = q.options.map((raw, i) => {
+          const txt = stripBrackets(raw);
+          const isOk = i === q.ans;
+          const isMine = myVote === i;
+          const pct = (isRev && totalVoted > 0) ? Math.round((counts[i] / totalVoted) * 100) : 0;
+
+          let cls = "bg-white border-borderWarm hover:border-gold text-ink";
+          let bCls = "bg-indigoLight text-indigoHK border border-borderWarm";
+          if (!isRev && isMine) { cls = "bg-indigoLight border-indigoHK ring-2 ring-indigoHK/30 text-indigoHK"; bCls = "bg-indigoHK text-white"; }
+          else if (isRev) {
+            if (isOk) { cls = "bg-jade/10 border-jade ring-2 ring-jade/30 text-jadeDark"; bCls = "bg-jade text-white"; }
+            else if (isMine) { cls = "bg-vermilion/10 border-vermilion text-vermilionDark"; bCls = "bg-vermilion text-white"; }
+            else { cls = "bg-white/75 border-borderSoft text-muted"; }
+          }
+
+          return `
+            <button type="button" ${canVote ? `onclick="app.castVote(${i})"` : "disabled"}
+              class="opt-btn hk-btn relative overflow-hidden rounded-2xl border-2 p-4 text-left ${cls} ${canVote ? "cursor-pointer" : "cursor-default"}">
+              ${isRev ? `<div class="absolute inset-y-0 left-0 ${isOk ? "bg-jade/20" : "bg-indigoHK/10"} transition-all duration-500" style="width:${pct}%"></div>` : ""}
+              <div class="relative z-10 flex items-center justify-between gap-2.5">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-10 h-10 shrink-0 rounded-xl font-black text-lg flex items-center justify-center ${bCls}">${letters[i]}</span>
+                  <span class="text-base sm:text-lg font-bold break-words">${this.esc(txt)}</span>
+                </div>
+                ${isRev ? `<span class="font-black text-xs sm:text-sm shrink-0">${pct}% (${counts[i]})</span>` : (isMine ? `<span class="text-xs font-black text-indigoHK shrink-0">已選</span>` : "")}
+              </div>
+            </button>
+          `;
+        }).join("");
+
+        document.getElementById("game-voted-tip").classList.toggle("hidden", !(!isRev && myVote !== undefined && this.role !== "solo"));
+
+        const revBox = document.getElementById("game-reveal-box");
+        revBox.classList.toggle("hidden", !isRev);
+        if (isRev) {
+          document.getElementById("reveal-answer-title").textContent = `✅ 正確答案：${letters[q.ans]} · ${stripBrackets(q.options[q.ans])}`;
+          document.getElementById("reveal-explanation").textContent = q.exp || "—";
+          const top = this.getLeaderboard().slice(0, 6);
+          document.getElementById("reveal-leaderboard").innerHTML = top.map((p, i) => `
+            <div class="flex items-center justify-between bg-paper border border-borderWarm rounded-xl px-3 py-2 text-sm font-bold">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-6 h-6 rounded-lg bg-indigoHK text-white text-xs font-black flex items-center justify-center shrink-0">${i + 1}</span>
+                <span class="text-lg shrink-0">${p.avatar || "🐼"}</span>
+                <span class="truncate">${this.esc(p.name)}</span>
+              </div>
+              <span class="font-black text-vermilion shrink-0">${p.score} 分</span>
+            </div>
+          `).join("");
+        }
+
+        const isHostLike = this.role === "host" || this.role === "solo";
+        document.getElementById("game-host-bar").classList.toggle("hidden", !isHostLike);
+        if (isHostLike) {
+          document.getElementById("btn-reveal").classList.toggle("hidden", isRev);
+          const nextBtn = document.getElementById("btn-next");
+          nextBtn.classList.toggle("hidden", !isRev);
+          nextBtn.textContent = (qi + 1 >= total) ? "🏁 查看最終總成績" : `➡️ 下一題 (${qi + 2}/${total})`;
+        }
+
+        if (!isRev) this.startTimer();
+        else {
+          this.stopTimer();
+          const lbl = document.getElementById("game-timer-label");
+          lbl.textContent = "已揭曉";
+          lbl.className = "text-xs sm:text-sm font-black text-vermilion shrink-0";
+        }
+        this.updateIdentityBar();
+      }
+
+      startTimer() {
+        this.stopTimer();
+        const limit = this.room?.settings?.timeLimit || 60;
+        const tick = () => {
+          if (!this.room || this.room.status !== "question") return this.stopTimer();
+          const left = Math.max(0, (this.room.questionEndsAt - Date.now()) / 1000);
+          document.getElementById("game-timer-num").textContent = Math.ceil(left);
+          const bar = document.getElementById("game-timer-bar");
+          const lbl = document.getElementById("game-timer-label");
+          bar.style.width = `${Math.min(100, (left / limit) * 100)}%`;
+          if (left > 15) {
+            bar.className = "timer-fill h-full bg-jade rounded-full";
+            lbl.textContent = "慢慢商量中";
+            lbl.className = "text-xs sm:text-sm font-black text-jade shrink-0";
+          } else if (left > 0) {
+            bar.className = "timer-fill h-full bg-gold rounded-full";
+            lbl.textContent = "最後倒數！";
+            lbl.className = "text-xs sm:text-sm font-black text-gold shrink-0";
+          } else {
+            bar.className = "timer-fill h-full bg-vermilion rounded-full";
+            lbl.textContent = "時間到！等主持揭曉";
+            lbl.className = "text-xs sm:text-sm font-black text-vermilion shrink-0";
+            this.stopTimer();
+          }
+        };
+        tick();
+        this.timerHandle = setInterval(tick, 250);
+      }
+      stopTimer() { if (this.timerHandle) { clearInterval(this.timerHandle); this.timerHandle = null; } }
+
+      // === 結算與頒獎台 ===
+      getTierComment(ratio) {
+        if (ratio >= 0.9) return ["跨代智慧之神", "上知舊事下知脆友，你根本係全家個 Google！"];
+        if (ratio >= 0.75) return ["港式百科王", "由 60 年代到 2026 潮語都難唔到你，世一！"];
+        if (ratio >= 0.6) return ["飲茶講古冠軍", "一邊嘆一盅兩件一邊贏分，節奏好鬆弛！"];
+        if (ratio >= 0.4) return ["親子最佳拍檔", "老少同心默契滿分，呢個家庭組合好 Firm！"];
+        return ["志在參與開心果", "最緊要全家齊齊整整笑得出，氣氛 MVP 係你！"];
+      }
+
+      renderResults() {
+        const board = this.getLeaderboard();
+        const total = this.room?.questions?.length || 20;
+        const me = board.find(p => p.uid === this.uid) || board[0];
+        const ratio = me ? (me.correctCount / total) : 0;
+        const [title, comment] = this.getTierComment(ratio);
+        const isHostLike = this.role === "host" || this.role === "solo";
+
+        document.getElementById("res-heading").textContent = `跨代家庭大挑戰 · ${total} 題最終總成績`;
+        document.getElementById("res-tier-badge").textContent = `稱號：「${title}」`;
+        document.getElementById("res-tier-comment").textContent = comment;
+
+        const order = [board[1], board[0], board[2]];
+        const heights = ["h-24", "h-32", "h-20"];
+        const colors = ["bg-indigoHK text-white", "bg-gold text-white", "bg-jade text-white"];
+        const labels = ["🥈 亞軍", "🥇 冠軍", "🥉 季軍"];
+        document.getElementById("res-podium").innerHTML = order.map((p, i) => p ? `
+          <div class="flex flex-col items-center">
+            <div class="text-2xl">${p.avatar || "🐼"}</div>
+            <div class="font-black text-xs sm:text-sm text-indigoHK truncate max-w-full mb-1">${this.esc(p.name)}</div>
+            <div class="${heights[i]} w-full rounded-t-2xl border-2 border-borderWarm ${colors[i]} flex flex-col items-center justify-center p-2 shadow">
+              <div class="text-xs font-bold">${labels[i]}</div>
+              <div class="font-black text-base sm:text-lg">${p.score} 分</div>
+            </div>
+          </div>
+        ` : "<div></div>").join("");
+
+        document.getElementById("res-full-list").innerHTML = board.map((p, i) => {
+          const acc = Math.round((p.correctCount / total) * 100);
+          return `
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-paper border-2 border-borderWarm rounded-xl px-3.5 py-2.5">
+              <div class="flex items-center gap-2 min-w-0 font-bold">
+                <span class="w-7 h-7 rounded-lg bg-indigoHK text-white text-xs font-black flex items-center justify-center shrink-0">${i + 1}</span>
+                <span class="text-xl shrink-0">${p.avatar || "🐼"}</span>
+                <div class="min-w-0">
+                  <div class="truncate">${this.esc(p.name)}</div>
+                  <div class="text-[11px] text-muted">正確率 ${acc}% (${p.correctCount}/${total})</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-black text-vermilion">${p.score} 分</span>
+                ${(isHostLike || p.uid === this.uid) ? `<button type="button" onclick="app.openRenameModal('${p.uid}')" class="w-7 h-7 rounded-lg bg-white border border-borderWarm text-xs hover:bg-goldLight">✏️</button>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        const shareText = this.buildShareText(board, total);
+        document.getElementById("btn-whatsapp-share").href = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+        document.getElementById("btn-play-again").classList.toggle("hidden", !isHostLike);
+        this.launchConfetti();
+      }
+
+      buildShareText(board, total) {
+        const lines = [`🎊 跨代家庭大挑戰戰績報喜（共 ${total} 題）🎊`];
+        board.slice(0, 10).forEach((p, i) => {
+          lines.push(`${i + 1}. ${p.avatar || ""} ${p.name} — ${p.score}分（${p.correctCount}/${total}）`);
+        });
+        lines.push("全家齊齊整整，笑聲滿屋！");
+        return lines.join("\n");
+      }
+
+      copyResultsText() {
+        const txt = this.buildShareText(this.getLeaderboard(), this.room?.questions?.length || 20);
+        navigator.clipboard?.writeText(txt)
+          .then(() => this.toast("已複製戰績文字！", "success"))
+          .catch(() => this.toast("請使用分享按鈕發送至 WhatsApp"));
+      }
+
+      launchConfetti() {
+        const canvas = document.getElementById("confetti-canvas");
+        canvas.classList.remove("hidden");
+        const ctx = canvas.getContext("2d");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ["#C0392B", "#D4A017", "#1E8449", "#1B365D", "#F39C12"];
+        const pieces = Array.from({ length: 60 }, () => ({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * 200,
+          w: 7 + Math.random() * 6,
+          h: 10 + Math.random() * 6,
+          c: colors[Math.floor(Math.random() * colors.length)],
+          vy: 2 + Math.random() * 2.5,
+          vx: (Math.random() - 0.5) * 1.6
+        }));
+        let frames = 0;
+        this.stopConfetti();
+        this.confettiTimer = setInterval(() => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          pieces.forEach(p => {
+            p.x += p.vx; p.y += p.vy;
+            ctx.fillStyle = p.c;
+            ctx.fillRect(p.x, p.y, p.w, p.h);
+          });
+          if (++frames > 190) this.stopConfetti();
+        }, 25);
+      }
+      stopConfetti() {
+        if (this.confettiTimer) { clearInterval(this.confettiTimer); this.confettiTimer = null; }
+        document.getElementById("confetti-canvas").classList.add("hidden");
+      }
+
+      // === 題庫管理與擴充中心（目標 2,000 題） ===
+      openBankModal() {
+        this.rebuildBankUI();
+        this.bankPage = 1;
+        this.renderBankList();
+        this.openModal("modal-bank");
+      }
+
+      rebuildBankUI() {
+        this.allBank = [...CORE_BANK, ...this.extraBank];
+        const total = this.allBank.length;
+        const pct = Math.min(100, Math.round((total / 2000) * 100));
+        document.getElementById("top-bank-count").textContent = `${total}題`;
+        document.getElementById("home-bank-text").innerHTML = `內置 ${CORE_BANK.length} 題 + 外部/匯入 ${this.extraBank.length} 題 = 共 <span class="text-vermilion font-black">${total}</span> / 2,000 題`;
+        document.getElementById("home-bank-bar").style.width = `${Math.max(4, pct)}%`;
+        document.getElementById("bank-summary-text").textContent = `內置 ${CORE_BANK.length} 題 + 外部/匯入 ${this.extraBank.length} 題 = 共 ${total} / 2,000 題`;
+        document.getElementById("bank-pct-text").textContent = `${pct}%`;
+        document.getElementById("bank-progress-bar").style.width = `${Math.max(3, pct)}%`;
+
+        const counts = [0, 0, 0, 0, 0];
+        this.allBank.forEach(q => { if (counts[q.catIdx] !== undefined) counts[q.catIdx]++; });
+        document.getElementById("bank-stats-grid").innerHTML = [
+          `<div class="bg-indigoHK text-white border border-borderWarm rounded-xl p-2"><div class="text-[10px] opacity-80">總題數</div><div class="text-lg font-black">${total}</div></div>`,
+          ...CATEGORIES.map(c => `<div class="bg-paper border border-borderWarm rounded-xl p-2"><div class="text-[10px] font-bold text-muted truncate">${c.name}</div><div class="text-lg font-black text-vermilion">${counts[c.idx]}</div></div>`)
+        ].join("");
+        this.refreshStartAvailability();
+      }
+
+      setupDropzone() {
+        const dz = document.getElementById("bank-dropzone");
+        if (!dz) return;
+        dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("bg-goldLight"); });
+        dz.addEventListener("dragleave", () => dz.classList.remove("bg-goldLight"));
+        dz.addEventListener("drop", e => {
+          e.preventDefault();
+          dz.classList.remove("bg-goldLight");
+          if (e.dataTransfer?.files?.length) this.handleImportFiles(e.dataTransfer.files);
+        });
+      }
+
+      parseCsvLine(line) {
+        const res = [];
+        let cur = "", inQ = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+            else inQ = !inQ;
+          } else if (ch === ',' && !inQ) { res.push(cur.trim()); cur = ""; }
+          else cur += ch;
+        }
+        res.push(cur.trim());
+        return res;
+      }
+
+      async handleImportFiles(fileList) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+        const seen = new Set(this.allBank.map(q => normKey(q.q)));
+        let added = 0, dup = 0, invalid = 0, cleaned = 0;
+
+        for (const f of files) {
+          const text = (await f.text()).replace(/^\uFEFF/, "");
+          let rawItems = [];
+          try {
+            if (f.name.toLowerCase().endsWith(".json")) {
+              const p = JSON.parse(text);
+              rawItems = Array.isArray(p) ? p : (Array.isArray(p.questions) ? p.questions : []);
+            } else {
+              const lines = text.split(/\r?\n/).filter(l => l.trim());
+              const start = (lines[0] && /cat|question|題目/i.test(lines[0])) ? 1 : 0;
+              for (let i = start; i < lines.length; i++) {
+                const c = this.parseCsvLine(lines[i]);
+                if (c.length >= 7) rawItems.push([c[0], c[1], [c[2], c[3], c[4], c[5]], c[6], c[7] || ""]);
+                else invalid++;
+              }
+            }
+          } catch { invalid++; continue; }
+
+          rawItems.forEach((raw, idx) => {
+            const rawQ = Array.isArray(raw) ? raw[1] : (raw?.q || raw?.question);
+            const rawOpts = Array.isArray(raw) ? raw[2] : (raw?.options || []);
+            if (hasBrackets(rawQ) || (Array.isArray(rawOpts) && rawOpts.some(hasBrackets))) cleaned++;
+
+            const obj = toQuestionObj(raw, `imp_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`);
+            if (!obj || !obj.q || obj.options.length !== 4 || obj.options.some(o => !o)) { invalid++; return; }
+            const k = normKey(obj.q);
+            if (seen.has(k)) { dup++; return; }
+            seen.add(k);
+            this.extraBank.push(obj);
+            added++;
+          });
+        }
+
+        await idbSaveExtra(this.extraBank);
+        this.rebuildBankUI();
+        this.renderBankList();
+        const rep = document.getElementById("bank-import-report");
+        rep.classList.remove("hidden");
+        rep.textContent = `匯入報告：新增 ${added} 題、跳過重複 ${dup} 題、格式錯誤 ${invalid} 題、已清理括號提示 ${cleaned} 題。`;
+        this.toast(`匯入完成：成功新增 ${added} 題！`, "success");
+        document.getElementById("bank-file-input").value = "";
+      }
+
+      async addManualQuestion() {
+        const catIdx = Number(document.getElementById("add-cat").value) || 0;
+        const q = stripBrackets(document.getElementById("add-q").value);
+        const opts = [0, 1, 2, 3].map(i => stripBrackets(document.getElementById("add-o" + i).value));
+        const ans = Number(document.getElementById("add-ans").value) || 0;
+        const exp = document.getElementById("add-exp").value.trim();
+        if (!q || opts.some(o => !o)) return this.toast("請填妥題目及四個選項", "error");
+        if (this.allBank.some(x => normKey(x.q) === normKey(q))) return this.toast("題庫已有相同題目", "error");
+        this.extraBank.push({ id: `man_${Date.now()}`, catIdx, q, options: opts, ans, exp, source: "extra" });
+        await idbSaveExtra(this.extraBank);
+        ["add-q", "add-o0", "add-o1", "add-o2", "add-o3", "add-exp"].forEach(id => document.getElementById(id).value = "");
+        this.rebuildBankUI();
+        this.renderBankList();
+        this.toast("已新增題目！", "success");
+      }
+
+      async deleteExtra(id) {
+        this.extraBank = this.extraBank.filter(x => x.id !== id);
+        await idbSaveExtra(this.extraBank);
+        this.rebuildBankUI();
+        this.renderBankList();
+      }
+
+      async resetImportedBank() {
+        this.extraBank = [];
+        await idbSaveExtra([]);
+        this.rebuildBankUI();
+        this.renderBankList();
+        this.toast(`已清除匯入題目，保留內置 ${CORE_BANK.length} 題`, "success");
+      }
+
+      renderBankList() {
+        const cat = document.getElementById("bank-filter-cat").value;
+        const kw = document.getElementById("bank-filter-kw").value.trim().toLowerCase();
+        const filtered = this.allBank.filter(q => {
+          if (cat !== "all" && String(q.catIdx) !== cat) return false;
+          if (kw && !q.q.toLowerCase().includes(kw) && !q.exp.toLowerCase().includes(kw)) return false;
+          return true;
+        });
+        const totalPages = Math.max(1, Math.ceil(filtered.length / this.bankPageSize));
+        this.bankPage = Math.max(1, Math.min(this.bankPage, totalPages));
+        const slice = filtered.slice((this.bankPage - 1) * this.bankPageSize, this.bankPage * this.bankPageSize);
+
+        document.getElementById("bank-page-info").textContent = `共 ${filtered.length} 題 · 第 ${this.bankPage} / ${totalPages} 頁`;
+        document.getElementById("bank-list").innerHTML = slice.map(q => `
+          <div class="flex items-center justify-between gap-2 bg-paper border border-borderSoft rounded-lg px-3 py-2">
+            <div class="min-w-0">
+              <span class="font-bold text-indigoHK">[${CATEGORIES[q.catIdx]?.name || ""}]</span>
+              ${this.esc(q.q)}
+            </div>
+            ${q.source === "extra" ? `<button type="button" onclick="app.deleteExtra('${q.id}')" class="text-vermilion font-black shrink-0">刪除</button>` : `<span class="text-[10px] text-muted shrink-0">內置</span>`}
+          </div>
+        `).join("") || '<div class="text-center text-muted py-4">搵唔到相符題目</div>';
+      }
+
+      changeBankPage(delta) {
+        this.bankPage += delta;
+        this.renderBankList();
+      }
+
+      downloadTemplate(type) {
+        let content = "", name = "", mime = "";
+        if (type === "json") {
+          content = JSON.stringify([[3,"舊時香港俗語「頻能」最貼切形容咩？",["又趕又論盡忙亂","非常冷靜淡定","做嘢慢吞吞","好鍾意吹牛"],0,"俗寫亦作頻倫。"]], null, 2);
+          name = "questions_extra_template.json"; mime = "application/json";
+        } else {
+          content = "\uFEFFcatIdx,question,opt0,opt1,opt2,opt3,ansIdx,explanation\n3,舊時香港俗語「頻能」最貼切形容咩？,又趕又論盡忙亂,非常冷靜淡定,做嘢慢吞吞,好鍾意吹牛,0,俗寫亦作頻倫。";
+          name = "questions_extra_template.csv"; mime = "text/csv;charset=utf-8";
+        }
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+        a.download = name; a.click();
+      }
+
+      exportBank(type) {
+        let content = "", name = "", mime = "";
+        if (type === "json") {
+          content = JSON.stringify(this.allBank.map(q => [q.catIdx, q.q, q.options, q.ans, q.exp]), null, 2);
+          name = `hk_family_quiz_${this.allBank.length}.json`; mime = "application/json";
+        } else {
+          const escCsv = s => `"${String(s || "").replace(/"/g, '""')}"`;
+          const rows = ["catIdx,question,opt0,opt1,opt2,opt3,ansIdx,explanation",
+            ...this.allBank.map(q => [q.catIdx, escCsv(q.q), escCsv(q.options[0]), escCsv(q.options[1]), escCsv(q.options[2]), escCsv(q.options[3]), q.ans, escCsv(q.exp)].join(","))
+          ];
+          content = "\uFEFF" + rows.join("\n");
+          name = `hk_family_quiz_${this.allBank.length}.csv`; mime = "text/csv;charset=utf-8";
+        }
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+        a.download = name; a.click();
+      }
+    }
+
+    window.app = new FamilyQuizApp();
+  </script>
+</body>
+</html>
