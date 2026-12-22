@@ -1,0 +1,2732 @@
+<!DOCTYPE html>
+<html lang="zh-HK" data-scale="std">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>10 秒靈魂畫家 — 香港跨代家庭你畫我估</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #f6efe0;
+      --bg-dot: #e2d5bc;
+      --card: #fffdf7;
+      --card-soft: #faf3e5;
+      --border: #d9cbb0;
+      --ink: #1b2434;
+      --ink-muted: #5a6475;
+      --red: #b53424;
+      --red-dark: #8e2518;
+      --red-soft: #fcebe8;
+      --gold: #c68617;
+      --gold-soft: #fdf3dc;
+      --green: #1d7557;
+      --green-dark: #145840;
+      --green-soft: #e6f5ee;
+      --indigo: #233b5d;
+      --indigo-soft: #eaf0f8;
+      --amber: #b86a14;
+      --amber-soft: #fff2df;
+      --slate: #5c6675;
+      --shadow: 0 6px 20px rgba(35, 30, 20, 0.08);
+      --radius: 18px;
+      --fs: 16px;
+    }
+    html[data-scale="std"] { --fs: 16px; }
+    html[data-scale="lg"]  { --fs: 19px; }
+    html[data-scale="xl"]  { --fs: 22px; }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: "Noto Sans TC", "PingFang HK", "Microsoft JhengHei", system-ui, sans-serif;
+      font-size: var(--fs);
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--bg-dot) 1.25px, transparent 1.25px);
+      background-size: 22px 22px;
+      min-height: 100vh;
+    }
+    body.no-scroll { overscroll-behavior: contain; }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; }
+
+    /* Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 253, 247, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--border);
+      padding: 9px 14px;
+    }
+    .topbar-inner {
+      max-width: 1120px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .brand-badge {
+      width: 42px; height: 42px; border-radius: 13px;
+      background: linear-gradient(135deg, var(--gold), #9c620a);
+      color: #fff; font-size: 1.35rem; font-weight: 900;
+      display: grid; place-items: center;
+      box-shadow: 0 3px 10px rgba(198,134,23,0.3);
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 1.12rem; font-weight: 900; color: var(--indigo); line-height: 1.15; }
+    .conn-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 0.72rem; font-weight: 700;
+      padding: 2px 9px; border-radius: 999px; margin-top: 2px;
+      border: 1px solid var(--border); background: #f3ece0; color: var(--ink-muted);
+    }
+    .conn-pill.ok { background: var(--green-soft); color: var(--green-dark); border-color: #9dd4be; }
+    .conn-pill.warn { background: var(--amber-soft); color: #8c4d08; border-color: #f0cb90; }
+    .conn-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+    .top-controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .seg-group { display: inline-flex; border: 2px solid var(--indigo); border-radius: 999px; overflow: hidden; background: #fff; }
+    .seg-btn { border: 0; background: transparent; color: var(--indigo); padding: 4px 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+    .seg-btn.active { background: var(--indigo); color: #fff; }
+    .pill-btn {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 5px 11px; border-radius: 999px;
+      border: 1.8px solid var(--border); background: #fff; color: var(--ink);
+      font-size: 0.76rem; font-weight: 700; cursor: pointer; text-decoration: none;
+    }
+    .pill-btn:hover { background: var(--card-soft); }
+    .pill-btn.sound-on { border-color: #7bbfa5; background: var(--green-soft); color: var(--green-dark); }
+    .pill-btn.sound-off { border-color: #e4b6af; background: var(--red-soft); color: var(--red-dark); }
+    .pill-btn.quiz-link { border-color: #e2c27f; background: var(--gold-soft); color: #7a520c; }
+    .pill-btn.cfg { border-color: #c7cde0; background: #f3f1fb; color: #3c3a6e; }
+
+    /* Identity bar */
+    .identity-bar { max-width: 1120px; margin: 10px auto 0; padding: 0 14px; }
+    .identity-inner {
+      background: var(--card); border: 2px solid var(--indigo); border-radius: 14px;
+      padding: 7px 12px; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .identity-left { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--indigo); font-size: 0.9rem; }
+    .score-tag { background: var(--gold-soft); color: #7e5208; border: 1px solid #e4c17a; padding: 2px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 900; }
+
+    /* Container & Cards */
+    .container { max-width: 1120px; margin: 0 auto; padding: 16px 14px 48px; }
+    .card {
+      background: var(--card); border: 2px solid var(--border);
+      border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
+    }
+    .card-indigo { border-color: var(--indigo); }
+    .card-red { border-color: var(--red); }
+    .card-gold { border-color: var(--gold); }
+    .card-green { border-color: var(--green); background: #f4fbf8; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 11px 18px; border-radius: 14px; border: 2px solid transparent;
+      font-weight: 800; cursor: pointer; text-decoration: none;
+      transition: transform 0.1s, opacity 0.15s, background 0.15s;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-block { width: 100%; }
+    .btn-lg { padding: 14px 22px; font-size: 1.05rem; border-radius: 16px; }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 10px; }
+    .btn-primary { background: linear-gradient(180deg, #c23b2a, var(--red-dark)); color: #fff; box-shadow: 0 4px 12px rgba(181,52,36,0.28); }
+    .btn-indigo { background: var(--indigo); color: #fff; box-shadow: 0 4px 12px rgba(35,59,93,0.24); }
+    .btn-green { background: linear-gradient(180deg, #238764, var(--green-dark)); color: #fff; box-shadow: 0 4px 12px rgba(29,117,87,0.28); }
+    .btn-gold { background: linear-gradient(180deg, #d79825, #b4730c); color: #fff; box-shadow: 0 4px 12px rgba(198,134,23,0.28); }
+    .btn-outline { background: #fff; border-color: var(--indigo); color: var(--indigo); }
+    .btn-soft { background: var(--card-soft); border-color: var(--border); color: var(--ink); }
+    .btn-ghost { background: transparent; border-color: transparent; color: var(--ink-muted); padding: 6px 9px; }
+
+
+    /* Dual-Game Switcher Strip */
+    .game-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      max-width: 720px;
+      margin: 16px auto 0;
+    }
+    @media (max-width: 560px) { .game-switcher { grid-template-columns: 1fr; } }
+    .game-tab {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 14px;
+      border-radius: 15px;
+      border: 2.2px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      text-decoration: none;
+      text-align: left;
+      box-shadow: 0 3px 10px rgba(35, 30, 20, 0.06);
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    }
+    .game-tab:hover { transform: translateY(-1px); border-color: var(--indigo); background: var(--indigo-soft); }
+    .game-tab.active {
+      border-color: var(--indigo);
+      background: var(--indigo);
+      color: #fff;
+      box-shadow: 0 5px 14px rgba(35, 59, 93, 0.22);
+      cursor: default;
+    }
+    .game-tab .gt-ico {
+      width: 38px; height: 38px; border-radius: 11px;
+      display: grid; place-items: center; font-size: 1.25rem; flex-shrink: 0;
+      background: var(--card-soft); border: 1px solid var(--border);
+    }
+    .game-tab.active .gt-ico { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.28); }
+    .game-tab .gt-title { font-weight: 900; font-size: 0.94rem; line-height: 1.2; }
+    .game-tab .gt-sub { font-size: 0.74rem; opacity: 0.82; margin-top: 2px; font-weight: 600; }
+    .game-tab.active .gt-sub { color: #e8eef7; opacity: 0.92; }
+    .pill-btn { text-decoration: none; }
+    .pill-btn.draw-link { border-color: #7bbfa5; background: var(--green-soft); color: var(--green-dark); }
+    .pill-btn.draw-link:hover { background: #d6eee4; }
+
+    /* Hero & Home */
+    .hero { text-align: center; margin-bottom: 20px; }
+    .hero-tag {
+      display: inline-block; background: var(--gold-soft); color: #7e5208;
+      border: 1px solid #e4c17a; padding: 4px 14px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 800; margin-bottom: 8px;
+    }
+    .hero h1 { margin: 0 0 8px; font-size: 1.9rem; font-weight: 900; color: var(--indigo); }
+    .hero p { margin: 0 auto; max-width: 680px; color: var(--ink-muted); line-height: 1.55; font-size: 0.94rem; }
+
+    .home-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+    @media (max-width: 900px) { .home-grid { grid-template-columns: 1fr; } }
+
+    .role-icon { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; font-size: 1.45rem; margin-bottom: 6px; }
+    .home-grid h2 { margin: 4px 0 8px; font-size: 1.2rem; color: var(--indigo); }
+    .role-desc { margin: 0 0 12px; font-size: 0.87rem; color: var(--ink-muted); line-height: 1.5; }
+
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 0.8rem; font-weight: 800; color: var(--indigo); margin-bottom: 4px; }
+    .input, .select, .textarea {
+      width: 100%; padding: 10px 12px; border-radius: 12px;
+      border: 2px solid var(--border); background: #fff; color: var(--ink); outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--indigo); }
+    .room-code-input { font-size: 1.45rem; font-weight: 900; letter-spacing: 0.35em; text-align: center; }
+
+    .avatar-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .avatar-btn { font-size: 1.3rem; padding: 6px; border-radius: 11px; border: 2px solid var(--border); background: #fff; cursor: pointer; }
+    .avatar-btn.active { border-color: var(--red); background: var(--red-soft); transform: scale(1.05); }
+
+    .tip-box {
+      font-size: 0.78rem; line-height: 1.48; color: #754e0b;
+      background: var(--gold-soft); border: 1px solid #e7c985;
+      border-radius: 11px; padding: 9px 11px; margin-bottom: 12px;
+    }
+    .tip-green { background: var(--green-soft); border-color: #9dd4be; color: var(--green-dark); }
+
+    /* Lobby */
+    .lobby-grid { display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 820px) { .lobby-grid { grid-template-columns: 1fr; } }
+    .big-code { font-size: 2.65rem; font-weight: 900; letter-spacing: 0.22em; color: var(--indigo); padding-left: 0.22em; margin: 4px 0 8px; }
+    .qr-box {
+      width: 204px; height: 204px; margin: 0 auto 12px; padding: 9px;
+      background: #fff; border: 2.5px solid var(--indigo); border-radius: 16px;
+      display: grid; place-items: center;
+    }
+    .player-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 8px; max-height: 280px; overflow-y: auto; }
+    .player-chip {
+      background: var(--card-soft); border: 1.8px solid var(--border);
+      border-radius: 12px; padding: 7px 9px;
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      font-weight: 700; font-size: 0.86rem;
+    }
+    .player-chip.is-drawer { border-color: var(--gold); background: var(--gold-soft); }
+    .edit-mini { border: 0; background: rgba(255,255,255,0.85); border-radius: 7px; cursor: pointer; padding: 2px 5px; font-size: 0.78rem; }
+
+    /* Main Game Workspace */
+    .game-layout { display: grid; grid-template-columns: 1fr 330px; gap: 16px; align-items: start; }
+    @media (max-width: 960px) { .game-layout { grid-template-columns: 1fr; } }
+
+    .stage-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 800;
+      border: 1.5px solid var(--border); background: #fff;
+    }
+    .badge-indigo { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+    .badge-easy { background: var(--green-soft); color: var(--green-dark); border-color: #96d1ba; }
+    .badge-medium { background: var(--gold-soft); color: #7e5208; border-color: #e4c17a; }
+    .badge-hard { background: var(--red-soft); color: var(--red-dark); border-color: #e6aba3; }
+    .badge-lock { background: #e6eaf2; color: #2b384b; border-color: #8f9db3; }
+
+    /* Timer bar */
+    .timer-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .timer-track { flex: 1; height: 18px; border-radius: 999px; background: #e9dfd0; overflow: hidden; border: 1.5px solid var(--border); }
+    .timer-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--green), #2fa87d); transition: width 0.12s linear; }
+    .timer-fill.warn { background: linear-gradient(90deg, #d88f1c, #ebb03c); }
+    .timer-fill.danger { background: linear-gradient(90deg, var(--red-dark), #e04230); }
+    .timer-fill.locked { background: #768294; }
+    .timer-num { min-width: 96px; text-align: right; font-weight: 900; font-size: 1.25rem; color: var(--indigo); font-variant-numeric: tabular-nums; }
+    .timer-num.danger { color: var(--red); }
+    .timer-num.locked { color: var(--slate); font-size: 0.96rem; }
+
+    /* Secret Word / Status Banner */
+    .word-banner {
+      border-radius: 14px; padding: 11px 14px; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
+      font-weight: 800; border: 2px solid var(--border); background: var(--card-soft);
+    }
+    .word-banner.secret { background: var(--gold-soft); border-color: var(--gold); color: #6e4504; }
+    .word-banner.locked { background: #eaedf2; border-color: #7c899e; color: #273447; }
+    .word-banner.revealed { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
+    .word-banner.drawing { background: var(--indigo-soft); border-color: var(--indigo); color: var(--indigo); }
+    .word-big { font-size: 1.45rem; font-weight: 900; letter-spacing: 0.04em; color: var(--red-dark); }
+    .word-banner.revealed .word-big { color: var(--green-dark); }
+
+    /* Drawing Canvas Wrapper */
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 62vh;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 4px solid var(--indigo);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1px #ece6da;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .canvas-wrap.locked {
+      border-color: var(--red);
+      box-shadow: 0 0 0 4px rgba(181,52,36,0.18);
+    }
+    .canvas-wrap.drawing-active {
+      border-color: var(--green);
+      box-shadow: 0 0 0 4px rgba(29,117,87,0.2);
+    }
+    #drawCanvas {
+      width: 100%; height: 100%; display: block;
+      touch-action: none; cursor: crosshair;
+      background: #ffffff;
+    }
+    #drawCanvas.readonly { cursor: default; pointer-events: none; }
+
+    /* Non-blocking Lock Corner Badge (keeps artwork 100% visible!) */
+    .lock-ribbon {
+      position: absolute; top: 10px; right: 10px;
+      background: rgba(181, 52, 36, 0.94); color: #fff;
+      font-weight: 900; font-size: 0.85rem;
+      padding: 6px 12px; border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+      pointer-events: none;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .cover-overlay {
+      position: absolute; inset: 0;
+      background: rgba(246, 239, 224, 0.96);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 20px; gap: 12px; z-index: 5;
+    }
+    .cover-overlay h3 { margin: 0; color: var(--indigo); font-size: 1.35rem; }
+
+    /* Drawing Toolbar (chunky touch targets) */
+    .draw-toolbar {
+      margin-top: 10px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap;
+      background: var(--card-soft); border: 2px solid var(--border);
+      border-radius: 14px; padding: 8px 10px;
+    }
+    .draw-toolbar.disabled { opacity: 0.45; pointer-events: none; }
+    .tool-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .swatch {
+      width: 42px; height: 42px; border-radius: 50%;
+      border: 3px solid #fff; outline: 2px solid #b9ae99;
+      cursor: pointer; transition: transform 0.1s;
+    }
+    .swatch.active { outline: 3.5px solid var(--gold); transform: scale(1.1); }
+    .swatch.eraser { background: #fff; display: grid; place-items: center; font-size: 1.15rem; }
+    .size-btn {
+      height: 40px; padding: 0 12px; border-radius: 10px;
+      border: 2px solid var(--border); background: #fff;
+      font-weight: 800; font-size: 0.82rem; cursor: pointer; color: var(--indigo);
+    }
+    .size-btn.active { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+
+    /* Action Footer under canvas */
+    .action-strip {
+      margin-top: 12px; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
+    }
+    .rule-note { font-size: 0.78rem; font-weight: 700; color: var(--red-dark); text-align: center; margin-top: 6px; }
+
+    /* Side Panel: Host Picker & Scoreboard */
+    .side-stack { display: flex; flex-direction: column; gap: 14px; }
+    .side-title { font-size: 0.98rem; font-weight: 900; color: var(--indigo); margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .level-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .lvl-btn {
+      padding: 7px 6px; border-radius: 10px; border: 2px solid var(--border);
+      background: #fff; font-weight: 800; font-size: 0.82rem; cursor: pointer; color: var(--ink-muted);
+    }
+    .lvl-btn.active.easy { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
+    .lvl-btn.active.medium { background: var(--gold-soft); border-color: var(--gold); color: #7e5208; }
+    .lvl-btn.active.hard { background: var(--red-soft); border-color: var(--red); color: var(--red-dark); }
+
+    .word-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      max-height: 210px; overflow-y: auto; padding-right: 2px;
+    }
+    .word-pick-btn {
+      text-align: left; padding: 7px 9px; border-radius: 10px;
+      border: 1.5px solid var(--border); background: #fff;
+      font-size: 0.8rem; font-weight: 700; cursor: pointer; color: var(--ink);
+    }
+    .word-pick-btn:hover { border-color: var(--indigo); background: var(--indigo-soft); }
+    .word-pick-btn.used { opacity: 0.5; text-decoration: line-through; }
+    .word-pick-btn.selected { border-color: var(--red); background: var(--red-soft); color: var(--red-dark); }
+
+    .lb-list { display: flex; flex-direction: column; gap: 7px; }
+    .lb-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 7px 10px; border-radius: 11px;
+      background: var(--card-soft); border: 1.5px solid var(--border);
+      font-size: 0.86rem; font-weight: 700;
+    }
+    .lb-row.drawer { border-color: var(--gold); background: var(--gold-soft); }
+    .lb-row.buzzed { border-color: var(--red); background: var(--red-soft); }
+    .lb-row.queued { border-color: #7ea0cc; background: var(--indigo-soft); }
+    .lb-score { color: var(--red-dark); font-weight: 900; white-space: nowrap; }
+    .mini-pts-btn {
+      border: 1px solid var(--border); background: #fff; border-radius: 7px;
+      padding: 2px 6px; font-size: 0.72rem; font-weight: 800; cursor: pointer; color: var(--indigo);
+    }
+    .mini-pts-btn:hover { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
+    .mini-pts-btn.minus { color: var(--red-dark); }
+    .mini-pts-btn.minus:hover { background: var(--red-soft); border-color: var(--red); color: var(--red-dark); }
+
+    /* Ordered Buzz Queue Card */
+    .buzz-card { border-color: var(--gold); background: #fffcf3; }
+    .buzz-list { display: flex; flex-direction: column; gap: 7px; }
+    .buzz-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 11px; border-radius: 12px;
+      background: #fff; border: 1.8px solid var(--border);
+      font-size: 0.88rem; font-weight: 700; flex-wrap: wrap;
+    }
+    .buzz-row.first {
+      border-color: var(--red); background: var(--red-soft);
+      box-shadow: 0 3px 10px rgba(181,52,36,0.14);
+    }
+    .buzz-row.me { box-shadow: 0 0 0 2.5px rgba(35,59,93,0.28); }
+    .buzz-row.skipped { opacity: 0.56; background: #f1f0ec; }
+    .buzz-row.skipped .buzz-name { text-decoration: line-through; }
+    .buzz-rank {
+      min-width: 28px; height: 28px; padding: 0 6px; border-radius: 8px;
+      background: var(--indigo); color: #fff; font-weight: 900; font-size: 0.84rem;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .buzz-row.first .buzz-rank { background: var(--red); }
+    .buzz-row.skipped .buzz-rank { background: #8c95a3; }
+    .buzz-meta { font-size: 0.72rem; color: var(--ink-muted); font-weight: 700; }
+    .buzz-turn-tag {
+      font-size: 0.72rem; font-weight: 900; padding: 2px 7px; border-radius: 999px;
+      background: var(--red); color: #fff;
+    }
+    .awarded-note {
+      font-size: 0.8rem; font-weight: 800; color: var(--green-dark);
+      background: #dff5eb; border: 1px solid #8bd0b3;
+      border-radius: 10px; padding: 6px 10px; margin-bottom: 8px;
+    }
+    .q-pos-pill {
+      font-size: 0.7rem; font-weight: 900; padding: 1px 6px; border-radius: 999px;
+      background: var(--red); color: #fff; flex-shrink: 0;
+    }
+    .q-pos-pill.waiting { background: var(--indigo); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(20, 26, 38, 0.56);
+      backdrop-filter: blur(3px); z-index: 90;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
+      background: var(--card); border: 2.5px solid var(--indigo);
+      border-radius: 20px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; border-bottom: 1.5px solid var(--border); padding-bottom: 8px; }
+    .modal-head h3 { margin: 0; color: var(--indigo); }
+
+    /* Toast */
+    .toast {
+      position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(18px);
+      background: var(--indigo); color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-weight: 800; font-size: 0.86rem; box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 120;
+      max-width: 90vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .hidden { display: none !important; }
+    .muted { color: var(--ink-muted); font-size: 0.82rem; }
+    .center { text-align: center; }
+    .flex-wrap { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandHome" title="返回首頁">
+        <div class="brand-badge">畫</div>
+        <div>
+          <div class="brand-title">10 秒靈魂畫家</div>
+          <div class="conn-pill" id="connPill"><span class="conn-dot"></span><span id="connText">連線中…</span></div>
+        </div>
+      </div>
+      <div class="top-controls">
+        <div class="seg-group" aria-label="字體大小">
+          <button class="seg-btn active" data-scale-btn="std">標準</button>
+          <button class="seg-btn" data-scale-btn="lg">大字</button>
+          <button class="seg-btn" data-scale-btn="xl">特大字</button>
+        </div>
+        <button class="pill-btn sound-off" id="soundToggle">🔇 靜音</button>
+        <a class="pill-btn quiz-link" href="./index.html">🧠 問答遊戲</a>
+        <button class="pill-btn cfg" id="cfgBtn">⚙️ 連線設定</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="identity-bar hidden" id="identityBar">
+    <div class="identity-inner">
+      <div class="identity-left">
+        <span id="myAvatarTop">🐼</span>
+        <span><strong id="myNameTop">玩家</strong></span>
+        <span class="score-tag" id="myScoreTop">0 分</span>
+        <span class="badge hidden" id="myDrawerBadge" style="background:var(--gold-soft); border-color:var(--gold); color:#754b04;">🎨 今輪畫手</span>
+      </div>
+      <button class="btn btn-outline btn-sm" id="myRenameBtn">✏️ 改名</button>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- HOME VIEW -->
+    <section id="viewHome">
+      <div class="hero">
+        <div class="hero-tag">手機手指直接畫 · 10 秒極速 → 自動 Lock → 加時 30 秒 → 再 Lock</div>
+        <h1>10 秒靈魂畫家</h1>
+        <p>由淺到深內置 <strong>72 題香港跨代題庫</strong>（淺 24／中 24／深 24），另支援隨時自訂題目！接題人直接喺網頁畫布落筆，全場大電視同手機即時同步睇到每一筆；時間一到<strong>自動鎖死畫布</strong>，唔驚偷加筆。</p>
+        <div class="game-switcher" aria-label="切換家庭聚會遊戲">
+          <a class="game-tab" href="./index.html">
+            <span class="gt-ico">🧠</span>
+            <div>
+              <div class="gt-title">遊戲一：跨代問答大挑戰</div>
+              <div class="gt-sub">點擊切換 · 1,000 題 · 60 秒鎖定</div>
+            </div>
+          </a>
+          <div class="game-tab active" aria-current="page">
+            <span class="gt-ico">🎨</span>
+            <div>
+              <div class="gt-title">遊戲二：10 秒靈魂畫家</div>
+              <div class="gt-sub">目前頁面 · 72 題 · 排隊搶答 · 10→30 秒</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-grid">
+        <!-- Host Card -->
+        <div class="card card-red">
+          <div class="role-icon" style="background:var(--red-soft);">🎤</div>
+          <h2>我是出題人／主持</h2>
+          <p class="role-desc">開房間畀全家掃 QR Code 入房。你可以揀接題人、出題、控制 <strong>10 秒 → 加時 30 秒 → 揭曉答案</strong> 同派分（預設隱藏題目，方便投屏上電視！）。</p>
+          <div class="tip-box tip-green">
+            ✅ <strong>雙人／多人連線架構：</strong><br/>
+            已直接內置 <code>familygame01</code> Firebase 設定，使用獨立資料庫路徑 <code>draw_rooms</code>，同你個問答遊戲完全唔撞！
+          </div>
+          <button class="btn btn-primary btn-block btn-lg" id="createRoomBtn">🎨 開啟你畫我估房間</button>
+        </div>
+
+        <!-- Player Card -->
+        <div class="card card-indigo">
+          <div class="role-icon" style="background:var(--indigo-soft);">📱</div>
+          <h2>我是玩家（畫畫／睇畫）</h2>
+          <p class="role-desc">掃描大螢幕 QR Code 或輸入 4 位數房號加入！輪到你時手機會自動變身<strong>秘題畫板</strong>，平時就舒舒服服坐定定睇大畫布一齊估！</p>
+          <div class="field">
+            <label>4 位數房號</label>
+            <input type="text" inputmode="numeric" maxlength="4" class="input room-code-input" id="joinCodeInput" placeholder="0000" />
+          </div>
+          <div class="field">
+            <label>你的名稱 / 隊名</label>
+            <input type="text" maxlength="14" class="input" id="joinNameInput" placeholder="例如：太公、表姐、軒軒" />
+          </div>
+          <div class="field">
+            <label>揀個頭像</label>
+            <div class="avatar-grid" id="joinAvatarGrid"></div>
+          </div>
+          <button class="btn btn-indigo btn-block btn-lg" id="joinRoomBtn">🚀 加入房間</button>
+        </div>
+
+        <!-- Solo / Pass-and-Play Card -->
+        <div class="card card-gold">
+          <div class="role-icon" style="background:var(--gold-soft);">📺</div>
+          <h2>單機傳機／投屏即玩</h2>
+          <p class="role-desc">唔使開多部手機，直接用呢部手機或 iPad 傳俾接題人畫！亦最適合現場 Wi-Fi 唔穩或試玩測試 <strong>10 秒 Lock ＋ 30 秒 Lock</strong> 效果。</p>
+          <div class="tip-box">
+            💡 <strong>4 隊記分玩法：</strong><br/>
+            內置 4 隊（可隨時改名），10 秒內估中 <strong>+3 分</strong>，加時 30 秒估中 <strong>+1 分</strong>。畫完仲可以 <strong>💾 下載畫作 PNG</strong> 留念！
+          </div>
+          <button class="btn btn-gold btn-block btn-lg" id="soloStartBtn">▶️ 立即單機開畫</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOST LOBBY -->
+    <section id="viewHostLobby" class="hidden">
+      <div class="lobby-grid">
+        <div class="card center">
+          <div class="badge badge-hard" style="margin-bottom:8px;">你畫我估房間已開啟</div>
+          <div class="muted" style="font-weight:700;">4 位數房號</div>
+          <div class="big-code" id="lobbyRoomCode">0000</div>
+          <div class="qr-box" id="qrBox"></div>
+          <button class="btn btn-outline btn-block" id="copyLinkBtn">📋 複製房間連結（自動帶入房號）</button>
+          <button class="btn btn-ghost btn-sm mt-2" id="lobbyBackBtn">← 返回首頁</button>
+        </div>
+
+        <div class="card">
+          <div class="side-title">
+            <span>等候大廳名單（<span id="lobbyCount">0</span> 人）</span>
+            <button class="btn btn-ghost btn-sm" id="addDemoTeamBtn" title="如果有長輩唔用手機，可幫佢先開個記分位">＋ 加唔用手機家人</button>
+          </div>
+          <div id="lobbyEmpty" class="center muted" style="padding:36px 8px;">等待家人掃 QR Code 或輸入房號加入…<br/>（亦可以直接入遊戲用同一部機畫！）</div>
+          <div class="player-chips" id="lobbyPlayerChips"></div>
+          <div class="mt-3" style="border-top:1.5px solid var(--border); padding-top:14px;">
+            <button class="btn btn-primary btn-block btn-lg" id="enterGameBtn">🎨 進入出題畫板</button>
+            <p class="muted center mt-2" style="margin-bottom:0; font-size:0.78rem;">入去之後隨時都可以等其他家人後補加入，亦可以隨時幫佢哋改名。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN GAME VIEW (Host / Drawer / Viewer / Solo) -->
+    <section id="viewGame" class="hidden">
+      <div class="game-layout">
+        <!-- LEFT: Canvas Stage -->
+        <div>
+          <div class="card card-indigo" style="padding:14px;">
+            <div class="stage-top">
+              <div class="flex-wrap" style="gap:6px;">
+                <span class="badge badge-indigo" id="roundBadge">第 1 輪</span>
+                <span class="badge badge-easy" id="levelBadge">🟢 淺</span>
+                <span class="badge" id="drawerInfoBadge">🎨 接題人：未指定</span>
+                <span class="badge hidden" id="catHintBadge"></span>
+              </div>
+              <div class="flex-wrap" style="gap:6px;">
+                <span class="badge badge-lock hidden" id="lockedStatusBadge">🔒 已鎖定</span>
+                <button class="btn btn-ghost btn-sm" id="backLobbyBtn" title="返回大廳看 QR Code">QR Code</button>
+              </div>
+            </div>
+
+            <!-- Countdown Bar -->
+            <div class="timer-row">
+              <div class="timer-track"><div class="timer-fill" id="timerFill" style="width:100%;"></div></div>
+              <div class="timer-num" id="timerNum">待機中</div>
+            </div>
+
+            <!-- Word / Status Banner -->
+            <div class="word-banner" id="wordBanner">
+              <span id="wordBannerLeft">等待出題人揀題…</span>
+              <div class="flex-wrap" style="gap:6px;" id="wordBannerRight"></div>
+            </div>
+
+            <!-- HTML5 Canvas -->
+            <div class="canvas-wrap" id="canvasWrap">
+              <canvas id="drawCanvas" width="1000" height="750"></canvas>
+              <div class="lock-ribbon hidden" id="lockRibbon">🔒 時間到・畫布已鎖定</div>
+              <!-- Privacy cover overlay (for Drawer before seeing word / Solo pass-around) -->
+              <div class="cover-overlay hidden" id="coverOverlay">
+                <h3 id="coverTitle">🤫 秘題已準備好！</h3>
+                <p class="muted" id="coverDesc" style="max-width:360px; margin:0;">請交俾接題人睇題目，確定周圍估嘅人唔好偷望！</p>
+                <button class="btn btn-gold btn-lg" id="coverRevealBtn">👁️ 我係接題人，睇題目！</button>
+              </div>
+            </div>
+
+            <div class="rule-note">🚫 搞笑禁令：唔准寫中文字、英文或數字，純靠畫圖發揮！</div>
+
+            <!-- Drawing Toolbar (Visible to Drawer or Solo) -->
+            <div class="draw-toolbar hidden" id="drawToolbar">
+              <div class="tool-group">
+                <button type="button" class="swatch active" data-color="#1b2434" style="background:#1b2434;" title="黑色"></button>
+                <button type="button" class="swatch" data-color="#c03221" style="background:#c03221;" title="紅色"></button>
+                <button type="button" class="swatch" data-color="#1e4fa3" style="background:#1e4fa3;" title="藍色"></button>
+                <button type="button" class="swatch eraser" data-color="#ffffff" title="擦膠">🧽</button>
+              </div>
+              <div class="tool-group">
+                <button type="button" class="size-btn active" data-size="18">粗筆</button>
+                <button type="button" class="size-btn" data-size="32">特粗</button>
+                <button type="button" class="size-btn" data-size="9">幼筆</button>
+              </div>
+              <div class="tool-group">
+                <button type="button" class="btn btn-soft btn-sm" id="undoBtn">↩️ 還原</button>
+                <button type="button" class="btn btn-soft btn-sm" id="clearBtn">🗑️ 清空</button>
+              </div>
+            </div>
+
+            <!-- Context Action Strip (Host / Drawer / Audience controls) -->
+            <div class="action-strip" id="actionStrip"></div>
+          </div>
+
+          <!-- Ordered Buzz Queue Card (Multiplayer) -->
+          <div class="card buzz-card mt-3 hidden" id="buzzQueueCard">
+            <div class="side-title" style="color:#7c5006;">
+              <span id="buzzQueueTitle">🙋 舉手搶答排隊（0 人）</span>
+              <button type="button" class="btn btn-outline btn-sm hidden" id="clearBuzzBtn">🔄 清除重搶</button>
+            </div>
+            <div id="buzzQueueEmpty" class="muted center" style="padding:8px 4px;">暫時無人舉手 · 家人撳「我估到！」後會按先後次序自動排隊</div>
+            <div class="buzz-list" id="buzzQueueList"></div>
+          </div>
+
+          <!-- Reveal & Award Points Card -->
+          <div class="card card-green mt-3 hidden" id="revealCard">
+            <div class="side-title" style="color:var(--green-dark);">
+              <span id="revealHeadline">✅ 正確答案</span>
+              <button class="btn btn-outline btn-sm" id="savePngBtn">💾 下載畫作留念</button>
+            </div>
+            <div id="awardPanel">
+              <div class="awarded-note hidden" id="awardedNote"></div>
+              <div class="muted" style="margin-bottom:8px;">邊位家人／隊伍估中？撳一掣即刻加分（已自動預選排最前嗰位，取消剔號就唔會加畀畫手）：</div>
+              <div class="flex-wrap" style="gap:8px; margin-bottom:10px;">
+                <select class="select" id="guesserSelect" style="max-width:220px;"></select>
+                <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.84rem; font-weight:700; cursor:pointer;" id="alsoDrawerWrap">
+                  <input type="checkbox" id="alsoDrawerChk" checked /> 同時加給畫手
+                </label>
+              </div>
+              <div class="flex-wrap">
+                <button class="btn btn-green btn-sm" id="award3Btn">🎉 +3 分（10 秒估中）</button>
+                <button class="btn btn-gold btn-sm" id="award1Btn">👏 +1 分（30 秒估中）</button>
+                <button class="btn btn-primary btn-sm" id="nextRoundBtn">➡️ 下一輪出新題</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Host Question Picker + Scoreboard -->
+        <aside class="side-stack">
+          <!-- Host Picker Card -->
+          <div class="card hidden" id="hostPickerCard">
+            <div class="side-title">
+              <span>🎯 出題人控制台</span>
+              <span class="muted" style="font-size:0.74rem;" id="usedCountLabel">已用 0/72</span>
+            </div>
+
+            <div class="field" id="drawerSelectField">
+              <label>今輪接題人（邊個畫？）</label>
+              <div class="flex-wrap" style="gap:6px; flex-wrap:nowrap;">
+                <select class="select" id="drawerSelect"></select>
+                <button class="btn btn-soft btn-sm" id="randomDrawerBtn" title="隨機抽一位">🎲</button>
+              </div>
+            </div>
+
+            <div class="level-tabs">
+              <button type="button" class="lvl-btn active easy" data-lvl="easy">🟢 淺 (24)</button>
+              <button type="button" class="lvl-btn medium" data-lvl="medium">🟡 中 (24)</button>
+              <button type="button" class="lvl-btn hard" data-lvl="hard">🔴 深 (24)</button>
+            </div>
+
+            <div class="flex-wrap" style="gap:6px; margin-bottom:8px;">
+              <button type="button" class="btn btn-gold btn-sm" style="flex:1;" id="randomWordBtn">🎲 隨機抽 1 題</button>
+              <button type="button" class="btn btn-soft btn-sm" id="toggleCatHintBtn">💡 提示類別</button>
+            </div>
+
+            <div class="word-grid" id="wordGrid"></div>
+
+            <div class="mt-2" style="border-top:1px solid var(--border); padding-top:8px;">
+              <label class="muted" style="font-weight:700; display:block; margin-bottom:4px;">✍️ 自訂題目（例如家人名／屋企笑話）</label>
+              <div class="flex-wrap" style="gap:6px; flex-wrap:nowrap;">
+                <input type="text" maxlength="16" class="input" id="customWordInput" placeholder="輸入題目" style="padding:7px 10px;" />
+                <button class="btn btn-indigo btn-sm" id="useCustomWordBtn">出題</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scoreboard -->
+          <div class="card">
+            <div class="side-title">
+              <span>🏆 龍虎榜</span>
+              <button class="btn btn-soft btn-sm hidden" id="hostResetScoresBtn">重設分數</button>
+            </div>
+            <div class="lb-list" id="scoreboardList"></div>
+            <button class="btn btn-outline btn-sm btn-block mt-2 hidden" id="addScoreMemberBtn">＋ 新增記分位／隊伍</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rename Modal -->
+  <div class="modal-backdrop" id="renameModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="renameTitle">✏️ 更改名稱</h3>
+        <button class="btn btn-ghost btn-sm" data-close-modal="renameModal">✕</button>
+      </div>
+      <div class="field">
+        <label>新名稱（最多 14 字）</label>
+        <input type="text" maxlength="14" class="input" id="renameInput" />
+      </div>
+      <div class="field">
+        <label>頭像</label>
+        <div class="avatar-grid" id="renameAvatarGrid"></div>
+      </div>
+      <div class="flex-wrap mt-2" style="justify-content:flex-end;">
+        <button class="btn btn-soft" data-close-modal="renameModal">取消</button>
+        <button class="btn btn-indigo" id="renameSaveBtn">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Config Modal -->
+  <div class="modal-backdrop" id="cfgModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>⚙️ Firebase 連線設定</h3>
+        <button class="btn btn-ghost btn-sm" data-close-modal="cfgModal">✕</button>
+      </div>
+      <div class="tip-box" id="cfgInfo">目前使用內置設定：<strong>familygame01</strong></div>
+      <div class="field">
+        <label>自訂 Firebase Config（留空即用內置 familygame01）</label>
+        <textarea class="textarea" rows="5" id="cfgTextarea" placeholder='{"apiKey":"...","projectId":"..."}'></textarea>
+      </div>
+      <div class="flex-wrap" style="justify-content:space-between;">
+        <button class="btn btn-soft btn-sm" id="cfgLocalBtn">改用本機模擬</button>
+        <div class="flex-wrap">
+          <button class="btn btn-outline btn-sm" id="cfgResetBtn">重設內置</button>
+          <button class="btn btn-indigo btn-sm" id="cfgSaveBtn">儲存並重連</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script id="drawBankData" type="application/json">[{"id":"d01","level":"easy","cat":"自然與動物","word":"太陽"},{"id":"d02","level":"easy","cat":"自然與動物","word":"彎月"},{"id":"d03","level":"easy","cat":"自然與動物","word":"彩虹"},{"id":"d04","level":"easy","cat":"自然與動物","word":"花朵"},{"id":"d05","level":"easy","cat":"自然與動物","word":"蝴蝶"},{"id":"d06","level":"easy","cat":"自然與動物","word":"魚"},{"id":"d07","level":"easy","cat":"自然與動物","word":"烏龜"},{"id":"d08","level":"easy","cat":"自然與動物","word":"貓"},{"id":"d09","level":"easy","cat":"食物與甜品","word":"西瓜"},{"id":"d10","level":"easy","cat":"食物與甜品","word":"香蕉"},{"id":"d11","level":"easy","cat":"食物與甜品","word":"蘋果"},{"id":"d12","level":"easy","cat":"食物與甜品","word":"菠蘿包"},{"id":"d13","level":"easy","cat":"食物與甜品","word":"串燒魚蛋"},{"id":"d14","level":"easy","cat":"食物與甜品","word":"雪糕筒"},{"id":"d15","level":"easy","cat":"食物與甜品","word":"生日蛋糕"},{"id":"d16","level":"easy","cat":"食物與甜品","word":"棒棒糖"},{"id":"d17","level":"easy","cat":"日常物件","word":"雨遮"},{"id":"d18","level":"easy","cat":"日常物件","word":"眼鏡"},{"id":"d19","level":"easy","cat":"日常物件","word":"鎖匙"},{"id":"d20","level":"easy","cat":"日常物件","word":"時鐘"},{"id":"d21","level":"easy","cat":"日常物件","word":"風扇"},{"id":"d22","level":"easy","cat":"日常物件","word":"牙刷"},{"id":"d23","level":"easy","cat":"日常物件","word":"拖鞋"},{"id":"d24","level":"easy","cat":"日常物件","word":"杯子"},{"id":"d25","level":"medium","cat":"交通與香港地標","word":"叮叮電車"},{"id":"d26","level":"medium","cat":"交通與香港地標","word":"雙層巴士"},{"id":"d27","level":"medium","cat":"交通與香港地標","word":"天星小輪"},{"id":"d28","level":"medium","cat":"交通與香港地標","word":"單車"},{"id":"d29","level":"medium","cat":"交通與香港地標","word":"飛機"},{"id":"d30","level":"medium","cat":"交通與香港地標","word":"熱氣球"},{"id":"d31","level":"medium","cat":"交通與香港地標","word":"紅綠燈"},{"id":"d32","level":"medium","cat":"交通與香港地標","word":"中環摩天輪"},{"id":"d33","level":"medium","cat":"港式飲食與點心","word":"凍檸茶"},{"id":"d34","level":"medium","cat":"港式飲食與點心","word":"珍珠奶茶"},{"id":"d35","level":"medium","cat":"港式飲食與點心","word":"雞蛋仔"},{"id":"d36","level":"medium","cat":"港式飲食與點心","word":"蛋撻"},{"id":"d37","level":"medium","cat":"港式飲食與點心","word":"打邊爐"},{"id":"d38","level":"medium","cat":"港式飲食與點心","word":"壽司"},{"id":"d39","level":"medium","cat":"港式飲食與點心","word":"燒賣"},{"id":"d40","level":"medium","cat":"港式飲食與點心","word":"餃子"},{"id":"d41","level":"medium","cat":"動物與趣味角色","word":"大象"},{"id":"d42","level":"medium","cat":"動物與趣味角色","word":"長頸鹿"},{"id":"d43","level":"medium","cat":"動物與趣味角色","word":"八爪魚"},{"id":"d44","level":"medium","cat":"動物與趣味角色","word":"企鵝"},{"id":"d45","level":"medium","cat":"動物與趣味角色","word":"螃蟹"},{"id":"d46","level":"medium","cat":"動物與趣味角色","word":"蝸牛"},{"id":"d47","level":"medium","cat":"動物與趣味角色","word":"袋鼠"},{"id":"d48","level":"medium","cat":"動物與趣味角色","word":"熊貓"},{"id":"d49","level":"hard","cat":"動作與生活場景","word":"飲茶斟茶"},{"id":"d50","level":"hard","cat":"動作與生活場景","word":"打麻雀"},{"id":"d51","level":"hard","cat":"動作與生活場景","word":"剪頭髮"},{"id":"d52","level":"hard","cat":"動作與生活場景","word":"炒菜拋鑊"},{"id":"d53","level":"hard","cat":"動作與生活場景","word":"切洋蔥流眼淚"},{"id":"d54","level":"hard","cat":"動作與生活場景","word":"放風箏"},{"id":"d55","level":"hard","cat":"動作與生活場景","word":"釣魚"},{"id":"d56","level":"hard","cat":"動作與生活場景","word":"幫嬰兒掃風"},{"id":"d57","level":"hard","cat":"香港物件與傳統","word":"暖水壺"},{"id":"d58","level":"hard","cat":"香港物件與傳統","word":"葵扇"},{"id":"d59","level":"hard","cat":"香港物件與傳統","word":"摺凳"},{"id":"d60","level":"hard","cat":"香港物件與傳統","word":"扭計骰"},{"id":"d61","level":"hard","cat":"香港物件與傳統","word":"拍八達通"},{"id":"d62","level":"hard","cat":"香港物件與傳統","word":"舞獅"},{"id":"d63","level":"hard","cat":"成語與港式俗語","word":"畫蛇添足"},{"id":"d64","level":"hard","cat":"成語與港式俗語","word":"井底之蛙"},{"id":"d65","level":"hard","cat":"成語與港式俗語","word":"掩耳盜鈴"},{"id":"d66","level":"hard","cat":"成語與港式俗語","word":"對牛彈琴"},{"id":"d67","level":"hard","cat":"成語與港式俗語","word":"盲人摸象"},{"id":"d68","level":"hard","cat":"成語與港式俗語","word":"龜兔賽跑"},{"id":"d69","level":"hard","cat":"成語與港式俗語","word":"雞同鴨講"},{"id":"d70","level":"hard","cat":"成語與港式俗語","word":"守株待兔"},{"id":"d71","level":"hard","cat":"成語與港式俗語","word":"炒魷魚"},{"id":"d72","level":"hard","cat":"成語與港式俗語","word":"放飛機"}]</script>
+
+  <script type="module">
+    /* ============================================================
+       CONFIG & CONSTANTS
+    ============================================================ */
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBakqYz4QmaQIjiFJvYKvqQUcNos7edAPs",
+      authDomain: "familygame01.firebaseapp.com",
+      projectId: "familygame01",
+      storageBucket: "familygame01.firebasestorage.app",
+      messagingSenderId: "136303577729",
+      appId: "1:136303577729:web:d2b6efdf79a3ebc2291b80",
+      measurementId: "G-93Y3CRL3ZP"
+    };
+    const QUESTIONS = JSON.parse(document.getElementById("drawBankData").textContent);
+    const LEVEL_META = {
+      easy:   { label: "🟢 淺", cls: "badge-easy" },
+      medium: { label: "🟡 中", cls: "badge-medium" },
+      hard:   { label: "🔴 深", cls: "badge-hard" }
+    };
+    const AVATARS = ["🐼", "🦊", "🐯", "🐰", "🐻", "🐸", "🦁", "🐨", "🐮", "🐲"];
+    const LOGICAL_W = 1000, LOGICAL_H = 750;
+    const LS_KEYS = {
+      scale: "fg_scale_v2",
+      sound: "fg_sound_v2",
+      cfg: "fg_fb_cfg_override_v2",
+      forceLocal: "fg_force_local_v2",
+      player: "fg_player_profile_v2",
+      uid: "fg_local_uid_v2"
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const escapeHtml = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+
+    let toastTimer = null;
+    function showToast(msg, ms = 2400) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), ms);
+    }
+
+    function genRoomCode() { return String(Math.floor(1000 + Math.random() * 9000)); }
+    function getLocalUid() {
+      let id = localStorage.getItem(LS_KEYS.uid);
+      if (!id) {
+        id = "loc_" + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+        localStorage.setItem(LS_KEYS.uid, id);
+      }
+      return id;
+    }
+    function readSavedPlayer() {
+      try { return JSON.parse(localStorage.getItem(LS_KEYS.player) || "{}"); } catch { return {}; }
+    }
+    function toMillisSafe(ts) {
+      if (ts == null) return null;
+      if (typeof ts === "number" && Number.isFinite(ts)) return ts;
+      if (typeof ts.toMillis === "function") return ts.toMillis();
+      if (typeof ts.seconds === "number") return ts.seconds * 1000 + Math.round((ts.nanoseconds || 0) / 1e6);
+      return null;
+    }
+    function getBuzzTimeMs(b) {
+      const s = toMillisSafe(b.serverAt);
+      if (s !== null) return { ms: s, confirmed: true };
+      if (typeof b.serverAtMs === "number" && Number.isFinite(b.serverAtMs)) return { ms: b.serverAtMs, confirmed: true };
+      return { ms: Number(b.clientAtMs || 0), confirmed: false };
+    }
+    function getCurrentRoundBuzzes() {
+      if (!state.room) return [];
+      const rNum = state.room.round || 1;
+      const gen = state.room.buzzGen || 0;
+      const raw = state.buzzes.filter((b) => b && b.round === rNum && (b.buzzGen || 0) === gen);
+      // Canonical order: server-confirmed timestamps first, sorted ascending; pending writes after; tie-break by clientAtMs & uid
+      raw.sort((a, b) => {
+        const ta = getBuzzTimeMs(a);
+        const tb = getBuzzTimeMs(b);
+        if (ta.confirmed !== tb.confirmed) return ta.confirmed ? -1 : 1;
+        if (ta.ms !== tb.ms) return ta.ms - tb.ms;
+        const ca = Number(a.clientAtMs || 0), cb = Number(b.clientAtMs || 0);
+        if (ca !== cb) return ca - cb;
+        return String(a.uid || "").localeCompare(String(b.uid || ""));
+      });
+      // Deduplicate by uid just in case
+      const seen = new Set();
+      return raw.filter((b) => {
+        if (!b.uid || seen.has(b.uid)) return false;
+        seen.add(b.uid);
+        return true;
+      });
+    }
+    function getActiveQueueInfo() {
+      const all = getCurrentRoundBuzzes();
+      const active = all.filter((b) => !b.skipped);
+      const posByUid = {};
+      active.forEach((b, i) => { posByUid[b.uid] = i + 1; });
+      const baseMs = all.length && getBuzzTimeMs(all[0]).confirmed ? getBuzzTimeMs(all[0]).ms : null;
+      return { all, active, firstActive: active[0] || null, posByUid, baseMs };
+    }
+
+    /* ============================================================
+       GENTLE AUDIO (Default MUTED to protect sleeping babies)
+    ============================================================ */
+    let soundOn = false;
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    }
+    function tone(freq, dur = 0.14, vol = 0.045, delay = 0) {
+      if (!soundOn) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(now); o.stop(now + dur + 0.02);
+    }
+    const sfx = {
+      start: () => { tone(523, 0.12, 0.04); tone(659, 0.14, 0.04, 0.09); },
+      tick:  () => tone(400, 0.05, 0.024),
+      lock:  () => { tone(392, 0.18, 0.055); tone(294, 0.28, 0.055, 0.15); },
+      buzz:  () => { tone(587, 0.12, 0.04); tone(784, 0.15, 0.04, 0.08); },
+      win:   () => { tone(523, 0.12, 0.045); tone(659, 0.12, 0.045, 0.1); tone(784, 0.22, 0.05, 0.2); }
+    };
+
+    /* ============================================================
+       BACKEND (Firebase v13.5.1 + BroadcastChannel fallback + Solo)
+    ============================================================ */
+    let backendMode = "loading";
+    let backendReadyPromise = null;
+    let fb = null;
+    let currentUid = null;
+    let bc = null;
+    let unsubs = [];
+    let secretUnsub = null;
+    let secretSubKey = null;
+
+    function clearUnsubs() {
+      for (const fn of unsubs) { try { fn(); } catch {} }
+      unsubs = [];
+      clearSecretSub();
+    }
+    function clearSecretSub() {
+      if (secretUnsub) { try { secretUnsub(); } catch {} }
+      secretUnsub = null;
+      secretSubKey = null;
+    }
+
+    function setConnPill(kind, txt) {
+      const p = $("connPill");
+      p.classList.remove("ok", "warn");
+      if (kind) p.classList.add(kind);
+      $("connText").textContent = txt;
+    }
+
+    function getActiveConfig() {
+      if (localStorage.getItem(LS_KEYS.forceLocal) === "1") return null;
+      const raw = localStorage.getItem(LS_KEYS.cfg);
+      if (raw) {
+        try {
+          const p = JSON.parse(raw);
+          if (p && p.apiKey && p.projectId) return { cfg: p, label: p.projectId, custom: true };
+        } catch {}
+      }
+      return { cfg: DEFAULT_FIREBASE_CONFIG, label: DEFAULT_FIREBASE_CONFIG.projectId, custom: false };
+    }
+
+    async function initBackend() {
+      const active = getActiveConfig();
+      if (!active) {
+        backendMode = "local";
+        currentUid = getLocalUid();
+        setupBC();
+        setConnPill("warn", "本機模擬模式（同機多分頁）");
+        $("cfgInfo").innerHTML = "目前模式：<strong>本機模擬（BroadcastChannel）</strong>";
+        return;
+      }
+      setConnPill("", `連線 ${active.label} 中…`);
+      try {
+        const [appMod, authMod, fsMod] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js")
+        ]);
+        const appName = "fg_draw_" + active.label + (active.custom ? "_c" : "");
+        let app;
+        try { app = appMod.getApp(appName); } catch { app = appMod.initializeApp(active.cfg, appName); }
+        const auth = authMod.getAuth(app);
+        const db = fsMod.getFirestore(app);
+        if (!auth.currentUser) await authMod.signInAnonymously(auth);
+        currentUid = auth.currentUser.uid;
+        fb = { auth, db, fns: fsMod };
+        backendMode = "firebase";
+        setConnPill("ok", `Firebase 已連線：${active.label}`);
+        $("cfgInfo").innerHTML = `目前使用${active.custom ? "自訂" : "內置"}設定：<strong>${escapeHtml(active.label)}</strong>`;
+      } catch (e) {
+        console.warn("Firebase fallback:", e);
+        backendMode = "local";
+        currentUid = getLocalUid();
+        setupBC();
+        setConnPill("warn", "離線模擬（Firebase 未連上）");
+        $("cfgInfo").innerHTML = `無法連線 Firebase，已自動切換本機模擬。<br/><span class="muted">${escapeHtml(e?.message || "")}</span>`;
+      }
+    }
+
+    const LC_PREFIX = "fg_draw_lc_";
+    function setupBC() {
+      if (bc) return;
+      if ("BroadcastChannel" in window) {
+        bc = new BroadcastChannel("familygame_draw_v1");
+        bc.onmessage = (ev) => {
+          if (ev.data?.code === state.roomCode && state.mode === "local") {
+            const snap = lcRead(state.roomCode);
+            if (snap) syncLocalBundle(snap);
+          }
+        };
+      }
+    }
+    function lcRead(code) { try { return JSON.parse(localStorage.getItem(LC_PREFIX + code) || "null"); } catch { return null; } }
+    function lcWrite(code, obj) {
+      localStorage.setItem(LC_PREFIX + code, JSON.stringify(obj));
+      if (bc) bc.postMessage({ code });
+    }
+    window.addEventListener("storage", (e) => {
+      if (state.mode === "local" && state.roomCode && e.key === LC_PREFIX + state.roomCode) {
+        const snap = lcRead(state.roomCode);
+        if (snap) syncLocalBundle(snap);
+      }
+    });
+
+    /* ============================================================
+       STATE
+    ============================================================ */
+    const state = {
+      mode: null,       // 'firebase' | 'local' | 'solo'
+      role: null,       // 'host' | 'player'
+      roomCode: null,
+      room: null,
+      players: {},
+      strokes: [],      // committed stroke objects { id, round, resetId, seq, color, size, pts }
+      buzzes: [],       // ordered buzz queue docs { id, uid, name, avatar, round, buzzGen, clientAtMs, serverAt, serverAtMs, skipped }
+      secret: null,     // { word, cat, level, round } - only held by Host & Drawer
+      lastBuzzCount: 0,
+      hostSelectedGuesserUid: "",
+      awardedRecords: {}, // { [round]: string[] } local indicator to prevent accidental double-clicks
+      localEndMs: 0,
+      lastPhaseKey: "",
+      timerHandle: null,
+      lastTickSec: -1,
+      hostPeekWord: false,   // Host default hides word so TV mirroring is safe!
+      drawerPeekedWord: false, // Drawer taps to reveal word privately before drawing
+      soloWordHidden: false,
+      pickerLevel: "easy",
+      selectedAvatar: AVATARS[0],
+      renameTargetUid: null,
+      renameAvatar: AVATARS[0],
+      // Drawing tool
+      brushColor: "#1b2434",
+      brushSize: 18,
+      isPointerDown: false,
+      currentPts: [],
+      lastLivePushMs: 0,
+      localStrokeSeq: 0,
+      lockCommitPending: false
+    };
+
+    const canvas = $("drawCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function isSoloOrLocalHostDrawer() {
+      return state.mode === "solo" || (state.role === "host" && (!state.room?.drawerUid || state.room.drawerUid === currentUid));
+    }
+
+    function amIDrawer() {
+      if (!state.room) return false;
+      if (state.mode === "solo") return true;
+      return state.room.drawerUid === currentUid || (state.role === "host" && state.room.drawerUid === "__HOST__");
+    }
+
+    function canDrawNow() {
+      if (!state.room) return false;
+      if (!amIDrawer()) return false;
+      if (state.room.locked === true) return false;
+      if (state.room.phase !== "drawing10" && state.room.phase !== "drawing30") return false;
+      if (getLocalRemainingMs() <= 0) return false;
+      return true;
+    }
+
+    function getLocalRemainingMs() {
+      if (!state.room) return 0;
+      if (state.room.locked) return 0;
+      if (state.room.phase !== "drawing10" && state.room.phase !== "drawing30") return 0;
+      return Math.max(0, state.localEndMs - Date.now());
+    }
+
+    /* ============================================================
+       CANVAS RENDERING ENGINE (normalized 1000x750 coordinates)
+    ============================================================ */
+    function drawStrokePath(c, stroke) {
+      const pts = stroke.pts;
+      if (!pts || pts.length < 2) return;
+      c.save();
+      c.strokeStyle = stroke.color || "#1b2434";
+      c.fillStyle = stroke.color || "#1b2434";
+      c.lineWidth = stroke.size || 18;
+      c.lineCap = "round";
+      c.lineJoin = "round";
+
+      if (pts.length === 2) {
+        c.beginPath();
+        c.arc(pts[0], pts[1], (stroke.size || 18) / 2, 0, Math.PI * 2);
+        c.fill();
+      } else {
+        c.beginPath();
+        c.moveTo(pts[0], pts[1]);
+        for (let i = 2; i < pts.length - 2; i += 2) {
+          const xc = (pts[i] + pts[i + 2]) / 2;
+          const yc = (pts[i + 1] + pts[i + 3]) / 2;
+          c.quadraticCurveTo(pts[i], pts[i + 1], xc, yc);
+        }
+        c.lineTo(pts[pts.length - 2], pts[pts.length - 1]);
+        c.stroke();
+      }
+      c.restore();
+    }
+
+    function redrawCanvas() {
+      ctx.save();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+      if (state.room) {
+        const r = state.room.round || 1;
+        const rst = state.room.canvasResetId || 0;
+        const visible = state.strokes
+          .filter((s) => s.round === r && (s.resetId || 0) === rst)
+          .sort((a, b) => (a.seq || 0) - (b.seq || 0));
+        for (const s of visible) drawStrokePath(ctx, s);
+
+        // Remote live preview (when another device is actively dragging)
+        const lp = state.room.livePreview;
+        if (!state.isPointerDown && lp && lp.round === r && (lp.resetId || 0) === rst && Array.isArray(lp.pts) && lp.pts.length >= 2) {
+          drawStrokePath(ctx, lp);
+        }
+        // Local active stroke
+        if (state.isPointerDown && state.currentPts.length >= 2) {
+          drawStrokePath(ctx, { color: state.brushColor, size: state.brushSize, pts: state.currentPts });
+        }
+      }
+      ctx.restore();
+    }
+
+    function canvasCoords(ev) {
+      const rect = canvas.getBoundingClientRect();
+      const x = Math.round(Math.max(0, Math.min(LOGICAL_W, ((ev.clientX - rect.left) / rect.width) * LOGICAL_W)));
+      const y = Math.round(Math.max(0, Math.min(LOGICAL_H, ((ev.clientY - rect.top) / rect.height) * LOGICAL_H)));
+      return [x, y];
+    }
+
+    async function commitCurrentStroke(forceStop = false) {
+      if (!state.currentPts.length) return;
+      const pts = state.currentPts.slice();
+      const color = state.brushColor;
+      const size = state.brushSize;
+      state.currentPts = [];
+      if (forceStop) state.isPointerDown = false;
+
+      if (!state.room) return;
+      const round = state.room.round || 1;
+      const resetId = state.room.canvasResetId || 0;
+      state.localStrokeSeq = (state.localStrokeSeq || 0) + 1;
+      const seq = Date.now() * 10 + (state.localStrokeSeq % 10);
+      const id = `r${round}_k${resetId}_${seq}_${Math.random().toString(36).slice(2, 5)}`;
+      const strokeObj = { id, round, resetId, seq, color, size, pts, by: currentUid };
+
+      if (state.mode === "solo") {
+        state.strokes.push(strokeObj);
+        redrawCanvas();
+        return;
+      }
+      if (state.mode === "firebase") {
+        state.strokes.push(strokeObj); // optimistic
+        redrawCanvas();
+        const { db, fns } = fb;
+        try {
+          await fns.setDoc(fns.doc(db, "draw_rooms", state.roomCode, "strokes", id), strokeObj);
+          if (!state.isPointerDown) await fns.updateDoc(fns.doc(db, "draw_rooms", state.roomCode), { livePreview: null });
+        } catch (e) { console.warn("stroke commit err", e); }
+      } else {
+        const snap = lcRead(state.roomCode);
+        if (snap) {
+          snap.strokes = [...(snap.strokes || []), strokeObj];
+          snap.room.livePreview = null;
+          lcWrite(state.roomCode, snap);
+          syncLocalBundle(snap);
+        }
+      }
+    }
+
+    function maybePushLivePreview() {
+      if (!state.room || state.mode === "solo") return;
+      const now = Date.now();
+      if (now - state.lastLivePushMs < 220) return;
+      state.lastLivePushMs = now;
+      const lp = {
+        round: state.room.round || 1,
+        resetId: state.room.canvasResetId || 0,
+        color: state.brushColor,
+        size: state.brushSize,
+        pts: state.currentPts.slice(-240),
+        by: currentUid
+      };
+      if (state.mode === "firebase") {
+        fb.fns.updateDoc(fb.fns.doc(fb.db, "draw_rooms", state.roomCode), { livePreview: lp }).catch(() => {});
+      } else {
+        const snap = lcRead(state.roomCode);
+        if (snap) {
+          snap.room.livePreview = lp;
+          lcWrite(state.roomCode, snap);
+        }
+      }
+    }
+
+    canvas.addEventListener("pointerdown", (ev) => {
+      if (!canDrawNow()) {
+        if (state.room?.locked && amIDrawer()) showToast("🔒 時間已到，畫布已鎖定！");
+        return;
+      }
+      ev.preventDefault();
+      try { canvas.setPointerCapture(ev.pointerId); } catch {}
+      state.isPointerDown = true;
+      state.currentPts = canvasCoords(ev);
+      redrawCanvas();
+      maybePushLivePreview();
+    });
+
+    canvas.addEventListener("pointermove", (ev) => {
+      if (!state.isPointerDown) return;
+      if (!canDrawNow()) {
+        commitCurrentStroke(true);
+        return;
+      }
+      ev.preventDefault();
+      const [x, y] = canvasCoords(ev);
+      const n = state.currentPts.length;
+      if (n >= 2) {
+        const dx = x - state.currentPts[n - 2];
+        const dy = y - state.currentPts[n - 1];
+        if (dx * dx + dy * dy < 36) return; // skip <6px jitter
+      }
+      state.currentPts.push(x, y);
+      redrawCanvas();
+      if (state.currentPts.length >= 240) {
+        // Split huge stroke safely
+        const tail = [x, y];
+        commitCurrentStroke(false);
+        state.currentPts = tail;
+      } else {
+        maybePushLivePreview();
+      }
+    });
+
+    const endStroke = () => {
+      if (!state.isPointerDown) return;
+      state.isPointerDown = false;
+      commitCurrentStroke(true);
+    };
+    canvas.addEventListener("pointerup", endStroke);
+    canvas.addEventListener("pointercancel", endStroke);
+
+    async function undoLastStroke() {
+      if (!canDrawNow()) return;
+      const r = state.room.round || 1;
+      const rst = state.room.canvasResetId || 0;
+      const visible = state.strokes
+        .filter((s) => s.round === r && (s.resetId || 0) === rst)
+        .sort((a, b) => (a.seq || 0) - (b.seq || 0));
+      const last = visible[visible.length - 1];
+      if (!last) return;
+
+      if (state.mode === "solo") {
+        state.strokes = state.strokes.filter((s) => s.id !== last.id);
+        redrawCanvas();
+      } else if (state.mode === "firebase") {
+        state.strokes = state.strokes.filter((s) => s.id !== last.id);
+        redrawCanvas();
+        await fb.fns.deleteDoc(fb.fns.doc(fb.db, "draw_rooms", state.roomCode, "strokes", last.id)).catch(() => {});
+      } else {
+        const snap = lcRead(state.roomCode);
+        if (snap) {
+          snap.strokes = (snap.strokes || []).filter((s) => s.id !== last.id);
+          lcWrite(state.roomCode, snap);
+          syncLocalBundle(snap);
+        }
+      }
+    }
+
+    async function clearCanvasStrokes() {
+      if (!canDrawNow()) return;
+      const nextReset = (state.room.canvasResetId || 0) + 1;
+      state.currentPts = [];
+      state.isPointerDown = false;
+      state.hostSelectedGuesserUid = "";
+      state.lastBuzzCount = 0;
+      await updateRoom({ canvasResetId: nextReset, livePreview: null });
+    }
+
+    /* ============================================================
+       ROOM OPERATIONS
+    ============================================================ */
+    async function createRoom() {
+      const code = genRoomCode();
+      const roomDoc = {
+        code,
+        hostUid: currentUid,
+        phase: "lobby",
+        round: 1,
+        drawerUid: "__HOST__",
+        drawerName: "主持現場畫板",
+        drawerAvatar: "🎨",
+        currentLevel: "easy",
+        showCatHint: false,
+        hintCat: "",
+        hintLen: 0,
+        revealedWord: "",
+        revealedCat: "",
+        durationSec: 10,
+        endsAtMs: 0,
+        locked: true,
+        guessedStage: "", // '10s' | '30s' | ''
+        canvasResetId: 0,
+        livePreview: null,
+        usedWordIds: [],
+        buzzGen: 0,
+        createdAtMs: Date.now()
+      };
+      state.mode = backendMode;
+      state.role = "host";
+      state.roomCode = code;
+      state.players = {};
+      state.strokes = [];
+      state.buzzes = [];
+      state.lastBuzzCount = 0;
+      state.hostSelectedGuesserUid = "";
+      state.awardedRecords = {};
+      state.secret = null;
+      state.hostPeekWord = false;
+      state.drawerPeekedWord = false;
+
+      if (backendMode === "firebase") {
+        const { db, fns } = fb;
+        await fns.setDoc(fns.doc(db, "draw_rooms", code), roomDoc);
+        subscribeRoomFirebase(code);
+      } else {
+        lcWrite(code, { room: roomDoc, players: {}, strokes: [], buzzes: [], secret: null });
+        syncLocalBundle({ room: roomDoc, players: {}, strokes: [], buzzes: [], secret: null });
+      }
+      showView("hostLobby");
+      renderHostLobby();
+      renderQr(code);
+    }
+
+    async function joinRoom(code, name, avatar) {
+      const cleanCode = String(code || "").replace(/\D/g, "").slice(0, 4);
+      const cleanName = (name || "").trim().slice(0, 14) || "家人";
+      if (cleanCode.length !== 4) { showToast("請輸入 4 位數房號"); return; }
+      localStorage.setItem(LS_KEYS.player, JSON.stringify({ name: cleanName, avatar }));
+
+      state.mode = backendMode;
+      state.role = "player";
+      state.roomCode = cleanCode;
+      state.strokes = [];
+      state.buzzes = [];
+      state.lastBuzzCount = 0;
+      state.secret = null;
+      state.drawerPeekedWord = false;
+
+      if (backendMode === "firebase") {
+        const { db, fns } = fb;
+        const rs = await fns.getDoc(fns.doc(db, "draw_rooms", cleanCode));
+        if (!rs.exists()) { showToast(`搵唔到房號 ${cleanCode}`); return; }
+        const pRef = fns.doc(db, "draw_rooms", cleanCode, "players", currentUid);
+        const ex = await fns.getDoc(pRef);
+        if (ex.exists()) {
+          await fns.updateDoc(pRef, { name: cleanName, avatar });
+        } else {
+          await fns.setDoc(pRef, { uid: currentUid, name: cleanName, avatar, score: 0, joinedAtMs: Date.now() });
+        }
+        subscribeRoomFirebase(cleanCode);
+      } else {
+        const snap = lcRead(cleanCode);
+        if (!snap) { showToast(`本機搵唔到房號 ${cleanCode}`); return; }
+        snap.players = snap.players || {};
+        const prev = snap.players[currentUid];
+        snap.players[currentUid] = prev
+          ? { ...prev, name: cleanName, avatar }
+          : { uid: currentUid, name: cleanName, avatar, score: 0, joinedAtMs: Date.now() };
+        lcWrite(cleanCode, snap);
+        syncLocalBundle(snap);
+      }
+      showToast(`已加入畫畫房間 ${cleanCode}！`);
+    }
+
+    function startSoloMode() {
+      currentUid = getLocalUid();
+      const now = Date.now();
+      state.mode = "solo";
+      state.role = "host";
+      state.roomCode = "SOLO";
+      state.players = {
+        team_1: { uid: "team_1", name: "第 1 隊", avatar: "🐼", score: 0, joinedAtMs: now },
+        team_2: { uid: "team_2", name: "第 2 隊", avatar: "🦊", score: 0, joinedAtMs: now + 1 },
+        team_3: { uid: "team_3", name: "第 3 隊", avatar: "🐯", score: 0, joinedAtMs: now + 2 },
+        team_4: { uid: "team_4", name: "第 4 隊", avatar: "🐰", score: 0, joinedAtMs: now + 3 }
+      };
+      state.strokes = [];
+      state.buzzes = [];
+      state.lastBuzzCount = 0;
+      state.hostSelectedGuesserUid = "";
+      state.awardedRecords = {};
+      state.secret = null;
+      state.soloWordHidden = true;
+      state.drawerPeekedWord = false;
+      state.room = {
+        code: "SOLO",
+        hostUid: currentUid,
+        phase: "picking",
+        round: 1,
+        drawerUid: currentUid,
+        drawerName: "輪流接題人",
+        drawerAvatar: "🎨",
+        currentLevel: "easy",
+        showCatHint: false,
+        hintCat: "",
+        hintLen: 0,
+        revealedWord: "",
+        revealedCat: "",
+        durationSec: 10,
+        endsAtMs: 0,
+        locked: true,
+        guessedStage: "",
+        canvasResetId: 0,
+        livePreview: null,
+        usedWordIds: [],
+        buzzGen: 0
+      };
+      ensureTimerLoop();
+      showView("game");
+      renderAllGame();
+      showToast("已開始單機傳機／投屏模式！先喺右邊揀題目");
+    }
+
+    function subscribeRoomFirebase(code) {
+      clearUnsubs();
+      const { db, fns } = fb;
+      unsubs.push(
+        fns.onSnapshot(fns.doc(db, "draw_rooms", code), (snap) => {
+          if (!snap.exists()) { showToast("房間已關閉"); return; }
+          applyRoom(snap.data());
+        }, (err) => {
+          console.error(err);
+          showToast("Firebase 讀取異常：" + (err.code || err.message), 3600);
+        })
+      );
+      unsubs.push(
+        fns.onSnapshot(fns.collection(db, "draw_rooms", code, "players"), (qs) => {
+          const map = {};
+          qs.forEach((d) => { map[d.id] = d.data(); });
+          state.players = map;
+          if (state.room) renderAll();
+        })
+      );
+      unsubs.push(
+        fns.onSnapshot(fns.collection(db, "draw_rooms", code, "strokes"), (qs) => {
+          const arr = [];
+          qs.forEach((d) => arr.push(d.data()));
+          state.strokes = arr;
+          redrawCanvas();
+        })
+      );
+      unsubs.push(
+        fns.onSnapshot(fns.collection(db, "draw_rooms", code, "buzzes"), (qs) => {
+          const arr = [];
+          qs.forEach((d) => arr.push({ ...d.data(), id: d.id }));
+          state.buzzes = arr;
+          if (state.room) {
+            const qInfo = getActiveQueueInfo();
+            if (state.role === "host" && qInfo.active.length > state.lastBuzzCount) sfx.buzz();
+            state.lastBuzzCount = qInfo.active.length;
+            renderWordBanner();
+            renderActionStrip();
+            renderBuzzQueue();
+            renderScoreboard();
+          }
+        }, (err) => console.warn("buzz snapshot err", err))
+      );
+    }
+
+    function syncSecretSub() {
+      if (state.mode !== "firebase" || !state.room) return;
+      const shouldSub = state.role === "host" || state.room.drawerUid === currentUid;
+      const key = `${state.roomCode}_${state.room.round}`;
+      if (!shouldSub) {
+        clearSecretSub();
+        state.secret = null;
+        return;
+      }
+      if (secretSubKey === key) return;
+      clearSecretSub();
+      secretSubKey = key;
+      secretUnsub = fb.fns.onSnapshot(
+        fb.fns.doc(fb.db, "draw_rooms", state.roomCode, "secret", "current"),
+        (snap) => {
+          state.secret = snap.exists() ? snap.data() : null;
+          renderWordBanner();
+          renderActionStrip();
+        }
+      );
+    }
+
+    function syncLocalBundle(snap) {
+      state.players = snap.players || {};
+      state.strokes = snap.strokes || [];
+      const prevLen = state.lastBuzzCount;
+      state.buzzes = snap.buzzes || [];
+      if (state.role === "host" || snap.room?.drawerUid === currentUid) {
+        state.secret = snap.secret || null;
+      } else {
+        state.secret = null;
+      }
+      applyRoom(snap.room);
+      const qInfo = getActiveQueueInfo();
+      if (state.role === "host" && qInfo.active.length > prevLen) sfx.buzz();
+      state.lastBuzzCount = qInfo.active.length;
+    }
+
+    async function updateRoom(patch) {
+      if (state.mode === "solo") {
+        Object.assign(state.room, patch);
+        applyRoom(state.room);
+        return;
+      }
+      if (state.mode === "firebase") {
+        await fb.fns.updateDoc(fb.fns.doc(fb.db, "draw_rooms", state.roomCode), patch);
+      } else {
+        const snap = lcRead(state.roomCode);
+        if (!snap) return;
+        snap.room = { ...snap.room, ...patch };
+        lcWrite(state.roomCode, snap);
+        syncLocalBundle(snap);
+      }
+    }
+
+    function applyRoom(r) {
+      const prevPhase = state.room?.phase;
+      const prevRound = state.room?.round;
+      state.room = r;
+
+      const phaseKey = `${r.round}_${r.phase}_${r.endsAtMs}`;
+      if (phaseKey !== state.lastPhaseKey) {
+        state.lastPhaseKey = phaseKey;
+        state.lastTickSec = -1;
+        if (r.round !== prevRound || (r.phase === "ready" && prevPhase !== "ready")) {
+          state.drawerPeekedWord = false;
+          state.hostPeekWord = false;
+          state.soloWordHidden = true;
+        }
+        if ((r.phase === "drawing10" || r.phase === "drawing30") && !r.locked) {
+          const durMs = (r.durationSec || 10) * 1000;
+          const now = Date.now();
+          if (r.endsAtMs && Math.abs((r.endsAtMs - now) - durMs) <= 6000) {
+            state.localEndMs = r.endsAtMs;
+          } else if (r.endsAtMs && r.endsAtMs > now && r.endsAtMs - now <= durMs + 2000) {
+            state.localEndMs = r.endsAtMs;
+          } else {
+            state.localEndMs = now + durMs;
+          }
+          if (prevPhase !== r.phase) sfx.start();
+        } else {
+          state.localEndMs = 0;
+          if (r.locked && state.isPointerDown) { state.isPointerDown = false; state.currentPts = []; }
+        }
+        if ((r.phase === "locked10" || r.phase === "locked30") && prevPhase !== r.phase) {
+          sfx.lock();
+        }
+      }
+
+      syncSecretSub();
+      ensureTimerLoop();
+      renderAll();
+    }
+
+    /* ============================================================
+       GAME FLOW: PICK → READY → 10s → LOCK → 30s → LOCK → REVEAL
+    ============================================================ */
+    async function pickWordAndPrepare(wordObj) {
+      if (!state.room || !wordObj) return;
+      const nextUsed = Array.from(new Set([...(state.room.usedWordIds || []), wordObj.id]));
+      const sec = { word: wordObj.word, cat: wordObj.cat, level: wordObj.level, round: state.room.round };
+      state.secret = sec;
+      state.drawerPeekedWord = false;
+      state.soloWordHidden = true;
+      state.hostPeekWord = false;
+      state.hostSelectedGuesserUid = "";
+      state.lastBuzzCount = 0;
+
+      if (state.mode === "firebase") {
+        await fb.fns.setDoc(fb.fns.doc(fb.db, "draw_rooms", state.roomCode, "secret", "current"), sec);
+      } else if (state.mode === "local") {
+        const snap = lcRead(state.roomCode);
+        if (snap) { snap.secret = sec; lcWrite(state.roomCode, snap); }
+      }
+
+      await updateRoom({
+        phase: "ready",
+        currentLevel: wordObj.level,
+        hintCat: wordObj.cat,
+        hintLen: wordObj.word.length,
+        showCatHint: false,
+        revealedWord: "",
+        revealedCat: "",
+        locked: true,
+        guessedStage: "",
+        buzzGen: (state.room.buzzGen || 0) + 1,
+        livePreview: null,
+        usedWordIds: nextUsed
+      });
+      showToast(`已出題！（${LEVEL_META[wordObj.level]?.label || ""} · 已保密）`);
+    }
+
+    async function startDrawingPhase(seconds) {
+      if (!state.room) return;
+      const phase = seconds === 10 ? "drawing10" : "drawing30";
+      const now = Date.now();
+      state.drawerPeekedWord = true;
+      state.hostSelectedGuesserUid = "";
+      state.lastBuzzCount = 0;
+      await updateRoom({
+        phase,
+        durationSec: seconds,
+        endsAtMs: now + seconds * 1000,
+        locked: false,
+        buzzGen: (state.room.buzzGen || 0) + 1
+      });
+      showToast(seconds === 10 ? "⏱️ 10 秒極速開畫！" : "⏱️ 加時 30 秒繼續畫！");
+    }
+
+    async function lockDrawingPhase(reason = "timeout") {
+      if (!state.room || state.room.locked) return;
+      const is10 = state.room.phase === "drawing10";
+      if (state.isPointerDown) await commitCurrentStroke(true);
+      await updateRoom({
+        phase: is10 ? "locked10" : "locked30",
+        locked: true,
+        endsAtMs: 0,
+        livePreview: null
+      });
+      if (reason === "timeout") showToast(is10 ? "🔒 10 秒到！已鎖定畫布，大家快啲估！" : "🔒 30 秒加時到！已鎖實畫布！");
+    }
+
+    async function revealAnswer(preferredUid = null) {
+      if (!state.room) return;
+      if (typeof preferredUid === "string" && preferredUid) {
+        state.hostSelectedGuesserUid = preferredUid;
+      }
+      if (!state.room.locked && (state.room.phase === "drawing10" || state.room.phase === "drawing30")) {
+        await lockDrawingPhase("manual");
+      }
+      const w = state.secret?.word || "";
+      const c = state.secret?.cat || state.room.hintCat || "";
+      const stage = state.room.phase === "locked10" ? "10s" : state.room.phase === "locked30" ? "30s" : "";
+      sfx.win();
+      await updateRoom({
+        phase: "revealed",
+        locked: true,
+        revealedWord: w,
+        revealedCat: c,
+        guessedStage: stage,
+        livePreview: null
+      });
+    }
+
+    async function startNextRound() {
+      if (!state.room) return;
+      const nextR = (state.room.round || 1) + 1;
+      state.secret = null;
+      state.hostPeekWord = false;
+      state.drawerPeekedWord = false;
+      state.soloWordHidden = true;
+      state.currentPts = [];
+      state.isPointerDown = false;
+      if (state.mode === "firebase") {
+        await fb.fns.deleteDoc(fb.fns.doc(fb.db, "draw_rooms", state.roomCode, "secret", "current")).catch(() => {});
+      } else if (state.mode === "local") {
+        const snap = lcRead(state.roomCode);
+        if (snap) { snap.secret = null; lcWrite(state.roomCode, snap); }
+      }
+      await updateRoom({
+        phase: "picking",
+        round: nextR,
+        canvasResetId: 0,
+        revealedWord: "",
+        revealedCat: "",
+        hintCat: "",
+        hintLen: 0,
+        showCatHint: false,
+        locked: true,
+        guessedStage: "",
+        endsAtMs: 0,
+        buzzGen: (state.room.buzzGen || 0) + 1,
+        livePreview: null
+      });
+      showToast(`第 ${nextR} 輪！請揀選下一位接題人同題目`);
+    }
+
+    async function submitBuzz() {
+      if (!state.room || state.mode === "solo") return;
+      const rNum = state.room.round || 1;
+      const gen = state.room.buzzGen || 0;
+      const existing = getCurrentRoundBuzzes().find((b) => b.uid === currentUid);
+      if (existing) {
+        const info = getActiveQueueInfo();
+        const pos = info.posByUid[currentUid];
+        showToast(existing.skipped ? "今次已被標記答錯，等下一輪再搶！" : `你已經排緊第 ${pos || "…"} 位啦！`);
+        return;
+      }
+      const me = state.players[currentUid] || readSavedPlayer();
+      const id = `r${rNum}_g${gen}_${currentUid}`;
+      const docData = {
+        id,
+        uid: currentUid,
+        name: me?.name || "家人",
+        avatar: me?.avatar || "🐼",
+        round: rNum,
+        buzzGen: gen,
+        skipped: false,
+        clientAtMs: Date.now()
+      };
+      sfx.buzz();
+
+      if (state.mode === "firebase") {
+        // Optimistic add (serverAt pending until Firestore responds)
+        if (!state.buzzes.some((x) => x.id === id)) state.buzzes.push({ ...docData, serverAt: null });
+        renderActionStrip();
+        renderBuzzQueue();
+        try {
+          await fb.fns.setDoc(fb.fns.doc(fb.db, "draw_rooms", state.roomCode, "buzzes", id), {
+            ...docData,
+            serverAt: fb.fns.serverTimestamp()
+          });
+          showToast("🙋 已成功舉手排隊！");
+        } catch (e) {
+          console.error("buzz err", e);
+          state.buzzes = state.buzzes.filter((x) => x.id !== id);
+          showToast("舉手傳送失敗，請再試一次");
+          renderActionStrip();
+          renderBuzzQueue();
+        }
+      } else {
+        const snap = lcRead(state.roomCode);
+        if (!snap) return;
+        snap.buzzes = (snap.buzzes || []).filter((x) => x.id !== id);
+        snap.buzzes.push({ ...docData, serverAtMs: Date.now() });
+        lcWrite(state.roomCode, snap);
+        syncLocalBundle(snap);
+        showToast("🙋 已成功舉手排隊！");
+      }
+    }
+
+    async function toggleSkipBuzz(buzzId, skipped) {
+      if (state.role !== "host" || !state.room) return;
+      if (state.mode === "firebase") {
+        await fb.fns.updateDoc(fb.fns.doc(fb.db, "draw_rooms", state.roomCode, "buzzes", buzzId), { skipped: !!skipped }).catch((e) => console.warn(e));
+      } else if (state.mode === "local") {
+        const snap = lcRead(state.roomCode);
+        if (snap && Array.isArray(snap.buzzes)) {
+          const item = snap.buzzes.find((x) => x.id === buzzId);
+          if (item) item.skipped = !!skipped;
+          lcWrite(state.roomCode, snap);
+          syncLocalBundle(snap);
+        }
+      }
+      // Clear manual selection so dropdown naturally shifts to next active person
+      state.hostSelectedGuesserUid = "";
+      renderBuzzQueue();
+      renderScoreboard();
+      renderWordBanner();
+    }
+
+    async function clearBuzzQueue() {
+      if (state.role !== "host" || !state.room) return;
+      state.hostSelectedGuesserUid = "";
+      state.lastBuzzCount = 0;
+      const nextGen = (state.room.buzzGen || 0) + 1;
+      if (state.mode === "local") {
+        const snap = lcRead(state.roomCode);
+        if (snap) {
+          snap.buzzes = [];
+          snap.room.buzzGen = nextGen;
+          lcWrite(state.roomCode, snap);
+          syncLocalBundle(snap);
+        }
+      } else {
+        await updateRoom({ buzzGen: nextGen });
+      }
+      showToast("🔄 已清除排隊，大家可以重新舉手搶答！");
+    }
+
+    async function adjustPlayerScore(uid, delta) {
+      if (!uid || !state.players[uid]) return;
+      const cur = Number(state.players[uid].score || 0);
+      const next = Math.max(0, cur + delta);
+      if (next === cur && delta < 0) {
+        showToast(`「${state.players[uid].name}」已經係 0 分`);
+        return;
+      }
+      if (state.mode === "firebase") {
+        await fb.fns.updateDoc(fb.fns.doc(fb.db, "draw_rooms", state.roomCode, "players", uid), { score: next });
+      } else if (state.mode === "local") {
+        const snap = lcRead(state.roomCode);
+        if (snap && snap.players[uid]) {
+          snap.players[uid].score = next;
+          lcWrite(state.roomCode, snap);
+          syncLocalBundle(snap);
+        }
+      } else {
+        state.players[uid].score = next;
+        renderScoreboard();
+      }
+      showToast(`${delta > 0 ? "➕" : "➖"}「${state.players[uid].name}」${delta > 0 ? "+" : ""}${delta} 分（現為 ${next} 分）`);
+    }
+
+    async function awardPoints(targetUid, pts, alsoDrawer, fromRevealCard = false) {
+      const updates = [];
+      if (targetUid && state.players[targetUid]) updates.push(targetUid);
+      if (alsoDrawer && state.room.drawerUid && state.players[state.room.drawerUid] && state.room.drawerUid !== targetUid) {
+        updates.push(state.room.drawerUid);
+      }
+      if (!updates.length) { showToast("請先揀選估中嘅家人／隊伍"); return; }
+
+      const rNum = state.room?.round || 1;
+      if (fromRevealCard && Array.isArray(state.awardedRecords[rNum]) && state.awardedRecords[rNum].length > 0) {
+        const prev = state.awardedRecords[rNum].join("、");
+        if (!confirm(`第 ${rNum} 輪已經加過分（${prev}）。\n確定要再加一次分？`)) return;
+      }
+
+      if (state.mode === "firebase") {
+        await Promise.all(updates.map((uid) => {
+          const cur = Number(state.players[uid]?.score || 0);
+          return fb.fns.updateDoc(fb.fns.doc(fb.db, "draw_rooms", state.roomCode, "players", uid), { score: Math.max(0, cur + pts) });
+        }));
+      } else if (state.mode === "local") {
+        const snap = lcRead(state.roomCode);
+        if (snap) {
+          for (const uid of updates) {
+            if (snap.players[uid]) snap.players[uid].score = Math.max(0, Number(snap.players[uid].score || 0) + pts);
+          }
+          lcWrite(state.roomCode, snap);
+          syncLocalBundle(snap);
+        }
+      } else {
+        for (const uid of updates) {
+          if (state.players[uid]) state.players[uid].score = Math.max(0, Number(state.players[uid].score || 0) + pts);
+        }
+        renderScoreboard();
+      }
+      sfx.win();
+      const names = updates.map((u) => state.players[u]?.name || "").join("、");
+      if (fromRevealCard) {
+        state.awardedRecords[rNum] = [...(state.awardedRecords[rNum] || []), `${names} (+${pts})`];
+        renderAwardedNote();
+      }
+      showToast(`🎉 已幫「${names}」各加 +${pts} 分！`);
+    }
+
+    function renderAwardedNote() {
+      const el = $("awardedNote");
+      if (!el || !state.room) return;
+      const recs = state.awardedRecords[state.room.round || 1] || [];
+      el.classList.toggle("hidden", recs.length === 0);
+      if (recs.length) el.textContent = `✅ 本輪已派分：${recs.join("；")}`;
+    }
+
+    async function addPlaceholderMember(label) {
+      const id = "m_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 4);
+      const count = Object.keys(state.players).length;
+      const obj = { uid: id, name: label || `家人 ${count + 1}`, avatar: AVATARS[count % AVATARS.length], score: 0, joinedAtMs: Date.now() };
+      if (state.mode === "firebase") {
+        await fb.fns.setDoc(fb.fns.doc(fb.db, "draw_rooms", state.roomCode, "players", id), obj);
+      } else if (state.mode === "local") {
+        const snap = lcRead(state.roomCode);
+        if (snap) { snap.players[id] = obj; lcWrite(state.roomCode, snap); syncLocalBundle(snap); }
+      } else {
+        state.players[id] = obj;
+        renderAllGame();
+      }
+      showToast(`已新增「${obj.name}」`);
+    }
+
+    async function renamePlayer(uid, newName, newAvatar) {
+      const clean = (newName || "").trim().slice(0, 14);
+      if (!clean) { showToast("名稱唔可以留空"); return; }
+      const patch = { name: clean, avatar: newAvatar || state.players[uid]?.avatar || AVATARS[0] };
+      if (state.mode === "firebase") {
+        await fb.fns.updateDoc(fb.fns.doc(fb.db, "draw_rooms", state.roomCode, "players", uid), patch);
+        if (state.room?.drawerUid === uid) await updateRoom({ drawerName: clean, drawerAvatar: patch.avatar });
+      } else if (state.mode === "local") {
+        const snap = lcRead(state.roomCode);
+        if (snap && snap.players[uid]) {
+          Object.assign(snap.players[uid], patch);
+          if (snap.room.drawerUid === uid) { snap.room.drawerName = clean; snap.room.drawerAvatar = patch.avatar; }
+          lcWrite(state.roomCode, snap);
+          syncLocalBundle(snap);
+        }
+      } else {
+        if (state.players[uid]) Object.assign(state.players[uid], patch);
+        renderAllGame();
+      }
+      if (uid === currentUid) localStorage.setItem(LS_KEYS.player, JSON.stringify({ name: clean, avatar: patch.avatar }));
+      showToast(`已改名為「${clean}」`);
+    }
+
+    /* ============================================================
+       COUNTDOWN TIMER LOOP
+    ============================================================ */
+    function ensureTimerLoop() {
+      if (state.timerHandle) return;
+      state.timerHandle = setInterval(() => {
+        if (!state.room) return;
+        const ph = state.room.phase;
+        const fill = $("timerFill");
+        const num = $("timerNum");
+        fill.classList.remove("warn", "danger", "locked");
+        num.classList.remove("danger", "locked");
+
+        if (ph === "drawing10" || ph === "drawing30") {
+          const remMs = getLocalRemainingMs();
+          const durMs = (state.room.durationSec || 10) * 1000;
+          const pct = Math.max(0, Math.min(100, (remMs / durMs) * 100));
+          const remSec = remMs / 1000;
+          const dispSec = Math.ceil(remSec);
+          fill.style.width = `${pct}%`;
+
+          if (remMs <= 0) {
+            fill.classList.add("locked");
+            num.classList.add("locked");
+            num.textContent = "🔒 已鎖定";
+            if (!state.lockCommitPending) {
+              state.lockCommitPending = true;
+              const finishLock = async () => {
+                if (state.isPointerDown && amIDrawer()) await commitCurrentStroke(true);
+                if (amIDrawer() || state.role === "host") {
+                  await lockDrawingPhase("timeout");
+                }
+                state.lockCommitPending = false;
+              };
+              // Drawer commits instantly; host acts as 0.7s backup if drawer offline
+              const origPhase = ph;
+              if (amIDrawer()) finishLock();
+              else if (state.role === "host") setTimeout(() => {
+                if (state.room && state.room.phase === origPhase && !state.room.locked) finishLock();
+                else state.lockCommitPending = false;
+              }, 700);
+              else state.lockCommitPending = false;
+            }
+            renderCanvasLockState();
+          } else {
+            num.textContent = `${remSec.toFixed(1)} 秒`;
+            if (dispSec <= 3) {
+              fill.classList.add("danger"); num.classList.add("danger");
+              if (dispSec !== state.lastTickSec) { state.lastTickSec = dispSec; sfx.tick(); }
+            } else if (remSec <= durMs / 2000) {
+              fill.classList.add("warn");
+            }
+          }
+        } else if (ph === "locked10" || ph === "locked30") {
+          fill.style.width = "0%"; fill.classList.add("locked");
+          num.classList.add("locked");
+          num.textContent = ph === "locked10" ? "🔒 10秒鎖定" : "🔒 30秒鎖定";
+        } else if (ph === "revealed") {
+          fill.style.width = "100%";
+          num.textContent = "✅ 已揭曉";
+        } else {
+          fill.style.width = "100%";
+          num.textContent = ph === "ready" ? "準備開畫" : "待機中";
+        }
+      }, 80);
+    }
+
+    /* ============================================================
+       UI RENDERING
+    ============================================================ */
+    function showView(name) {
+      for (const id of ["viewHome", "viewHostLobby", "viewGame"]) $(id).classList.add("hidden");
+      if (name === "home") $("viewHome").classList.remove("hidden");
+      if (name === "hostLobby") $("viewHostLobby").classList.remove("hidden");
+      if (name === "game") $("viewGame").classList.remove("hidden");
+
+      const showId = state.role === "player" && name !== "home";
+      $("identityBar").classList.toggle("hidden", !showId);
+      if (showId) {
+        const me = state.players[currentUid] || readSavedPlayer();
+        $("myAvatarTop").textContent = me.avatar || "🐼";
+        $("myNameTop").textContent = me.name || "玩家";
+        $("myScoreTop").textContent = `${state.players[currentUid]?.score || 0} 分`;
+        $("myDrawerBadge").classList.toggle("hidden", state.room?.drawerUid !== currentUid);
+      }
+      document.body.classList.toggle("no-scroll", name === "game" && amIDrawer());
+    }
+
+    function renderAll() {
+      if (!state.room) { showView("home"); return; }
+      if (state.room.phase === "lobby" && state.role === "host") {
+        showView("hostLobby");
+        renderHostLobby();
+      } else {
+        showView("game");
+        renderAllGame();
+      }
+    }
+
+    function renderQr(code) {
+      const box = $("qrBox");
+      box.innerHTML = "";
+      const base = window.location.origin && window.location.origin !== "null"
+        ? window.location.origin + window.location.pathname : "";
+      const url = base ? `${base}?room=${code}` : code;
+      if (window.QRCode && url.startsWith("http")) {
+        new QRCode(box, { text: url, width: 184, height: 184, colorDark: "#233b5d", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+      } else {
+        box.innerHTML = `<div class="muted">房號：<strong>${code}</strong><br/>${escapeHtml(url)}</div>`;
+      }
+    }
+
+    function renderHostLobby() {
+      $("lobbyRoomCode").textContent = state.room.code;
+      const list = Object.values(state.players).sort((a, b) => (a.joinedAtMs || 0) - (b.joinedAtMs || 0));
+      $("lobbyCount").textContent = list.length;
+      $("lobbyEmpty").classList.toggle("hidden", list.length > 0);
+      $("lobbyPlayerChips").innerHTML = list.map((p) => `
+        <div class="player-chip">
+          <span>${escapeHtml(p.avatar || "🐼")} ${escapeHtml(p.name)}</span>
+          <button class="edit-mini" data-rename-uid="${escapeHtml(p.uid)}" title="改名">✏️</button>
+        </div>
+      `).join("");
+      bindRenameBtns($("lobbyPlayerChips"));
+    }
+
+    function renderCanvasLockState() {
+      const r = state.room;
+      if (!r) return;
+      const drawAllowed = canDrawNow();
+      const wrap = $("canvasWrap");
+      wrap.classList.toggle("locked", r.phase === "locked10" || r.phase === "locked30");
+      wrap.classList.toggle("drawing-active", drawAllowed);
+      canvas.classList.toggle("readonly", !drawAllowed);
+      $("lockRibbon").classList.toggle("hidden", !(r.phase === "locked10" || r.phase === "locked30"));
+      $("lockRibbon").textContent = r.phase === "locked10" ? "🔒 10 秒到・畫布已鎖定" : "🔒 30 秒加時到・已鎖實";
+      $("lockedStatusBadge").classList.toggle("hidden", !(r.phase === "locked10" || r.phase === "locked30"));
+
+      const showToolbar = amIDrawer() && (r.phase === "ready" || r.phase === "drawing10" || r.phase === "drawing30" || r.phase === "locked10" || r.phase === "locked30");
+      $("drawToolbar").classList.toggle("hidden", !showToolbar);
+      $("drawToolbar").classList.toggle("disabled", !drawAllowed);
+
+      // Privacy cover overlay when ready and word not yet viewed
+      const needCover = (r.phase === "ready") && (
+        (state.mode === "solo" && state.soloWordHidden) ||
+        (state.mode !== "solo" && amIDrawer() && !state.drawerPeekedWord)
+      );
+      $("coverOverlay").classList.toggle("hidden", !needCover);
+      if (needCover) {
+        $("coverTitle").textContent = state.mode === "solo" ? "🤫 請交俾接題人！" : "🎨 輪到你做畫手！";
+        $("coverDesc").textContent = "確定周圍估畫嘅家人冇偷望，再按下面掣睇秘題！";
+      }
+    }
+
+    function renderWordBanner() {
+      const r = state.room;
+      const bn = $("wordBanner");
+      const left = $("wordBannerLeft");
+      const right = $("wordBannerRight");
+      bn.classList.remove("secret", "locked", "revealed", "drawing");
+      right.innerHTML = "";
+
+      if (r.phase === "revealed") {
+        bn.classList.add("revealed");
+        left.innerHTML = `✅ 正確答案：<span class="word-big">${escapeHtml(r.revealedWord || state.secret?.word || "—")}</span> <span class="muted">（${escapeHtml(r.revealedCat || "")}）</span>`;
+        return;
+      }
+
+      if (r.phase === "picking" || r.phase === "lobby") {
+        left.textContent = state.role === "host" ? "👉 請喺右邊揀選「接題人」同「題目」" : "⏳ 等候出題人揀選下一題…";
+        return;
+      }
+
+      const w = state.secret?.word || "";
+      if (state.mode === "solo") {
+        if (r.phase === "ready" || r.phase === "drawing10" || r.phase === "drawing30") {
+          bn.classList.add("secret");
+          if (state.soloWordHidden) {
+            left.innerHTML = `🤫 秘題已隱藏（${r.hintLen || 0} 個字）`;
+            right.innerHTML = `<button class="btn btn-soft btn-sm" id="soloPeekBtn">👁️ 顯示題目</button>`;
+          } else {
+            left.innerHTML = `秘題：<span class="word-big">${escapeHtml(w)}</span>`;
+            right.innerHTML = `<button class="btn btn-soft btn-sm" id="soloHideBtn">🙈 遮住防劇透</button>`;
+          }
+          $("soloPeekBtn")?.addEventListener("click", () => { state.soloWordHidden = false; renderWordBanner(); });
+          $("soloHideBtn")?.addEventListener("click", () => { state.soloWordHidden = true; renderWordBanner(); });
+        } else {
+          bn.classList.add("locked");
+          left.textContent = r.phase === "locked10" ? "🔒 10 秒到！估唔估到？估唔到可加時 30 秒！" : "🔒 30 秒加時完畢！最後一估，跟住按揭曉答案！";
+        }
+        return;
+      }
+
+      // Multiplayer mode
+      if (amIDrawer() && state.role !== "host") {
+        if (r.phase === "drawing10" || r.phase === "drawing30") bn.classList.add("drawing");
+        else if (r.phase === "locked10" || r.phase === "locked30") bn.classList.add("locked");
+        else bn.classList.add("secret");
+        left.innerHTML = state.drawerPeekedWord && w
+          ? `你嘅秘題：<span class="word-big">${escapeHtml(w)}</span>`
+          : `🎨 輪到你畫啦！（${r.hintLen || 0} 個字）`;
+      } else if (state.role === "host") {
+        if (r.phase === "locked10" || r.phase === "locked30") bn.classList.add("locked");
+        else bn.classList.add("secret");
+        if (state.hostPeekWord && w) {
+          left.innerHTML = `題目：<span class="word-big">${escapeHtml(w)}</span>`;
+          right.innerHTML = `<button class="btn btn-soft btn-sm" id="hostHideBtn">🙈 遮住</button>`;
+        } else {
+          left.textContent = `🙈 題目已隱藏（方便投屏上電視 · ${r.hintLen || 0} 字）`;
+          right.innerHTML = `<button class="btn btn-soft btn-sm" id="hostPeekBtn">👁️ 偷睇題目</button>`;
+        }
+        $("hostPeekBtn")?.addEventListener("click", () => { state.hostPeekWord = true; renderWordBanner(); });
+        $("hostHideBtn")?.addEventListener("click", () => { state.hostPeekWord = false; renderWordBanner(); });
+      } else {
+        // Audience
+        if (r.phase === "locked10" || r.phase === "locked30") {
+          bn.classList.add("locked");
+          left.textContent = r.phase === "locked10" ? "🔒 10 秒到！睇住幅畫大聲估！" : "🔒 30 秒加時完畢！快啲講最後答案！";
+        } else {
+          bn.classList.add("drawing");
+          left.textContent = r.phase === "ready" ? `🎨 等緊 ${r.drawerName} 開始畫（${r.hintLen || 0} 個字）…` : `👀 ${r.drawerName} 落緊筆畫緊！（${r.hintLen || 0} 個字）`;
+        }
+      }
+      if (state.mode !== "solo" && state.role !== "player") {
+        const qInfo = getActiveQueueInfo();
+        if (qInfo.firstActive) {
+          const fn = state.players[qInfo.firstActive.uid]?.name || qInfo.firstActive.name;
+          right.insertAdjacentHTML("beforeend", `<span class="badge badge-hard">🙋 排隊 ${qInfo.active.length} 人（第 1 位：${escapeHtml(fn)}）</span>`);
+        }
+      }
+    }
+
+    function renderActionStrip() {
+      const r = state.room;
+      const strip = $("actionStrip");
+      strip.innerHTML = "";
+      const ph = r.phase;
+
+      if (state.mode === "solo") {
+        if (ph === "ready") {
+          strip.innerHTML = `<button class="btn btn-primary btn-lg btn-block" id="actStart10">⏱️ 開始 10 秒極速畫！</button>`;
+        } else if (ph === "drawing10" || ph === "drawing30") {
+          strip.innerHTML = `<button class="btn btn-outline" id="actLockNow">⏹ 提早鎖定</button><button class="btn btn-green" id="actReveal">🎉 估中！揭曉答案</button>`;
+        } else if (ph === "locked10") {
+          strip.innerHTML = `<button class="btn btn-gold btn-lg" style="flex:1;" id="actPlus30">⏱️ 估唔到！加時 30 秒</button><button class="btn btn-green btn-lg" style="flex:1;" id="actReveal">✅ 揭曉答案</button>`;
+        } else if (ph === "locked30") {
+          strip.innerHTML = `<button class="btn btn-green btn-lg btn-block" id="actReveal">✅ 揭曉答案</button>`;
+        }
+      } else if (state.role === "host") {
+        if (ph === "ready") {
+          strip.innerHTML = `<button class="btn btn-primary btn-lg" style="flex:1;" id="actStart10">⏱️ 開始 10 秒極速畫！</button><button class="btn btn-soft btn-sm" id="actRepick">換題</button>`;
+        } else if (ph === "drawing10" || ph === "drawing30") {
+          strip.innerHTML = `<button class="btn btn-outline" id="actLockNow">⏹ 立即停畫鎖定</button><button class="btn btn-green" id="actReveal">🎉 有人估中！揭曉</button>`;
+        } else if (ph === "locked10") {
+          strip.innerHTML = `<button class="btn btn-gold btn-lg" style="flex:1;" id="actPlus30">⏱️ 估唔到！加時 30 秒</button><button class="btn btn-green btn-lg" style="flex:1;" id="actReveal">✅ 揭曉答案</button>`;
+        } else if (ph === "locked30") {
+          strip.innerHTML = `<button class="btn btn-green btn-lg btn-block" id="actReveal">✅ 揭曉答案</button>`;
+        }
+      } else if (amIDrawer()) {
+        if (ph === "ready" && state.drawerPeekedWord) {
+          strip.innerHTML = `<button class="btn btn-primary btn-lg btn-block" id="actStart10">⏱️ 睇清楚！開始 10 秒畫！</button>`;
+        } else if (ph === "drawing10" || ph === "drawing30") {
+          strip.innerHTML = `<button class="btn btn-outline btn-block" id="actLockNow">✋ 畫完！提早鎖定畀大家估</button>`;
+        } else if (ph === "locked10") {
+          strip.innerHTML = `<div class="muted center" style="width:100%;">🔒 畫布已鎖定，睇下大家估唔估到！估唔到主持會幫你加時 30 秒。</div>`;
+        } else if (ph === "locked30") {
+          strip.innerHTML = `<div class="muted center" style="width:100%;">🔒 加時完畢，等候主持揭曉答案！</div>`;
+        }
+      } else {
+        // Audience player — Ordered Buzz Queue!
+        if (ph === "drawing10" || ph === "drawing30" || ph === "locked10" || ph === "locked30") {
+          const qInfo = getActiveQueueInfo();
+          const myEntry = qInfo.all.find((b) => b.uid === currentUid);
+          if (!myEntry) {
+            strip.innerHTML = `<button class="btn btn-gold btn-lg btn-block" id="actBuzz">🙋 我估到！（舉手排隊）</button>`;
+            $("actBuzz")?.addEventListener("click", submitBuzz);
+          } else if (myEntry.skipped) {
+            strip.innerHTML = `<button class="btn btn-soft btn-lg btn-block" disabled>❌ 今次答錯 · 等下輪或主持清除重搶</button>`;
+          } else {
+            const tm = getBuzzTimeMs(myEntry);
+            const myPos = qInfo.posByUid[currentUid] || 1;
+            const cls = !tm.confirmed ? "btn-indigo" : (myPos === 1 ? "btn-green" : "btn-indigo");
+            const txt = !tm.confirmed
+              ? "⏳ 排隊確認中…"
+              : (myPos === 1 ? "① 你排第 1 位！大聲講出答案！" : `🙋 已排第 ${myPos} 位（等主持叫名）`);
+            strip.innerHTML = `<button class="btn ${cls} btn-lg btn-block" disabled>${txt}</button>`;
+          }
+        }
+      }
+
+      $("actStart10")?.addEventListener("click", () => startDrawingPhase(10));
+      $("actPlus30")?.addEventListener("click", () => startDrawingPhase(30));
+      $("actLockNow")?.addEventListener("click", () => lockDrawingPhase("manual"));
+      $("actReveal")?.addEventListener("click", () => revealAnswer());
+      $("actRepick")?.addEventListener("click", () => updateRoom({ phase: "picking", locked: true }));
+    }
+
+    function renderHostPicker() {
+      const show = state.role === "host";
+      $("hostPickerCard").classList.toggle("hidden", !show);
+      if (!show) return;
+
+      const r = state.room;
+      const usedSet = new Set(r.usedWordIds || []);
+      $("usedCountLabel").textContent = `已用 ${usedSet.size}/72`;
+
+      // Drawer selector (only needed in multiplayer)
+      $("drawerSelectField").classList.toggle("hidden", state.mode === "solo");
+      if (state.mode !== "solo") {
+        const list = Object.values(state.players).sort((a, b) => (a.joinedAtMs || 0) - (b.joinedAtMs || 0));
+        const opts = [`<option value="__HOST__" ${r.drawerUid === "__HOST__" ? "selected" : ""}>🎨 主持現場畫板（呢部機直接畫）</option>`]
+          .concat(list.map((p) => `<option value="${escapeHtml(p.uid)}" ${r.drawerUid === p.uid ? "selected" : ""}>${escapeHtml(p.avatar || "🐼")} ${escapeHtml(p.name)}</option>`));
+        $("drawerSelect").innerHTML = opts.join("");
+      }
+
+      // Level tabs
+      document.querySelectorAll(".lvl-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.lvl === state.pickerLevel);
+      });
+
+      const levelWords = QUESTIONS.filter((q) => q.level === state.pickerLevel);
+      $("wordGrid").innerHTML = levelWords.map((q) => {
+        const isUsed = usedSet.has(q.id);
+        const isSel = state.secret?.word === q.word;
+        return `<button type="button" class="word-pick-btn ${isUsed ? "used" : ""} ${isSel ? "selected" : ""}" data-qid="${q.id}">${escapeHtml(q.word)}</button>`;
+      }).join("");
+      $("wordGrid").querySelectorAll(".word-pick-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const wObj = QUESTIONS.find((x) => x.id === btn.dataset.qid);
+          if (wObj) pickWordAndPrepare(wObj);
+        });
+      });
+
+      $("toggleCatHintBtn").textContent = r.showCatHint ? "🙈 隱藏類別" : "💡 提示類別";
+      $("toggleCatHintBtn").disabled = !r.hintCat;
+    }
+
+    function renderBuzzQueue() {
+      const card = $("buzzQueueCard");
+      const r = state.room;
+      if (!r || state.mode === "solo" || r.phase === "lobby" || r.phase === "picking") {
+        card.classList.add("hidden");
+        return;
+      }
+      const qInfo = getActiveQueueInfo();
+      const isHost = state.role === "host";
+      // Host always sees queue card during play/locked/reveal; players see once >=1 person buzzed
+      const shouldShow = isHost || qInfo.all.length > 0;
+      card.classList.toggle("hidden", !shouldShow);
+      if (!shouldShow) return;
+
+      $("buzzQueueTitle").textContent = `🙋 舉手搶答排隊（${qInfo.active.length} 人輪候${qInfo.all.length > qInfo.active.length ? ` · ${qInfo.all.length - qInfo.active.length} 已跳過` : ""}）`;
+      $("clearBuzzBtn").classList.toggle("hidden", !isHost || qInfo.all.length === 0);
+      $("buzzQueueEmpty").classList.toggle("hidden", qInfo.all.length > 0);
+
+      let activeRank = 0;
+      $("buzzQueueList").innerHTML = qInfo.all.map((b) => {
+        const p = state.players[b.uid];
+        const dispName = p?.name || b.name || "家人";
+        const dispAv = p?.avatar || b.avatar || "🐼";
+        const tm = getBuzzTimeMs(b);
+        const gapTxt = !tm.confirmed
+          ? "確認中…"
+          : (qInfo.baseMs !== null && tm.ms - qInfo.baseMs <= 0 ? "最先" : (qInfo.baseMs !== null ? `+${((tm.ms - qInfo.baseMs) / 1000).toFixed(1)}s` : ""));
+        let rankLabel = "—";
+        let isFirst = false;
+        if (!b.skipped) {
+          activeRank++;
+          rankLabel = String(activeRank);
+          isFirst = activeRank === 1;
+        } else {
+          rankLabel = "✕";
+        }
+        const rowCls = ["buzz-row"];
+        if (b.skipped) rowCls.push("skipped");
+        else if (isFirst) rowCls.push("first");
+        if (b.uid === currentUid) rowCls.push("me");
+
+        const hostBtns = isHost
+          ? (b.skipped
+              ? `<button type="button" class="btn btn-soft btn-sm" data-unskip-id="${escapeHtml(b.id)}">復原</button>`
+              : `<button type="button" class="btn btn-outline btn-sm" data-skip-id="${escapeHtml(b.id)}">答錯跳過</button>` +
+                (r.phase !== "revealed"
+                  ? `<button type="button" class="btn btn-green btn-sm" data-hit-uid="${escapeHtml(b.uid)}">答中揭曉</button>`
+                  : `<button type="button" class="btn btn-green btn-sm" data-pick-uid="${escapeHtml(b.uid)}">選佢加分</button>`))
+          : "";
+
+        return `
+          <div class="${rowCls.join(" ")}">
+            <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+              <span class="buzz-rank">${rankLabel}</span>
+              <span style="font-size:1.1rem;">${escapeHtml(dispAv)}</span>
+              <span class="buzz-name" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(dispName)}</span>
+              ${isFirst ? `<span class="buzz-turn-tag">輪到答</span>` : ""}
+              ${b.skipped ? `<span class="buzz-meta">（已答錯）</span>` : `<span class="buzz-meta">${gapTxt}</span>`}
+            </div>
+            <div class="flex-wrap" style="gap:5px;">${hostBtns}</div>
+          </div>
+        `;
+      }).join("");
+
+      if (isHost) {
+        $("buzzQueueList").querySelectorAll("[data-skip-id]").forEach((btn) => {
+          btn.addEventListener("click", () => toggleSkipBuzz(btn.dataset.skipId, true));
+        });
+        $("buzzQueueList").querySelectorAll("[data-unskip-id]").forEach((btn) => {
+          btn.addEventListener("click", () => toggleSkipBuzz(btn.dataset.unskipId, false));
+        });
+        $("buzzQueueList").querySelectorAll("[data-hit-uid]").forEach((btn) => {
+          btn.addEventListener("click", () => revealAnswer(btn.dataset.hitUid));
+        });
+        $("buzzQueueList").querySelectorAll("[data-pick-uid]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.hostSelectedGuesserUid = btn.dataset.pickUid;
+            $("guesserSelect").value = btn.dataset.pickUid;
+            showToast(`已預選「${state.players[btn.dataset.pickUid]?.name || ""}」`);
+          });
+        });
+      }
+    }
+
+    function renderScoreboard() {
+      const list = Object.values(state.players).sort((a, b) => (b.score || 0) - (a.score || 0));
+      const isHost = state.role === "host";
+      $("hostResetScoresBtn").classList.toggle("hidden", !isHost);
+      $("addScoreMemberBtn").classList.toggle("hidden", !isHost);
+
+      if (!list.length) {
+        $("scoreboardList").innerHTML = `<div class="muted center" style="padding:10px;">未有玩家入房</div>`;
+      } else {
+        const qInfo = state.mode === "solo" ? { posByUid: {} } : getActiveQueueInfo();
+        $("scoreboardList").innerHTML = list.map((p, idx) => {
+          const isDrawer = state.room?.drawerUid === p.uid && state.mode !== "solo";
+          const qPos = qInfo.posByUid[p.uid] || 0;
+          const medal = idx === 0 && p.score > 0 ? "🥇" : idx === 1 && p.score > 0 ? "🥈" : idx === 2 && p.score > 0 ? "🥉" : `${idx + 1}.`;
+          const posPill = qPos === 1 ? `<span class="q-pos-pill">搶1</span>` : (qPos > 1 ? `<span class="q-pos-pill waiting">搶${qPos}</span>` : "");
+          return `
+            <div class="lb-row ${isDrawer ? "drawer" : ""} ${qPos === 1 ? "buzzed" : (qPos > 1 ? "queued" : "")}">
+              <div style="display:flex; align-items:center; gap:5px; min-width:0;">
+                <span>${medal}</span>
+                <span>${escapeHtml(p.avatar || "🐼")}</span>
+                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(p.name)}</span>
+                ${isDrawer ? "<span>🎨</span>" : ""}
+                ${posPill}
+                ${isHost ? `<button class="edit-mini" data-rename-uid="${escapeHtml(p.uid)}" title="改名">✏️</button>` : ""}
+              </div>
+              <div style="display:flex; align-items:center; gap:3px; flex-shrink:0;">
+                <span class="lb-score">${p.score || 0}</span>
+                ${isHost ? `<button class="mini-pts-btn minus" data-quick-sub="${escapeHtml(p.uid)}" title="-1 分">-1</button><button class="mini-pts-btn" data-quick-add="${escapeHtml(p.uid)}" title="+1 分">+1</button>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+        bindRenameBtns($("scoreboardList"));
+        $("scoreboardList").querySelectorAll("[data-quick-add]").forEach((b) => {
+          b.addEventListener("click", () => adjustPlayerScore(b.dataset.quickAdd, 1));
+        });
+        $("scoreboardList").querySelectorAll("[data-quick-sub]").forEach((b) => {
+          b.addEventListener("click", () => adjustPlayerScore(b.dataset.quickSub, -1));
+        });
+      }
+
+      // Reveal award dropdown: manual choice > #1 unskipped in queue > empty
+      const sel = $("guesserSelect");
+      if (sel) {
+        const qInfo = state.mode === "solo" ? { firstActive: null } : getActiveQueueInfo();
+        sel.innerHTML = `<option value="">— 揀選估中者 —</option>` +
+          list.map((p) => `<option value="${escapeHtml(p.uid)}">${escapeHtml(p.avatar || "🐼")} ${escapeHtml(p.name)} (${p.score || 0}分)</option>`).join("");
+        if (state.hostSelectedGuesserUid && state.players[state.hostSelectedGuesserUid]) {
+          sel.value = state.hostSelectedGuesserUid;
+        } else if (qInfo.firstActive && state.players[qInfo.firstActive.uid]) {
+          sel.value = qInfo.firstActive.uid;
+        }
+      }
+      $("alsoDrawerWrap").classList.toggle("hidden", state.mode === "solo" || !state.players[state.room?.drawerUid]);
+    }
+
+    function renderAllGame() {
+      const r = state.room;
+      if (!r) return;
+      $("roundBadge").textContent = `第 ${r.round || 1} 輪`;
+      const lv = LEVEL_META[r.currentLevel] || LEVEL_META.easy;
+      const lb = $("levelBadge");
+      lb.className = `badge ${lv.cls}`;
+      lb.textContent = lv.label;
+
+      $("drawerInfoBadge").textContent = `🎨 畫手：${r.drawerName || "現場畫板"}`;
+      $("catHintBadge").classList.toggle("hidden", !r.showCatHint || !r.hintCat);
+      if (r.showCatHint && r.hintCat) $("catHintBadge").textContent = `💡 類別：${r.hintCat}`;
+      $("backLobbyBtn").classList.toggle("hidden", state.role !== "host" || state.mode === "solo");
+
+      renderWordBanner();
+      renderCanvasLockState();
+      renderActionStrip();
+      renderBuzzQueue();
+      renderHostPicker();
+      renderScoreboard();
+
+      $("revealCard").classList.toggle("hidden", r.phase !== "revealed");
+      if (r.phase === "revealed") {
+        $("revealHeadline").textContent = `✅ 揭曉答案：${r.revealedWord || state.secret?.word || ""}`;
+        $("awardPanel").classList.toggle("hidden", state.role !== "host");
+        renderAwardedNote();
+      }
+      redrawCanvas();
+    }
+
+    function bindRenameBtns(root) {
+      root.querySelectorAll("[data-rename-uid]").forEach((b) => {
+        b.addEventListener("click", (e) => { e.stopPropagation(); openRenameModal(b.dataset.renameUid); });
+      });
+    }
+
+    function renderAvatarGrid(el, selected, onPick) {
+      el.innerHTML = AVATARS.map((av) => `<button type="button" class="avatar-btn ${av === selected ? "active" : ""}" data-av="${av}">${av}</button>`).join("");
+      el.querySelectorAll(".avatar-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          el.querySelectorAll(".avatar-btn").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          onPick(b.dataset.av);
+        });
+      });
+    }
+
+    function openRenameModal(uid) {
+      const p = state.players[uid] || readSavedPlayer();
+      state.renameTargetUid = uid;
+      state.renameAvatar = p.avatar || AVATARS[0];
+      $("renameTitle").textContent = uid === currentUid ? "✏️ 更改你嘅名稱" : `✏️ 修改「${p.name || ""}」`;
+      $("renameInput").value = p.name || "";
+      renderAvatarGrid($("renameAvatarGrid"), state.renameAvatar, (av) => { state.renameAvatar = av; });
+      $("renameModal").classList.add("open");
+      setTimeout(() => $("renameInput").focus(), 100);
+    }
+
+    function exportArtworkPng() {
+      const out = document.createElement("canvas");
+      out.width = LOGICAL_W; out.height = LOGICAL_H + 100;
+      const oc = out.getContext("2d");
+      oc.fillStyle = "#fffdf7"; oc.fillRect(0, 0, out.width, out.height);
+      oc.drawImage(canvas, 0, 0);
+      oc.strokeStyle = "#d9cbb0"; oc.lineWidth = 4; oc.strokeRect(2, 2, LOGICAL_W - 4, LOGICAL_H - 4);
+      oc.fillStyle = "#233b5d";
+      oc.font = "900 36px 'Noto Sans TC', sans-serif";
+      const word = state.room?.revealedWord || state.secret?.word || "靈魂畫作";
+      oc.fillText(`《${word}》`, 32, LOGICAL_H + 62);
+      oc.fillStyle = "#7a520c";
+      oc.font = "700 24px 'Noto Sans TC', sans-serif";
+      oc.textAlign = "right";
+      oc.fillText(`畫手：${state.room?.drawerName || ""} · 10秒靈魂畫家`, LOGICAL_W - 32, LOGICAL_H + 60);
+
+      const a = document.createElement("a");
+      a.download = `soul-draw-${word}.png`;
+      a.href = out.toDataURL("image/png");
+      a.click();
+      showToast("已下載畫作 PNG 留念！");
+    }
+
+    /* ============================================================
+       EVENT BINDINGS
+    ============================================================ */
+    function bindEvents() {
+      $("brandHome").addEventListener("click", () => {
+        if (state.room && state.mode !== "solo" && !confirm("確定返回首頁？")) return;
+        clearUnsubs(); state.room = null; showView("home");
+      });
+
+      // Font scale
+      const sc = localStorage.getItem(LS_KEYS.scale) || "std";
+      document.documentElement.setAttribute("data-scale", sc);
+      document.querySelectorAll("[data-scale-btn]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.scaleBtn === sc);
+        b.addEventListener("click", () => {
+          document.documentElement.setAttribute("data-scale", b.dataset.scaleBtn);
+          localStorage.setItem(LS_KEYS.scale, b.dataset.scaleBtn);
+          document.querySelectorAll("[data-scale-btn]").forEach((x) => x.classList.toggle("active", x === b));
+        });
+      });
+
+      // Sound toggle (default MUTED)
+      soundOn = localStorage.getItem(LS_KEYS.sound) === "1";
+      const syncSound = () => {
+        const b = $("soundToggle");
+        b.textContent = soundOn ? "🔊 音效" : "🔇 靜音";
+        b.classList.toggle("sound-on", soundOn);
+        b.classList.toggle("sound-off", !soundOn);
+      };
+      syncSound();
+      $("soundToggle").addEventListener("click", () => {
+        soundOn = !soundOn; localStorage.setItem(LS_KEYS.sound, soundOn ? "1" : "0");
+        syncSound(); if (soundOn) sfx.start();
+      });
+
+      // Modals
+      document.querySelectorAll("[data-close-modal]").forEach((b) => b.addEventListener("click", () => $(b.dataset.closeModal).classList.remove("open")));
+      document.querySelectorAll(".modal-backdrop").forEach((m) => m.addEventListener("click", (e) => { if (e.target === m) m.classList.remove("open"); }));
+      $("cfgBtn").addEventListener("click", () => { $("cfgTextarea").value = localStorage.getItem(LS_KEYS.cfg) || ""; $("cfgModal").classList.add("open"); });
+
+      // Home actions
+      $("createRoomBtn").addEventListener("click", async () => {
+        if (backendMode === "loading" && backendReadyPromise) {
+          showToast("連線準備中，請稍候…", 1500);
+          await backendReadyPromise;
+        }
+        $("createRoomBtn").disabled = true;
+        try { await createRoom(); } catch (e) { showToast("開房失敗：" + e.message); }
+        finally { $("createRoomBtn").disabled = false; }
+      });
+      $("joinRoomBtn").addEventListener("click", async () => {
+        if (backendMode === "loading" && backendReadyPromise) {
+          showToast("連線準備中，請稍候…", 1500);
+          await backendReadyPromise;
+        }
+        $("joinRoomBtn").disabled = true;
+        try { await joinRoom($("joinCodeInput").value, $("joinNameInput").value, state.selectedAvatar); }
+        catch (e) { showToast("入房失敗：" + e.message); }
+        finally { $("joinRoomBtn").disabled = false; }
+      });
+      $("soloStartBtn").addEventListener("click", startSoloMode);
+
+      // Lobby actions
+      $("copyLinkBtn").addEventListener("click", async () => {
+        const url = `${window.location.origin}${window.location.pathname}?room=${state.roomCode}`;
+        try { await navigator.clipboard.writeText(url); showToast("已複製連結！可直接貼去家庭 WhatsApp"); }
+        catch { prompt("請複製連結：", url); }
+      });
+      $("lobbyBackBtn").addEventListener("click", () => { clearUnsubs(); state.room = null; showView("home"); });
+      $("addDemoTeamBtn").addEventListener("click", () => addPlaceholderMember());
+      $("enterGameBtn").addEventListener("click", () => updateRoom({ phase: "picking", locked: true }));
+      $("backLobbyBtn").addEventListener("click", () => updateRoom({ phase: "lobby", locked: true }));
+
+      // Cover overlay reveal
+      $("coverRevealBtn").addEventListener("click", () => {
+        if (state.mode === "solo") state.soloWordHidden = false;
+        else state.drawerPeekedWord = true;
+        renderAllGame();
+      });
+
+      // Drawing tools
+      document.querySelectorAll(".swatch").forEach((sw) => {
+        sw.addEventListener("click", () => {
+          document.querySelectorAll(".swatch").forEach((x) => x.classList.remove("active"));
+          sw.classList.add("active");
+          state.brushColor = sw.dataset.color;
+        });
+      });
+      document.querySelectorAll(".size-btn").forEach((sb) => {
+        sb.addEventListener("click", () => {
+          document.querySelectorAll(".size-btn").forEach((x) => x.classList.remove("active"));
+          sb.classList.add("active");
+          state.brushSize = Number(sb.dataset.size);
+        });
+      });
+      $("undoBtn").addEventListener("click", undoLastStroke);
+      $("clearBtn").addEventListener("click", clearCanvasStrokes);
+
+      // Host picker
+      $("drawerSelect").addEventListener("change", async (e) => {
+        const val = e.target.value;
+        if (val === "__HOST__") {
+          await updateRoom({ drawerUid: "__HOST__", drawerName: "主持現場畫板", drawerAvatar: "🎨" });
+        } else {
+          const p = state.players[val];
+          if (p) await updateRoom({ drawerUid: val, drawerName: p.name, drawerAvatar: p.avatar || "🐼" });
+        }
+      });
+      $("randomDrawerBtn").addEventListener("click", async () => {
+        const list = Object.values(state.players);
+        if (!list.length) { showToast("暫時未有玩家入房"); return; }
+        const pick = list[Math.floor(Math.random() * list.length)];
+        await updateRoom({ drawerUid: pick.uid, drawerName: pick.name, drawerAvatar: pick.avatar || "🐼" });
+        showToast(`🎲 抽中「${pick.name}」做今輪畫手！`);
+      });
+
+      document.querySelectorAll(".lvl-btn").forEach((b) => {
+        b.addEventListener("click", () => { state.pickerLevel = b.dataset.lvl; renderHostPicker(); });
+      });
+      $("randomWordBtn").addEventListener("click", () => {
+        const used = new Set(state.room?.usedWordIds || []);
+        let pool = QUESTIONS.filter((q) => q.level === state.pickerLevel && !used.has(q.id));
+        if (!pool.length) pool = QUESTIONS.filter((q) => q.level === state.pickerLevel);
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        if (pick) pickWordAndPrepare(pick);
+      });
+      $("toggleCatHintBtn").addEventListener("click", () => {
+        updateRoom({ showCatHint: !state.room?.showCatHint });
+      });
+      $("useCustomWordBtn").addEventListener("click", () => {
+        const w = $("customWordInput").value.trim();
+        if (!w) { showToast("請先輸入自訂題目"); return; }
+        $("customWordInput").value = "";
+        pickWordAndPrepare({ id: "custom_" + Date.now(), level: state.pickerLevel, cat: "自訂驚喜題", word: w });
+      });
+
+      // Reveal & score actions
+      $("savePngBtn").addEventListener("click", exportArtworkPng);
+      $("clearBuzzBtn").addEventListener("click", clearBuzzQueue);
+      $("guesserSelect").addEventListener("change", (e) => { state.hostSelectedGuesserUid = e.target.value; });
+      $("award3Btn").addEventListener("click", () => awardPoints($("guesserSelect").value, 3, $("alsoDrawerChk").checked, true));
+      $("award1Btn").addEventListener("click", () => awardPoints($("guesserSelect").value, 1, $("alsoDrawerChk").checked, true));
+      $("nextRoundBtn").addEventListener("click", startNextRound);
+      $("addScoreMemberBtn").addEventListener("click", () => {
+        const nm = prompt("輸入新成員／隊伍名稱：", `隊伍 ${Object.keys(state.players).length + 1}`);
+        if (nm && nm.trim()) addPlaceholderMember(nm.trim());
+      });
+      $("hostResetScoresBtn").addEventListener("click", async () => {
+        if (!confirm("確定將所有分數清零重新計分？")) return;
+        if (state.mode === "firebase") {
+          await Promise.all(Object.keys(state.players).map((u) => fb.fns.updateDoc(fb.fns.doc(fb.db, "draw_rooms", state.roomCode, "players", u), { score: 0 })));
+        } else if (state.mode === "local") {
+          const snap = lcRead(state.roomCode);
+          if (snap) { Object.values(snap.players).forEach((p) => p.score = 0); lcWrite(state.roomCode, snap); syncLocalBundle(snap); }
+        } else {
+          Object.values(state.players).forEach((p) => p.score = 0);
+          renderScoreboard();
+        }
+        state.awardedRecords = {};
+        renderAwardedNote();
+        showToast("已清零所有分數");
+      });
+
+      // Rename
+      $("myRenameBtn").addEventListener("click", () => openRenameModal(currentUid));
+      $("renameSaveBtn").addEventListener("click", async () => {
+        await renamePlayer(state.renameTargetUid, $("renameInput").value, state.renameAvatar);
+        $("renameModal").classList.remove("open");
+      });
+      $("renameInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("renameSaveBtn").click(); });
+
+      // Config modal
+      $("cfgSaveBtn").addEventListener("click", async () => {
+        const raw = $("cfgTextarea").value.trim();
+        localStorage.removeItem(LS_KEYS.forceLocal);
+        if (!raw) localStorage.removeItem(LS_KEYS.cfg);
+        else {
+          try {
+            const m = raw.match(/\{[\s\S]*\}/);
+            const txt = m ? m[0].replace(/([a-zA-Z0-9_]+)\s*:/g, '"$1":').replace(/'/g, '"').replace(/,\s*\}/g, "}") : raw;
+            const parsed = JSON.parse(txt);
+            if (!parsed.apiKey || !parsed.projectId) throw new Error("缺少 apiKey 或 projectId");
+            localStorage.setItem(LS_KEYS.cfg, JSON.stringify(parsed));
+          } catch (e) { showToast("格式有誤：" + e.message); return; }
+        }
+        $("cfgModal").classList.remove("open");
+        await initBackend();
+      });
+      $("cfgResetBtn").addEventListener("click", async () => {
+        localStorage.removeItem(LS_KEYS.cfg); localStorage.removeItem(LS_KEYS.forceLocal);
+        $("cfgTextarea").value = ""; $("cfgModal").classList.remove("open");
+        await initBackend();
+      });
+      $("cfgLocalBtn").addEventListener("click", async () => {
+        localStorage.setItem(LS_KEYS.forceLocal, "1");
+        $("cfgModal").classList.remove("open");
+        await initBackend();
+      });
+    }
+
+    async function bootstrap() {
+      const saved = readSavedPlayer();
+      if (saved.name) $("joinNameInput").value = saved.name;
+      if (saved.avatar && AVATARS.includes(saved.avatar)) state.selectedAvatar = saved.avatar;
+      renderAvatarGrid($("joinAvatarGrid"), state.selectedAvatar, (av) => { state.selectedAvatar = av; });
+
+      const params = new URLSearchParams(window.location.search);
+      const urlRoom = (params.get("room") || "").replace(/\D/g, "").slice(0, 4);
+      if (urlRoom.length === 4) {
+        $("joinCodeInput").value = urlRoom;
+        setTimeout(() => $("joinNameInput").focus(), 150);
+      }
+
+      bindEvents();
+      backendReadyPromise = initBackend();
+      await backendReadyPromise;
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>
