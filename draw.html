@@ -327,13 +327,15 @@
 
     /* Non-blocking Lock Corner Badge (keeps artwork 100% visible!) */
     .lock-ribbon {
-      position: absolute; top: 10px; right: 10px;
-      background: rgba(181, 52, 36, 0.94); color: #fff;
-      font-weight: 900; font-size: 0.85rem;
-      padding: 6px 12px; border-radius: 999px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+      position: absolute; top: 8px; right: 8px;
+      background: rgba(181, 52, 36, 0.28); color: rgba(142, 37, 24, 0.92);
+      border: 1.5px solid rgba(181, 52, 36, 0.45);
+      backdrop-filter: blur(2px);
+      font-weight: 900; font-size: 0.78rem;
+      padding: 4px 10px; border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
       pointer-events: none;
-      display: flex; align-items: center; gap: 5px;
+      display: flex; align-items: center; gap: 4px;
     }
     .cover-overlay {
       position: absolute; inset: 0;
@@ -769,7 +771,10 @@
           <div class="card">
             <div class="side-title">
               <span>🏆 龍虎榜</span>
-              <button class="btn btn-soft btn-sm hidden" id="hostResetScoresBtn">重設分數</button>
+              <div class="flex-wrap" style="gap:5px;">
+                <button class="btn btn-outline btn-sm hidden" id="hostNewGameBtn" title="分數清零、清空畫布、重設已出題目，保留所有家人名單">🔄 開新局</button>
+                <button class="btn btn-soft btn-sm hidden" id="hostResetScoresBtn">重設分數</button>
+              </div>
             </div>
             <div class="lb-list" id="scoreboardList"></div>
             <button class="btn btn-outline btn-sm btn-block mt-2 hidden" id="addScoreMemberBtn">＋ 新增記分位／隊伍</button>
@@ -1165,7 +1170,8 @@
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 
-      if (state.room) {
+      const showInkPhases = new Set(["drawing10", "drawing30", "locked10", "locked30", "revealed"]);
+      if (state.room && showInkPhases.has(state.room.phase)) {
         const r = state.room.round || 1;
         const rst = state.room.canvasResetId || 0;
         const visible = state.strokes
@@ -1220,7 +1226,9 @@
         const { db, fns } = fb;
         try {
           await fns.setDoc(fns.doc(db, "draw_rooms", state.roomCode, "strokes", id), strokeObj);
-          if (!state.isPointerDown) await fns.updateDoc(fns.doc(db, "draw_rooms", state.roomCode), { livePreview: null });
+          if (!state.isPointerDown && state.room && state.room.round === round && (state.room.canvasResetId || 0) === resetId) {
+            await fns.updateDoc(fns.doc(db, "draw_rooms", state.roomCode), { livePreview: null });
+          }
         } catch (e) { console.warn("stroke commit err", e); }
       } else {
         const snap = lcRead(state.roomCode);
@@ -1331,14 +1339,49 @@
       }
     }
 
+    function resetLocalBrushBuffer() {
+      state.isPointerDown = false;
+      state.currentPts = [];
+    }
+
+    function purgeStaleStrokes(targetRound, targetResetId) {
+      // Remove any strokes older than the active (targetRound, targetResetId)
+      const isStale = (s) => !s || (s.round || 1) < targetRound || ((s.round || 1) === targetRound && (s.resetId || 0) < targetResetId);
+      state.strokes = state.strokes.filter((s) => !isStale(s));
+      if (state.mode === "firebase" && state.roomCode && fb) {
+        const { db, fns } = fb;
+        fns.getDocs(fns.collection(db, "draw_rooms", state.roomCode, "strokes"))
+          .then((qs) => {
+            const dels = [];
+            qs.forEach((d) => {
+              if (isStale(d.data())) dels.push(fns.deleteDoc(d.ref).catch(() => {}));
+            });
+            return Promise.all(dels);
+          })
+          .catch(() => {});
+      }
+    }
+
     async function clearCanvasStrokes() {
       if (!canDrawNow()) return;
       const nextReset = (state.room.canvasResetId || 0) + 1;
-      state.currentPts = [];
-      state.isPointerDown = false;
-      state.hostSelectedGuesserUid = "";
-      state.lastBuzzCount = 0;
+      const rNum = state.room.round || 1;
+      resetLocalBrushBuffer();
+      if (state.mode === "solo") {
+        state.strokes = [];
+      } else if (state.mode === "local") {
+        const snap = lcRead(state.roomCode);
+        if (snap) {
+          snap.strokes = [];
+          snap.room.canvasResetId = nextReset;
+          snap.room.livePreview = null;
+          lcWrite(state.roomCode, snap);
+          syncLocalBundle(snap);
+          return;
+        }
+      }
       await updateRoom({ canvasResetId: nextReset, livePreview: null });
+      purgeStaleStrokes(rNum, nextReset);
     }
 
     /* ============================================================
@@ -1598,13 +1641,24 @@
     function applyRoom(r) {
       const prevPhase = state.room?.phase;
       const prevRound = state.room?.round;
+      const prevResetId = state.room?.canvasResetId || 0;
+      const nextResetId = r.canvasResetId || 0;
       state.room = r;
+
+      if (r.round !== prevRound || nextResetId !== prevResetId || r.locked) {
+        resetLocalBrushBuffer();
+      }
+      if (r.phase === "ready" && nextResetId !== prevResetId) {
+        state.drawerPeekedWord = false;
+        state.hostPeekWord = false;
+        state.soloWordHidden = true;
+      }
 
       const phaseKey = `${r.round}_${r.phase}_${r.endsAtMs}`;
       if (phaseKey !== state.lastPhaseKey) {
         state.lastPhaseKey = phaseKey;
         state.lastTickSec = -1;
-        if (r.round !== prevRound || (r.phase === "ready" && prevPhase !== "ready")) {
+        if (r.round !== prevRound || (r.phase === "ready" && (prevPhase !== "ready" || nextResetId !== prevResetId))) {
           state.drawerPeekedWord = false;
           state.hostPeekWord = false;
           state.soloWordHidden = true;
@@ -1639,24 +1693,32 @@
     ============================================================ */
     async function pickWordAndPrepare(wordObj) {
       if (!state.room || !wordObj) return;
+      const hadActivity = ["drawing10", "drawing30", "locked10", "locked30", "revealed"].includes(state.room.phase);
+      const nextRound = hadActivity ? (state.room.round || 1) + 1 : (state.room.round || 1);
+      const nextReset = (state.room.canvasResetId || 0) + 1;
       const nextUsed = Array.from(new Set([...(state.room.usedWordIds || []), wordObj.id]));
-      const sec = { word: wordObj.word, cat: wordObj.cat, level: wordObj.level, round: state.room.round };
+      const sec = { word: wordObj.word, cat: wordObj.cat, level: wordObj.level, round: nextRound };
       state.secret = sec;
       state.drawerPeekedWord = false;
       state.soloWordHidden = true;
       state.hostPeekWord = false;
       state.hostSelectedGuesserUid = "";
       state.lastBuzzCount = 0;
+      resetLocalBrushBuffer();
 
       if (state.mode === "firebase") {
         await fb.fns.setDoc(fb.fns.doc(fb.db, "draw_rooms", state.roomCode, "secret", "current"), sec);
       } else if (state.mode === "local") {
         const snap = lcRead(state.roomCode);
-        if (snap) { snap.secret = sec; lcWrite(state.roomCode, snap); }
+        if (snap) { snap.secret = sec; snap.strokes = []; lcWrite(state.roomCode, snap); }
+      } else if (state.mode === "solo") {
+        state.strokes = [];
       }
 
       await updateRoom({
         phase: "ready",
+        round: nextRound,
+        canvasResetId: nextReset,
         currentLevel: wordObj.level,
         hintCat: wordObj.cat,
         hintLen: wordObj.word.length,
@@ -1664,29 +1726,51 @@
         revealedWord: "",
         revealedCat: "",
         locked: true,
+        endsAtMs: 0,
         guessedStage: "",
         buzzGen: (state.room.buzzGen || 0) + 1,
         livePreview: null,
         usedWordIds: nextUsed
       });
-      showToast(`已出題！（${LEVEL_META[wordObj.level]?.label || ""} · 已保密）`);
+      purgeStaleStrokes(nextRound, nextReset);
+      redrawCanvas();
+      showToast(`已出新題並清空畫布！（${LEVEL_META[wordObj.level]?.label || ""} · 已保密）`);
     }
 
     async function startDrawingPhase(seconds) {
       if (!state.room) return;
-      const phase = seconds === 10 ? "drawing10" : "drawing30";
+      const isFresh10 = seconds === 10;
+      const phase = isFresh10 ? "drawing10" : "drawing30";
       const now = Date.now();
       state.drawerPeekedWord = true;
       state.hostSelectedGuesserUid = "";
       state.lastBuzzCount = 0;
-      await updateRoom({
+      const patch = {
         phase,
         durationSec: seconds,
         endsAtMs: now + seconds * 1000,
         locked: false,
         buzzGen: (state.room.buzzGen || 0) + 1
-      });
-      showToast(seconds === 10 ? "⏱️ 10 秒極速開畫！" : "⏱️ 加時 30 秒繼續畫！");
+      };
+      if (isFresh10) {
+        // Fresh 10s start ALWAYS starts on a spotless blank canvas (even when same drawer continues!)
+        const nextReset = (state.room.canvasResetId || 0) + 1;
+        resetLocalBrushBuffer();
+        patch.canvasResetId = nextReset;
+        patch.livePreview = null;
+        if (state.mode === "solo") {
+          state.strokes = [];
+        } else if (state.mode === "local") {
+          const snap = lcRead(state.roomCode);
+          if (snap) { snap.strokes = []; lcWrite(state.roomCode, snap); }
+        }
+        await updateRoom(patch);
+        purgeStaleStrokes(state.room.round || 1, nextReset);
+        redrawCanvas();
+      } else {
+        await updateRoom(patch);
+      }
+      showToast(isFresh10 ? "⏱️ 10 秒極速開畫！（已準備空白畫布）" : "⏱️ 加時 30 秒繼續畫！");
     }
 
     async function lockDrawingPhase(reason = "timeout") {
@@ -1727,22 +1811,26 @@
     async function startNextRound() {
       if (!state.room) return;
       const nextR = (state.room.round || 1) + 1;
+      const nextReset = (state.room.canvasResetId || 0) + 1;
       state.secret = null;
       state.hostPeekWord = false;
       state.drawerPeekedWord = false;
       state.soloWordHidden = true;
-      state.currentPts = [];
-      state.isPointerDown = false;
+      state.hostSelectedGuesserUid = "";
+      state.lastBuzzCount = 0;
+      resetLocalBrushBuffer();
       if (state.mode === "firebase") {
         await fb.fns.deleteDoc(fb.fns.doc(fb.db, "draw_rooms", state.roomCode, "secret", "current")).catch(() => {});
       } else if (state.mode === "local") {
         const snap = lcRead(state.roomCode);
-        if (snap) { snap.secret = null; lcWrite(state.roomCode, snap); }
+        if (snap) { snap.secret = null; snap.strokes = []; lcWrite(state.roomCode, snap); }
+      } else if (state.mode === "solo") {
+        state.strokes = [];
       }
       await updateRoom({
         phase: "picking",
         round: nextR,
-        canvasResetId: 0,
+        canvasResetId: nextReset,
         revealedWord: "",
         revealedCat: "",
         hintCat: "",
@@ -1754,7 +1842,78 @@
         buzzGen: (state.room.buzzGen || 0) + 1,
         livePreview: null
       });
-      showToast(`第 ${nextR} 輪！請揀選下一位接題人同題目`);
+      purgeStaleStrokes(nextR, nextReset);
+      redrawCanvas();
+      showToast(`第 ${nextR} 輪（已清空畫布）！請揀選下一位接題人同題目`);
+    }
+
+    async function startNewGameSameRoom() {
+      if (!state.room) return;
+      if (!confirm("確定開新局？\n• 會將畫布徹底清空\n• 分數清零及重設已用題目\n• 保留現有所有家人／隊伍名單")) return;
+      const nextReset = (state.room.canvasResetId || 0) + 1;
+      const nextGen = (state.room.buzzGen || 0) + 1;
+      state.secret = null;
+      state.hostPeekWord = false;
+      state.drawerPeekedWord = false;
+      state.soloWordHidden = true;
+      state.hostSelectedGuesserUid = "";
+      state.lastBuzzCount = 0;
+      state.awardedRecords = {};
+      state.strokes = [];
+      state.buzzes = [];
+      resetLocalBrushBuffer();
+
+      if (state.mode === "firebase") {
+        const { db, fns } = fb;
+        await fns.deleteDoc(fns.doc(db, "draw_rooms", state.roomCode, "secret", "current")).catch(() => {});
+        await Promise.all(
+          Object.keys(state.players).map((u) =>
+            fns.updateDoc(fns.doc(db, "draw_rooms", state.roomCode, "players", u), { score: 0 }).catch(() => {})
+          )
+        );
+        // Clean up old strokes & buzzes in background
+        fns.getDocs(fns.collection(db, "draw_rooms", state.roomCode, "strokes"))
+          .then((qs) => Promise.all(
+            qs.docs.filter((d) => (d.data().resetId || 0) < nextReset).map((d) => fns.deleteDoc(d.ref).catch(() => {}))
+          ))
+          .catch(() => {});
+        fns.getDocs(fns.collection(db, "draw_rooms", state.roomCode, "buzzes"))
+          .then((qs) => Promise.all(
+            qs.docs.filter((d) => (d.data().buzzGen || 0) < nextGen).map((d) => fns.deleteDoc(d.ref).catch(() => {}))
+          ))
+          .catch(() => {});
+      } else if (state.mode === "local") {
+        const snap = lcRead(state.roomCode);
+        if (snap) {
+          Object.values(snap.players || {}).forEach((p) => { p.score = 0; });
+          snap.strokes = [];
+          snap.buzzes = [];
+          snap.secret = null;
+          lcWrite(state.roomCode, snap);
+        }
+      } else {
+        Object.values(state.players).forEach((p) => { p.score = 0; });
+      }
+
+      await updateRoom({
+        phase: "picking",
+        round: 1,
+        canvasResetId: nextReset,
+        buzzGen: nextGen,
+        usedWordIds: [],
+        revealedWord: "",
+        revealedCat: "",
+        hintCat: "",
+        hintLen: 0,
+        showCatHint: false,
+        locked: true,
+        guessedStage: "",
+        endsAtMs: 0,
+        livePreview: null
+      });
+      renderAwardedNote();
+      redrawCanvas();
+      showToast("🔄 已開新局！畫布已清空、分數已清零，保留晒所有人名單");
     }
 
     async function submitBuzz() {
@@ -2277,7 +2436,13 @@
       $("actPlus30")?.addEventListener("click", () => startDrawingPhase(30));
       $("actLockNow")?.addEventListener("click", () => lockDrawingPhase("manual"));
       $("actReveal")?.addEventListener("click", () => revealAnswer());
-      $("actRepick")?.addEventListener("click", () => updateRoom({ phase: "picking", locked: true }));
+      $("actRepick")?.addEventListener("click", async () => {
+        const nextReset = (state.room.canvasResetId || 0) + 1;
+        resetLocalBrushBuffer();
+        await updateRoom({ phase: "picking", locked: true, canvasResetId: nextReset, livePreview: null });
+        purgeStaleStrokes(state.room.round || 1, nextReset);
+        redrawCanvas();
+      });
     }
 
     function renderHostPicker() {
@@ -2407,6 +2572,7 @@
     function renderScoreboard() {
       const list = Object.values(state.players).sort((a, b) => (b.score || 0) - (a.score || 0));
       const isHost = state.role === "host";
+      $("hostNewGameBtn").classList.toggle("hidden", !isHost);
       $("hostResetScoresBtn").classList.toggle("hidden", !isHost);
       $("addScoreMemberBtn").classList.toggle("hidden", !isHost);
 
@@ -2691,6 +2857,7 @@
         const nm = prompt("輸入新成員／隊伍名稱：", `隊伍 ${Object.keys(state.players).length + 1}`);
         if (nm && nm.trim()) addPlaceholderMember(nm.trim());
       });
+      $("hostNewGameBtn").addEventListener("click", startNewGameSameRoom);
       $("hostResetScoresBtn").addEventListener("click", async () => {
         if (!confirm("確定將所有分數清零重新計分？")) return;
         if (state.mode === "firebase") {
