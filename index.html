@@ -64,6 +64,10 @@
       border-bottom: 2px solid var(--border);
       padding: 10px 16px;
     }
+    @media (max-width: 640px) {
+      .topbar { position: static; }
+      .big-code { font-size: 2.3rem; }
+    }
     .topbar-inner {
       max-width: 1120px;
       margin: 0 auto;
@@ -1936,15 +1940,23 @@
 
       state.role = "host";
       state.roomCode = code;
+      state.room = roomDoc;
       state.mode = backendMode;
       state.players = {};
+      if ($("qrBox")) { $("qrBox").dataset.qrCode = ""; $("qrBox").dataset.qrPending = ""; $("qrBox").innerHTML = ""; }
       state.votes = {};
       state.lastQIndexSeen = -1;
       state.localLockFiredForQ = -1;
 
       if (backendMode === "firebase") {
         const { db, fns } = fb;
-        await fns.setDoc(fns.doc(db, "rooms", code), { ...roomDoc, createdAt: fns.serverTimestamp() });
+        try {
+          await fns.setDoc(fns.doc(db, "rooms", code), { ...roomDoc, createdAt: fns.serverTimestamp() });
+        } catch (err) {
+          state.room = null;
+          state.roomCode = null;
+          throw err;
+        }
         subscribeRoomFirebase(code);
       } else {
         lcWrite(code, { room: roomDoc, players: {}, votes: {} });
@@ -2555,23 +2567,40 @@
       }
     }
 
-    function renderQr(code) {
+    function renderQr(code, retryCount = 0) {
       const box = $("qrBox");
-      box.innerHTML = "";
+      if (!box) return;
+      if (box.dataset.qrCode === code && box.querySelector("img, canvas")) return;
+      if (retryCount === 0 && box.dataset.qrPending === code && !window.QRCode) return;
       const base = window.location.origin && window.location.origin !== "null"
         ? window.location.origin + window.location.pathname
-        : "";
-      const url = base ? `${base}?room=${code}` : code;
-      if (window.QRCode && url.startsWith("http")) {
-        new QRCode(box, { text: url, width: 186, height: 186, colorDark: "#1d2c47", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+        : "https://siuddd2020-wq.github.io/familygame/";
+      const url = `${base}?room=${code}`;
+      if (window.QRCode) {
+        box.innerHTML = "";
+        box.dataset.qrCode = code;
+        box.dataset.qrPending = "";
+        new QRCode(box, { text: url, width: 184, height: 184, colorDark: "#1d2c47", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+      } else if (retryCount < 6) {
+        box.dataset.qrCode = "";
+        box.dataset.qrPending = code;
+        box.innerHTML = `<div style="font-size:0.82rem; color:var(--ink-muted); padding:10px;">QR Code 載入中…<br/>房號：<strong>${code}</strong></div>`;
+        setTimeout(() => {
+          if (state.room && state.room.code === code) renderQr(code, retryCount + 1);
+        }, 500);
       } else {
-        box.innerHTML = `<div style="font-size:0.82rem; color:var(--ink-muted); padding:10px; word-break:break-all;">房號：<strong>${code}</strong><br/>${escapeHtml(url)}</div>`;
+        box.dataset.qrPending = "";
+        box.innerHTML = `<div style="font-size:0.82rem; color:var(--ink-muted); padding:10px; word-break:break-all;">暫未能載入 QR Code 元件<br/>房號：<strong>${code}</strong><br/>${escapeHtml(url)}</div>`;
       }
     }
 
     function renderHostLobby() {
       if (!state.room) return;
       $("lobbyRoomCode").textContent = state.room.code;
+      const qrBox = $("qrBox");
+      if (qrBox && (!qrBox.querySelector("img, canvas") || qrBox.dataset.qrCode !== state.room.code)) {
+        renderQr(state.room.code);
+      }
       $("lobbyRoomMeta").textContent = `共 ${state.room.numQuestions} 題 · 每題 ${state.room.durationSec} 秒`;
       const list = Object.values(state.players).sort((a, b) => (a.joinedAtMs || 0) - (b.joinedAtMs || 0));
       $("lobbyCountPill").textContent = `${list.length} 人已加入`;
