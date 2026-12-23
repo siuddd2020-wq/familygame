@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>視角錯覺解謎 · 幾何幻境｜香港跨代家庭聚會遊戲</title>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6efe0;
+      --bg-dot: #e2d5bc;
+      --card: #fffdf7;
+      --card-soft: #faf3e5;
+      --border: #d9cbb0;
+      --border-strong: #32445f;
+      --ink: #1b2434;
+      --ink-muted: #5a6475;
+      --red: #b53424;
+      --gold: #c68617;
+      --gold-soft: #fdf3dc;
+      --green: #1d7557;
+      --green-dark: #145840;
+      --green-soft: #e6f5ee;
+      --indigo: #233b5d;
+      --indigo-soft: #eaf0f8;
+      --amber: #b86a14;
+      --amber-soft: #fff2df;
+      --purple: #6b3fa0;
+      --purple-soft: #f2ebfb;
+      --shadow: 0 6px 20px rgba(35, 30, 20, 0.08);
+      --radius: 18px;
+      --fs: 16px;
+    }
+    html[data-scale="lg"] { --fs: 19px; }
+    html[data-scale="xl"] { --fs: 22px; }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      font-family: "Noto Sans TC", "PingFang HK", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: var(--fs);
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--bg-dot) 1.2px, transparent 1.2px);
+      background-size: 22px 22px;
+      line-height: 1.5;
+    }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 253, 247, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--border);
+      padding: 8px 14px;
+    }
+    .topbar-inner {
+      max-width: 1040px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none; color: var(--ink);
+    }
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: linear-gradient(135deg, #6b3fa0, #9b66d4);
+      color: #fff; display: grid; place-items: center;
+      font-size: 1.25rem; box-shadow: 0 3px 10px rgba(107, 63, 160, 0.28);
+      flex-shrink: 0;
+    }
+    .brand-title { font-weight: 900; font-size: 1rem; line-height: 1.15; }
+    .brand-sub { font-size: 0.72rem; color: var(--ink-muted); font-weight: 600; }
+
+    .controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .seg {
+      display: inline-flex; background: var(--card-soft);
+      border: 1.5px solid var(--border); border-radius: 999px; padding: 2px;
+    }
+    .seg-btn {
+      border: 0; background: transparent; color: var(--ink-muted);
+      font: inherit; font-size: 0.76rem; font-weight: 700;
+      padding: 4px 9px; border-radius: 999px; cursor: pointer;
+    }
+    .seg-btn.active { background: var(--indigo); color: #fff; }
+    .pill-btn {
+      border: 1.5px solid var(--border); background: var(--card); color: var(--ink);
+      font: inherit; font-size: 0.78rem; font-weight: 700;
+      padding: 5px 11px; border-radius: 999px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px; text-decoration: none;
+    }
+    .pill-btn:hover { background: var(--card-soft); }
+    .pill-btn.sound-on { border-color: var(--green); background: var(--green-soft); color: var(--green-dark); }
+    .pill-btn.sound-off { color: var(--ink-muted); }
+    .pill-btn.quiz-link { border-color: #93a8c7; background: var(--indigo-soft); color: var(--indigo); }
+    .pill-btn.draw-link { border-color: #7bbfa5; background: var(--green-soft); color: var(--green-dark); }
+    .pill-btn.ball-link { border-color: #dfae6d; background: var(--amber-soft); color: var(--amber); }
+
+    .wrap { max-width: 980px; margin: 0 auto; padding: 14px 12px 36px; }
+
+    .game-switcher {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      max-width: 780px; margin: 0 auto 14px;
+    }
+    @media (max-width: 560px) { .game-switcher { grid-template-columns: 1fr; } }
+    .game-tab {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 14px;
+      border: 2px solid var(--border); background: var(--card); color: var(--ink);
+      text-decoration: none; text-align: left;
+      box-shadow: 0 3px 10px rgba(35, 30, 20, 0.05);
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    }
+    .game-tab:hover { transform: translateY(-1px); border-color: var(--indigo); background: var(--indigo-soft); }
+    .game-tab.active {
+      border-color: var(--purple); background: var(--purple); color: #fff;
+      box-shadow: 0 5px 14px rgba(107, 63, 160, 0.24); cursor: default;
+    }
+    .game-tab .gt-ico {
+      width: 34px; height: 34px; border-radius: 10px;
+      display: grid; place-items: center; font-size: 1.15rem; flex-shrink: 0;
+      background: var(--card-soft); border: 1px solid var(--border);
+    }
+    .game-tab.active .gt-ico { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.35); }
+    .game-tab .gt-title { font-weight: 900; font-size: 0.9rem; line-height: 1.2; }
+    .game-tab .gt-sub { font-size: 0.72rem; opacity: 0.82; }
+
+    .card {
+      background: var(--card); border: 2px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow);
+      padding: 14px;
+    }
+
+    .level-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .lvl-btn {
+      flex: 1 1 82px; border: 2px solid var(--border); background: var(--card-soft);
+      border-radius: 12px; padding: 6px 8px; cursor: pointer;
+      font: inherit; font-size: 0.78rem; font-weight: 800; color: var(--ink);
+      text-align: center; transition: all 0.12s;
+    }
+    .lvl-btn.active { background: var(--purple); color: #fff; border-color: var(--purple); }
+    .lvl-btn .badge { display: block; font-size: 0.68rem; opacity: 0.9; margin-top: 1px; }
+
+    .hud-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 10px;
+    }
+    .hud-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .chip {
+      background: var(--card-soft); border: 1.5px solid var(--border);
+      border-radius: 999px; padding: 4px 11px;
+      font-size: 0.82rem; font-weight: 800; color: var(--ink);
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .chip.purple { background: var(--purple-soft); border-color: #c7b0e4; color: var(--purple); }
+    .chip.green { background: var(--green-soft); border-color: #8bcbb2; color: var(--green-dark); }
+
+    .stage-wrap {
+      position: relative; width: 100%; aspect-ratio: 4 / 3; max-height: 58vh; min-height: 300px;
+      border-radius: 16px; overflow: hidden;
+      background: linear-gradient(180deg, #dceef2 0%, #c6e0e6 55%, #b1d4dc 100%);
+      border: 2.5px solid #a8c7cf;
+      touch-action: manipulation; user-select: none; -webkit-user-select: none;
+    }
+    #gameCanvas { width: 100%; height: 100%; display: block; cursor: pointer; }
+
+    .overlay-msg {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: rgba(27, 36, 52, 0.54); backdrop-filter: blur(4px);
+      z-index: 10; padding: 16px;
+    }
+    .overlay-msg.hidden { display: none; }
+    .modal-box {
+      background: var(--card); border: 2.5px solid var(--border);
+      border-radius: 20px; padding: 20px 22px; max-width: 380px; width: 100%;
+      text-align: center; box-shadow: 0 14px 36px rgba(0,0,0,0.28);
+    }
+    .modal-box h2 { margin: 0 0 8px; font-size: 1.35rem; color: var(--purple); }
+    .modal-box p { margin: 0 0 14px; font-size: 0.9rem; color: var(--ink-muted); }
+
+    .toast {
+      position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+      background: rgba(27, 36, 52, 0.88); color: #fff;
+      padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
+      z-index: 8; pointer-events: none; opacity: 0; transition: opacity 0.25s;
+      max-width: 90%; text-align: center;
+    }
+    .toast.show { opacity: 1; }
+
+    .mech-panel {
+      margin-top: 12px; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
+      background: var(--card-soft); border: 1.5px solid var(--border);
+      border-radius: 14px; padding: 10px 14px;
+    }
+    .mech-btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      border: 2px solid transparent; border-radius: 12px;
+      padding: 9px 15px; font: inherit; font-size: 0.88rem; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-coral  { background: #d96b52; color: #fff; }
+    .btn-green  { background: var(--green); color: #fff; }
+    .btn-outline { background: var(--card); color: var(--ink); border-color: var(--border); }
+
+    .hint-box {
+      margin-top: 10px; padding: 9px 12px; border-radius: 12px;
+      background: var(--gold-soft); border: 1.5px solid #e4c27a;
+      color: #6e4606; font-size: 0.84rem; font-weight: 600;
+      display: none;
+    }
+    .hint-box.show { display: block; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">
+        <div class="brand-badge">🌀</div>
+        <div>
+          <div class="brand-title">視角錯覺解謎</div>
+          <div class="brand-sub">幾何幻境 · 正交視角視覺錯覺</div>
+        </div>
+      </a>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="字體大小">
+          <button class="seg-btn active" data-scale-btn="std">標準</button>
+          <button class="seg-btn" data-scale-btn="lg">大字</button>
+          <button class="seg-btn" data-scale-btn="xl">特大字</button>
+        </div>
+        <button class="pill-btn sound-off" id="soundToggle">🔇 靜音</button>
+        <a class="pill-btn quiz-link" href="./index.html">🧠 問答</a>
+        <a class="pill-btn draw-link" href="./draw.html">🎨 畫畫</a>
+        <a class="pill-btn ball-link" href="./ball.html">⚖️ 平衡球</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="game-switcher" aria-label="切換家庭聚會遊戲">
+      <a class="game-tab" href="./index.html">
+        <span class="gt-ico">🧠</span>
+        <div>
+          <div class="gt-title">遊戲一：跨代問答大挑戰</div>
+          <div class="gt-sub">1,600 題 · 60 秒鎖定</div>
+        </div>
+      </a>
+      <a class="game-tab" href="./draw.html">
+        <span class="gt-ico">🎨</span>
+        <div>
+          <div class="gt-title">遊戲二：10 秒靈魂畫家</div>
+          <div class="gt-sub">250 題 · 你畫我估</div>
+        </div>
+      </a>
+      <a class="game-tab" href="./ball.html">
+        <span class="gt-ico">⚖️</span>
+        <div>
+          <div class="gt-title">遊戲三：重力平衡滾球</div>
+          <div class="gt-sub">3D 迷宮球 · 5 關挑戰</div>
+        </div>
+      </a>
+      <div class="game-tab active">
+        <span class="gt-ico">🌀</span>
+        <div>
+          <div class="gt-title">遊戲四：視角錯覺解謎</div>
+          <div class="gt-sub">目前頁面 · 幾何幻境 · 5 大關</div>
+        </div>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="level-bar" id="levelBar"></div>
+
+      <div class="hud-bar">
+        <div class="hud-chips">
+          <span class="chip purple" id="hudLevel">第 1 關：初遇旋轉橋</span>
+          <span class="chip">👣 步數 <span id="hudSteps">0</span></span>
+          <span class="chip green" id="hudIllusion">✨ 錯覺接通：未啟動</span>
+        </div>
+        <div class="mech-btns">
+          <button class="btn btn-outline" id="hintBtn">💡 提示</button>
+          <button class="btn btn-outline" id="resetBtn">🔄 重玩本關</button>
+        </div>
+      </div>
+
+      <div class="stage-wrap" id="stageWrap">
+        <canvas id="gameCanvas"></canvas>
+        <div class="toast" id="toast">提示</div>
+        <div class="overlay-msg hidden" id="winOverlay">
+          <div class="modal-box">
+            <h2 id="winTitle">✨ 破解視角錯覺！</h2>
+            <p id="winDesc">小旅人已順利抵達終點光門。</p>
+            <div class="mech-btns" style="justify-content:center;">
+              <button class="btn btn-outline" id="winReplayBtn">🔄 重玩本關</button>
+              <button class="btn btn-purple" id="winNextBtn">➡️ 下一關</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mech-panel">
+        <div style="font-size:0.84rem; color:var(--ink-muted);">
+          <strong style="color:var(--ink);">玩法：</strong>直接<strong>點擊任何石磚</strong>讓小旅人行走；轉動或移動<strong>珊瑚色機關</strong>，利用視覺錯覺把看似分開的高低平台接在一起！
+        </div>
+        <div class="mech-btns" id="mechBtns"></div>
+      </div>
+      <div class="hint-box" id="hintBox"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const LS_SCALE = "fg_scale_v2";
+      const LS_SOUND = "fg_sound_v2";
+      const LS_DONE  = "fg_illusion_done_v1";
+
+      // Font scale sync
+      const savedScale = localStorage.getItem(LS_SCALE) || "std";
+      function applyScale(sc) {
+        document.documentElement.setAttribute("data-scale", sc);
+        document.querySelectorAll("[data-scale-btn]").forEach(b => {
+          b.classList.toggle("active", b.dataset.scaleBtn === sc);
+        });
+      }
+      applyScale(savedScale);
+      document.querySelectorAll("[data-scale-btn]").forEach(b => {
+        b.addEventListener("click", () => {
+          localStorage.setItem(LS_SCALE, b.dataset.scaleBtn);
+          applyScale(b.dataset.scaleBtn);
+        });
+      });
+
+      // Sound sync (default OFF)
+      let soundEnabled = localStorage.getItem(LS_SOUND) === "1";
+      const soundBtn = document.getElementById("soundToggle");
+      function syncSound() {
+        soundBtn.textContent = soundEnabled ? "🔊 音效" : "🔇 靜音";
+        soundBtn.classList.toggle("sound-on", soundEnabled);
+        soundBtn.classList.toggle("sound-off", !soundEnabled);
+      }
+      syncSound();
+      soundBtn.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        localStorage.setItem(LS_SOUND, soundEnabled ? "1" : "0");
+        syncSound();
+        if (soundEnabled) playNote(587, 0.14);
+      });
+
+      // Gentle marimba/bell Web Audio synth
+      let audioCtx = null;
+      function getAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
+      function playNote(freq, dur = 0.16, delay = 0, vol = 0.08) {
+        if (!soundEnabled) return;
+        const ctx = getAudio();
+        if (!ctx) return;
+        const t = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(t); osc.stop(t + dur + 0.03);
+      }
+      function playStep() { playNote(420 + Math.random() * 60, 0.07, 0, 0.05); }
+      function playMech() { playNote(330, 0.12, 0, 0.07); playNote(440, 0.14, 0.06, 0.06); }
+      function playSwitch() { playNote(523, 0.14, 0, 0.09); playNote(784, 0.22, 0.08, 0.09); }
+      function playWin() { [523, 659, 784, 988, 1046].forEach((f, i) => playNote(f, 0.24, i * 0.09, 0.09)); }
+      function buzz(ms) { if (navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} }
+
+      const toastEl = document.getElementById("toast");
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+      }
+
+      let doneMap = {};
+      try { doneMap = JSON.parse(localStorage.getItem(LS_DONE) || "{}"); } catch (e) {}
+
+      // Exact mathematically verified levels (isometric orthographic camera along (1,1,1))
+      const LEVELS = [
+        {
+          name: "初遇旋轉橋",
+          hint: "按下方「旋轉 90°」把珊瑚色石橋轉成橫向，然後直接點擊右邊的綠色光門即可過關！",
+          start: [-3, 0, 0],
+          goal: [3, 0, 0],
+          static: [[-3,0,0], [-2,0,0], [2,0,0], [3,0,0]],
+          mech: { type: "rotate", axis: "y", pivot: [0, 0, 0], tiles: [[0,0,-1], [0,0,0], [0,0,1]], init: 0 },
+          sw: null,
+          bridge: []
+        },
+        {
+          name: "不可能的階梯",
+          hint: "留意右上方看似懸空的高台！轉動珊瑚色石橋令它在畫面中剛好接上高台，直接點擊高台就能憑「視角錯覺」走上去！",
+          start: [-2, 0, 0],
+          goal: [6, 2, 2],
+          static: [[-2,0,0], [-1,0,0], [0,0,0], [5,2,2], [6,2,2]],
+          mech: { type: "rotate", axis: "y", pivot: [0, 0, 0], tiles: [[0,0,1], [0,0,2]], init: 0 },
+          sw: null,
+          bridge: []
+        },
+        {
+          name: "懸浮光柱",
+          hint: "先讓小旅人走上中央的珊瑚色石柱，再連按兩次「⬆️ 升高石柱」，石柱升到最高時會從視角上接通右方高台！",
+          start: [-2, 0, 0],
+          goal: [3, 3, 1],
+          static: [[-2,0,0], [-1,0,0], [2,3,1], [3,3,1]],
+          mech: { type: "slide", axis: "y", min: 0, max: 2, tiles: [[0,0,0]], init: 0 },
+          sw: null,
+          bridge: []
+        },
+        {
+          name: "金色機關塔",
+          hint: "先轉動旋轉橋接通上方孤島，走去踩「金色機關」升起隱藏石磚；再回到中心轉橋接通高處終點！",
+          start: [-2, 0, 0],
+          goal: [6, 2, 2],
+          static: [[-2,0,0], [-1,0,0], [0,0,0], [0,0,-3], [6,2,2]],
+          mech: { type: "rotate", axis: "y", pivot: [0, 0, 0], tiles: [[1,0,0], [2,0,0]], init: 3 },
+          sw: [0, 0, -3],
+          bridge: [[5, 2, 2]]
+        },
+        {
+          name: "幻境殿堂",
+          hint: "終極錯覺！先轉橋向下延伸（接通左下方錯覺孤島）去踩金色機關，再返回中央把橋轉向右方，接通隱藏石磚登上殿堂！",
+          start: [-2, 0, 0],
+          goal: [6, 2, 1],
+          static: [[-2,0,0], [-1,0,0], [0,0,0], [-2,-2,1], [-2,-2,2], [6,2,2], [6,2,1]],
+          mech: { type: "rotate", axis: "y", pivot: [0, 0, 0], tiles: [[0,0,1], [0,0,2]], init: 2 },
+          sw: [-2, -2, 2],
+          bridge: [[5, 2, 2]]
+        }
+      ];
+
+      function keyOf(p) { return `${p[0]},${p[1]},${p[2]}`; }
+      function samePos(a, b) { return a && b && a[0] === b[0] && a[1] === b[1] && a[2] === b[2]; }
+
+      function rotatePtY(pt, pivot, steps) {
+        let x = pt[0] - pivot[0];
+        let y = pt[1] - pivot[1];
+        let z = pt[2] - pivot[2];
+        const s = ((steps % 4) + 4) % 4;
+        for (let i = 0; i < s; i++) {
+          const nx = z, nz = -x;
+          x = nx; z = nz;
+        }
+        return [Math.round(x + pivot[0]), Math.round(y + pivot[1]), Math.round(z + pivot[2])];
+      }
+
+      // True orthographic isometric connection check along (1,1,1) view axis
+      function getConnectionInfo(a, b) {
+        const k = b[1] - a[1];
+        const dx = (b[0] - k) - a[0];
+        const dz = (b[2] - k) - a[2];
+        if (Math.abs(dx) + Math.abs(dz) === 1) {
+          return { connected: true, optical: k !== 0, k, dx, dz };
+        }
+        return { connected: false, optical: false, k: 0, dx: 0, dz: 0 };
+      }
+
+      // Three.js Orthographic Isometric Setup
+      const stageWrap = document.getElementById("stageWrap");
+      const canvas = document.getElementById("gameCanvas");
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      const scene = new THREE.Scene();
+      const FRUSTUM = 7.4;
+      const camera = new THREE.OrthographicCamera(-FRUSTUM, FRUSTUM, FRUSTUM, -FRUSTUM, 0.1, 100);
+      camera.position.set(18, 18, 18);
+      camera.lookAt(0.5, 0.4, 0.2);
+
+      const amb = new THREE.AmbientLight(0xfff9f2, 0.72);
+      scene.add(amb);
+      const dir1 = new THREE.DirectionalLight(0xfff5e6, 0.72);
+      dir1.position.set(10, 22, 8);
+      dir1.castShadow = true;
+      scene.add(dir1);
+      const dir2 = new THREE.DirectionalLight(0xaad4e6, 0.35);
+      dir2.position.set(-12, 8, -10);
+      scene.add(dir2);
+
+      const worldGroup = new THREE.Group();
+      scene.add(worldGroup);
+
+      // Materials (Monument Valley pastel architectural palette)
+      const matStone = new THREE.MeshLambertMaterial({ color: 0xf7f1e3 });
+      const matStoneEdge = new THREE.LineBasicMaterial({ color: 0xd5c8b0 });
+      const matMech  = new THREE.MeshLambertMaterial({ color: 0xe07a5f });
+      const matMechEdge = new THREE.LineBasicMaterial({ color: 0xb5533a });
+      const matBridge = new THREE.MeshLambertMaterial({ color: 0x74b49b });
+      const matSwitch = new THREE.MeshLambertMaterial({ color: 0xf4b942 });
+      const matGoal   = new THREE.MeshLambertMaterial({ color: 0x2a9d8f });
+
+      function createTileMesh(mat, edgeMat, isGoal, isSwitch) {
+        const g = new THREE.Group();
+        const geo = new THREE.BoxGeometry(0.98, 0.98, 0.98);
+        const cube = new THREE.Mesh(geo, mat);
+        cube.receiveShadow = true;
+        cube.castShadow = true;
+        g.add(cube);
+
+        const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), edgeMat);
+        g.add(edges);
+
+        // Subtle pillar below static/goal tiles for architectural depth
+        if (isGoal) {
+          const archL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.15, 0.16), matGoal);
+          archL.position.set(-0.32, 1.05, -0.32);
+          const archR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.15, 0.16), matGoal);
+          archR.position.set(0.32, 1.05, 0.32);
+          const archTop = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.18, 0.86), matGoal);
+          archTop.position.set(0, 1.62, 0);
+          const orb = new THREE.Mesh(
+            new THREE.OctahedronGeometry(0.22, 0),
+            new THREE.MeshBasicMaterial({ color: 0xffd166 })
+          );
+          orb.position.set(0, 1.05, 0);
+          orb.name = "goalOrb";
+          g.add(archL, archR, archTop, orb);
+        }
+        if (isSwitch) {
+          const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.38, 0.14, 18), matSwitch);
+          pad.position.set(0, 0.56, 0);
+          pad.name = "switchPad";
+          g.add(pad);
+        }
+        return g;
+      }
+
+      // Cute minimalist traveler character
+      const charGroup = new THREE.Group();
+      const bodyMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.14, 0.26, 0.62, 16),
+        new THREE.MeshLambertMaterial({ color: 0xffffff })
+      );
+      bodyMesh.position.y = 0.31;
+      const headMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.16, 16, 16),
+        new THREE.MeshLambertMaterial({ color: 0x2b3a4a })
+      );
+      headMesh.position.y = 0.72;
+      const hatMesh = new THREE.Mesh(
+        new THREE.ConeGeometry(0.22, 0.42, 16),
+        new THREE.MeshLambertMaterial({ color: 0xffffff })
+      );
+      hatMesh.position.y = 1.0;
+      charGroup.add(bodyMesh, headMesh, hatMesh);
+      charGroup.renderOrder = 20;
+      scene.add(charGroup);
+
+      // Click ripple indicator
+      const rippleMesh = new THREE.Mesh(
+        new THREE.RingGeometry(0.2, 0.36, 24),
+        new THREE.MeshBasicMaterial({ color: 0x6b3fa0, side: THREE.DoubleSide, transparent: true, opacity: 0 })
+      );
+      rippleMesh.rotation.x = -Math.PI / 2;
+      scene.add(rippleMesh);
+      let rippleLife = 0;
+
+      // Game State
+      let currentLevel = 0;
+      let playerPos = [0, 0, 0];
+      let mechState = 0;
+      let mechVisual = 0;
+      let switchPressed = false;
+      let bridgeRise = 0;
+      let stepsCount = 0;
+      let won = false;
+
+      // Walking animation queue
+      let walkQueue = [];
+      let curStep = null; // { from, to, info, t }
+
+      // Scene references for current level
+      let mechGroup = null;
+      let bridgeGroup = null;
+      let switchPadMesh = null;
+      let goalOrbMesh = null;
+      let clickableMeshes = [];
+
+      function getActiveTiles() {
+        const lv = LEVELS[currentLevel];
+        const list = [];
+        lv.static.forEach(p => list.push({ pos: p, kind: "static" }));
+        lv.mech.tiles.forEach(t => {
+          const p = lv.mech.type === "rotate"
+            ? rotatePtY(t, lv.mech.pivot, mechState)
+            : [t[0], t[1] + mechState, t[2]];
+          list.push({ pos: p, kind: "mech" });
+        });
+        if (switchPressed) {
+          lv.bridge.forEach(p => list.push({ pos: p, kind: "bridge" }));
+        }
+        return list;
+      }
+
+      function isPlayerOnMech() {
+        const lv = LEVELS[currentLevel];
+        return lv.mech.tiles.some(t => {
+          const p = lv.mech.type === "rotate"
+            ? rotatePtY(t, lv.mech.pivot, mechState)
+            : [t[0], t[1] + mechState, t[2]];
+          return samePos(p, playerPos);
+        });
+      }
+
+      function updateIllusionBadge() {
+        const tiles = getActiveTiles();
+        let hasOptical = false;
+        for (let i = 0; i < tiles.length; i++) {
+          for (let j = i + 1; j < tiles.length; j++) {
+            const info = getConnectionInfo(tiles[i].pos, tiles[j].pos);
+            if (info.connected && info.optical) { hasOptical = true; break; }
+          }
+          if (hasOptical) break;
+        }
+        const el = document.getElementById("hudIllusion");
+        el.textContent = hasOptical ? "✨ 錯覺橋梁：已接通！" : "✨ 錯覺橋梁：未接通";
+        el.style.background = hasOptical ? "var(--green-soft)" : "var(--card-soft)";
+        el.style.borderColor = hasOptical ? "#8bcbb2" : "var(--border)";
+        el.style.color = hasOptical ? "var(--green-dark)" : "var(--ink-muted)";
+      }
+
+      function renderLevelBar() {
+        const bar = document.getElementById("levelBar");
+        bar.innerHTML = "";
+        LEVELS.forEach((lv, i) => {
+          const btn = document.createElement("button");
+          btn.className = "lvl-btn" + (i === currentLevel ? " active" : "");
+          btn.innerHTML = `第 ${i + 1} 關<span class="badge">${doneMap[i] ? "✅ 已破解" : lv.name}</span>`;
+          btn.addEventListener("click", () => loadLevel(i));
+          bar.appendChild(btn);
+        });
+      }
+
+      function renderMechButtons() {
+        const box = document.getElementById("mechBtns");
+        box.innerHTML = "";
+        const lv = LEVELS[currentLevel];
+        if (lv.mech.type === "rotate") {
+          const bL = document.createElement("button");
+          bL.className = "btn btn-coral";
+          bL.textContent = "↺ 逆時針轉 90°";
+          bL.onclick = () => triggerMech(1);
+
+          const bR = document.createElement("button");
+          bR.className = "btn btn-coral";
+          bR.textContent = "↻ 順時針轉 90°";
+          bR.onclick = () => triggerMech(-1);
+
+          box.append(bL, bR);
+        } else {
+          const bUp = document.createElement("button");
+          bUp.className = "btn btn-coral";
+          bUp.textContent = "⬆️ 升高石柱";
+          bUp.onclick = () => triggerMech(1);
+
+          const bDn = document.createElement("button");
+          bDn.className = "btn btn-coral";
+          bDn.textContent = "⬇️ 降低石柱";
+          bDn.onclick = () => triggerMech(-1);
+
+          box.append(bUp, bDn);
+        }
+      }
+
+      function triggerMech(delta) {
+        if (won || curStep || walkQueue.length) return;
+        const lv = LEVELS[currentLevel];
+        if (lv.mech.type === "rotate") {
+          if (isPlayerOnMech()) {
+            showToast("小旅人正站在旋轉橋上，請先走到白色石磚再旋轉！");
+            return;
+          }
+          mechState = ((mechState + delta) % 4 + 4) % 4;
+          playMech();
+          buzz(16);
+        } else {
+          const next = mechState + delta;
+          if (next < lv.mech.min || next > lv.mech.max) {
+            showToast(delta > 0 ? "石柱已升到最高！" : "石柱已降到最低！");
+            return;
+          }
+          const riding = isPlayerOnMech();
+          mechState = next;
+          if (riding) {
+            playerPos = [playerPos[0], playerPos[1] + delta, playerPos[2]];
+          }
+          playMech();
+          buzz(16);
+        }
+        updateIllusionBadge();
+      }
+
+      function clearGroup(g) {
+        while (g.children.length) g.remove(g.children[0]);
+      }
+
+      function loadLevel(idx) {
+        currentLevel = idx;
+        const lv = LEVELS[idx];
+        clearGroup(worldGroup);
+        clickableMeshes = [];
+        switchPadMesh = null;
+        goalOrbMesh = null;
+        walkQueue = [];
+        curStep = null;
+        won = false;
+        stepsCount = 0;
+        switchPressed = false;
+        bridgeRise = 0;
+        playerPos = [...lv.start];
+        mechState = lv.mech.init;
+        mechVisual = lv.mech.type === "rotate" ? lv.mech.init * (Math.PI / 2) : lv.mech.init;
+
+        // Static tiles
+        lv.static.forEach(p => {
+          const isGoal = samePos(p, lv.goal);
+          const isSw = samePos(p, lv.sw);
+          const m = createTileMesh(matStone, matStoneEdge, isGoal, isSw);
+          m.position.set(p[0], p[1], p[2]);
+          m.userData = { kind: "static", basePos: p };
+          worldGroup.add(m);
+          clickableMeshes.push(m.children[0]);
+          m.children[0].userData = { kind: "static", basePos: p };
+          if (isSw) switchPadMesh = m.getObjectByName("switchPad");
+          if (isGoal) goalOrbMesh = m.getObjectByName("goalOrb");
+        });
+
+        // Mechanism group
+        mechGroup = new THREE.Group();
+        if (lv.mech.type === "rotate") {
+          mechGroup.position.set(lv.mech.pivot[0], lv.mech.pivot[1], lv.mech.pivot[2]);
+          mechGroup.rotation.y = mechVisual;
+          lv.mech.tiles.forEach(t => {
+            const m = createTileMesh(matMech, matMechEdge, false, false);
+            m.position.set(t[0] - lv.mech.pivot[0], t[1] - lv.mech.pivot[1], t[2] - lv.mech.pivot[2]);
+            mechGroup.add(m);
+            m.children[0].userData = { kind: "mech", basePos: t };
+            clickableMeshes.push(m.children[0]);
+          });
+          // Golden pivot wheel accent
+          const hub = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.18, 0.18, 0.18, 16),
+            new THREE.MeshLambertMaterial({ color: 0xf4b942 })
+          );
+          hub.position.set(0, -0.55, 0);
+          mechGroup.add(hub);
+        } else {
+          mechGroup.position.set(0, mechVisual, 0);
+          lv.mech.tiles.forEach(t => {
+            const m = createTileMesh(matMech, matMechEdge, false, false);
+            m.position.set(t[0], t[1], t[2]);
+            mechGroup.add(m);
+            m.children[0].userData = { kind: "mech", basePos: t };
+            clickableMeshes.push(m.children[0]);
+          });
+        }
+        worldGroup.add(mechGroup);
+
+        // Hidden bridge group
+        bridgeGroup = new THREE.Group();
+        lv.bridge.forEach(p => {
+          const m = createTileMesh(matBridge, matStoneEdge, false, false);
+          m.position.set(p[0], p[1], p[2]);
+          bridgeGroup.add(m);
+          m.children[0].userData = { kind: "bridge", basePos: p };
+          clickableMeshes.push(m.children[0]);
+        });
+        bridgeGroup.visible = false;
+        worldGroup.add(bridgeGroup);
+
+        charGroup.position.set(playerPos[0], playerPos[1] + 0.5, playerPos[2]);
+
+        document.getElementById("hudLevel").textContent = `第 ${idx + 1} 關：${lv.name}`;
+        document.getElementById("hudSteps").textContent = "0";
+        document.getElementById("winOverlay").classList.add("hidden");
+        const hb = document.getElementById("hintBox");
+        hb.textContent = "💡 提示：" + lv.hint;
+        hb.classList.remove("show");
+
+        renderLevelBar();
+        renderMechButtons();
+        updateIllusionBadge();
+      }
+
+      // BFS pathfinding across physical + optical illusion edges
+      function findPath(start, target) {
+        const tiles = getActiveTiles().map(t => t.pos);
+        const targetKey = keyOf(target);
+        if (!tiles.some(p => keyOf(p) === targetKey)) return null;
+
+        const startKey = keyOf(start);
+        if (startKey === targetKey) return [];
+
+        const q = [[start, []]];
+        const vis = new Set([startKey]);
+        while (q.length) {
+          const [cur, path] = q.shift();
+          for (const nxt of tiles) {
+            const nk = keyOf(nxt);
+            if (vis.has(nk)) continue;
+            const info = getConnectionInfo(cur, nxt);
+            if (info.connected) {
+              const newPath = [...path, { from: cur, to: nxt, info }];
+              if (nk === targetKey) return newPath;
+              vis.add(nk);
+              q.push([nxt, newPath]);
+            }
+          }
+        }
+        return null;
+      }
+
+      // Raycasting tile tap/click
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+
+      canvas.addEventListener("pointerdown", e => {
+        if (won) return;
+        const rect = canvas.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+
+        const hits = raycaster.intersectObjects(clickableMeshes, false);
+        if (!hits.length) return;
+        const hit = hits[0].object;
+        const ud = hit.userData;
+        if (ud.kind === "bridge" && !switchPressed) return;
+
+        const lv = LEVELS[currentLevel];
+        let targetPos = ud.basePos;
+        if (ud.kind === "mech") {
+          targetPos = lv.mech.type === "rotate"
+            ? rotatePtY(ud.basePos, lv.mech.pivot, mechState)
+            : [ud.basePos[0], ud.basePos[1] + mechState, ud.basePos[2]];
+        }
+
+        // Visual ripple on clicked tile
+        rippleMesh.position.set(targetPos[0], targetPos[1] + 0.52, targetPos[2]);
+        rippleLife = 1.0;
+
+        if (curStep || walkQueue.length) return;
+        const path = findPath(playerPos, targetPos);
+        if (!path) {
+          showToast("暫時無法到達這塊石磚，試試調整珊瑚色機關！");
+          return;
+        }
+        if (path.length === 0) return;
+        walkQueue = path;
+      });
+
+      document.getElementById("hintBtn").addEventListener("click", () => {
+        document.getElementById("hintBox").classList.toggle("show");
+      });
+      document.getElementById("resetBtn").addEventListener("click", () => loadLevel(currentLevel));
+      document.getElementById("winReplayBtn").addEventListener("click", () => loadLevel(currentLevel));
+      document.getElementById("winNextBtn").addEventListener("click", () => {
+        loadLevel((currentLevel + 1) % LEVELS.length);
+      });
+
+      // Responsive Orthographic Camera
+      function resize() {
+        const w = stageWrap.clientWidth;
+        const h = stageWrap.clientHeight;
+        renderer.setSize(w, h, false);
+        const aspect = w / h;
+        const viewH = aspect < 1 ? 8.2 : 6.4;
+        camera.left = -viewH * aspect;
+        camera.right = viewH * aspect;
+        camera.top = viewH;
+        camera.bottom = -viewH;
+        camera.updateProjectionMatrix();
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      // Main animation loop
+      let lastT = performance.now();
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min(0.04, (now - lastT) / 1000);
+        lastT = now;
+        const lv = LEVELS[currentLevel];
+
+        // Smooth mechanism animation
+        if (lv.mech.type === "rotate") {
+          const targetAngle = mechState * (Math.PI / 2);
+          let diff = targetAngle - mechVisual;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          mechVisual += diff * Math.min(1, dt * 10);
+          mechGroup.rotation.y = mechVisual;
+        } else {
+          const diff = mechState - mechVisual;
+          mechVisual += diff * Math.min(1, dt * 10);
+          mechGroup.position.y = mechVisual;
+          if (!curStep && !walkQueue.length && isPlayerOnMech()) {
+            const baseTile = lv.mech.tiles[0];
+            charGroup.position.set(playerPos[0], baseTile[1] + mechVisual + 0.5, playerPos[2]);
+          }
+        }
+
+        // Hidden bridge rise animation
+        if (switchPressed && bridgeGroup) {
+          bridgeGroup.visible = true;
+          bridgeRise = Math.min(1, bridgeRise + dt * 3.5);
+          bridgeGroup.position.y = (1 - bridgeRise) * -2.2;
+        }
+
+        // Goal orb float
+        if (goalOrbMesh) {
+          goalOrbMesh.rotation.y = now * 0.0018;
+          goalOrbMesh.position.y = 1.05 + Math.sin(now * 0.003) * 0.08;
+        }
+
+        // Ripple fade
+        if (rippleLife > 0) {
+          rippleLife = Math.max(0, rippleLife - dt * 2.6);
+          rippleMesh.material.opacity = rippleLife * 0.7;
+          const s = 1 + (1 - rippleLife) * 0.65;
+          rippleMesh.scale.set(s, s, 1);
+        }
+
+        // Walking animation with seamless optical illusion seam transition
+        if (!curStep && walkQueue.length > 0) {
+          curStep = { ...walkQueue.shift(), t: 0 };
+          playStep();
+        }
+        if (curStep) {
+          curStep.t += dt * 3.6;
+          const t = Math.min(1, curStep.t);
+          const { from, to, info } = curStep;
+          let wx, wy, wz;
+          if (info.optical) {
+            // Walk smoothly to tile edge, shift invisibly along (k,k,k) at midpoint!
+            if (t < 0.5) {
+              wx = from[0] + info.dx * t;
+              wy = from[1];
+              wz = from[2] + info.dz * t;
+            } else {
+              wx = to[0] - info.dx * (1 - t);
+              wy = to[1];
+              wz = to[2] - info.dz * (1 - t);
+            }
+          } else {
+            wx = from[0] + (to[0] - from[0]) * t;
+            wy = from[1] + (to[1] - from[1]) * t;
+            wz = from[2] + (to[2] - from[2]) * t;
+          }
+          const bob = Math.sin(t * Math.PI) * 0.14;
+          charGroup.position.set(wx, wy + 0.5 + bob, wz);
+
+          if (t >= 1) {
+            playerPos = [...to];
+            stepsCount += 1;
+            document.getElementById("hudSteps").textContent = String(stepsCount);
+            curStep = null;
+
+            // Check switch
+            if (lv.sw && !switchPressed && samePos(playerPos, lv.sw)) {
+              switchPressed = true;
+              if (switchPadMesh) switchPadMesh.position.y = 0.50;
+              playSwitch();
+              buzz(25);
+              showToast("🔔 金色機關已啟動！遠方的隱藏石磚升起了");
+              updateIllusionBadge();
+            }
+
+            // Check goal
+            if (samePos(playerPos, lv.goal)) {
+              won = true;
+              walkQueue = [];
+              doneMap[currentLevel] = true;
+              localStorage.setItem(LS_DONE, JSON.stringify(doneMap));
+              playWin();
+              buzz([30, 35, 65]);
+              renderLevelBar();
+              document.getElementById("winTitle").textContent = `✨ 第 ${currentLevel + 1} 關破解成功！`;
+              document.getElementById("winDesc").textContent =
+                `共走 ${stepsCount} 步完成「${lv.name}」` +
+                (currentLevel === LEVELS.length - 1 ? " · 全部 5 關幾何幻境通關！" : "。");
+              document.getElementById("winNextBtn").textContent =
+                currentLevel === LEVELS.length - 1 ? "🔁 回到第 1 關" : "➡️ 挑戰下一關";
+              document.getElementById("winOverlay").classList.remove("hidden");
+            }
+          }
+        }
+
+        renderer.render(scene, camera);
+      }
+
+      loadLevel(0);
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
