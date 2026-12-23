@@ -389,6 +389,16 @@
     .lvl-btn.active.medium { background: var(--gold-soft); border-color: var(--gold); color: #7e5208; }
     .lvl-btn.active.hard { background: var(--red-soft); border-color: var(--red); color: var(--red-dark); }
     .lvl-btn.active.super { background: #f3e8ff; border-color: #7c3aed; color: #5b21b6; }
+    .btn-super {
+      background: linear-gradient(180deg, #8b5cf6, #6d28d9);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(109, 40, 217, 0.3);
+    }
+    .btn-super:hover:not(:disabled) { background: linear-gradient(180deg, #9b70fa, #5b21b6); }
+    .word-search-wrap { position: relative; margin-bottom: 8px; }
+    .word-search-input { width: 100%; padding: 7px 28px 7px 10px; border-radius: 10px; border: 1.8px solid var(--border); font-size: 0.82rem; background: #fff; }
+    .word-search-input:focus { outline: none; border-color: var(--indigo); }
+    .word-search-clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; cursor: pointer; color: var(--ink-muted); font-weight: 800; font-size: 0.85rem; padding: 2px 5px; }
 
     .word-grid {
       display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
@@ -541,7 +551,7 @@
             <span class="gt-ico">🧠</span>
             <div>
               <div class="gt-title">遊戲一：跨代問答大挑戰</div>
-              <div class="gt-sub">點擊切換 · 1,200 題 · 60 秒鎖定</div>
+              <div class="gt-sub">點擊切換 · 1,600 題 · 60 秒鎖定</div>
             </div>
           </a>
           <div class="game-tab active" aria-current="page">
@@ -722,6 +732,7 @@
                 </label>
               </div>
               <div class="flex-wrap">
+                <button class="btn btn-super btn-sm hidden" id="award5Btn">🌟 +5 分（超級題估中）</button>
                 <button class="btn btn-green btn-sm" id="award3Btn">🎉 +3 分（10 秒估中）</button>
                 <button class="btn btn-gold btn-sm" id="award1Btn">👏 +1 分（30 秒估中）</button>
                 <button class="btn btn-primary btn-sm" id="nextRoundBtn">➡️ 下一輪出新題</button>
@@ -743,6 +754,7 @@
               <label>今輪接題人（邊個畫？）</label>
               <div class="flex-wrap" style="gap:6px; flex-wrap:nowrap;">
                 <select class="select" id="drawerSelect"></select>
+                <button class="btn btn-soft btn-sm" id="nextDrawerBtn" title="順序輪到下一位">⏭️</button>
                 <button class="btn btn-soft btn-sm" id="randomDrawerBtn" title="隨機抽一位">🎲</button>
               </div>
             </div>
@@ -757,6 +769,11 @@
             <div class="flex-wrap" style="gap:6px; margin-bottom:8px;">
               <button type="button" class="btn btn-gold btn-sm" style="flex:1;" id="randomWordBtn">🎲 隨機抽 1 題</button>
               <button type="button" class="btn btn-soft btn-sm" id="toggleCatHintBtn">💡 提示類別</button>
+            </div>
+
+            <div class="word-search-wrap">
+              <input type="text" class="word-search-input" id="wordSearchInput" placeholder="🔍 搜尋 250 題（輸入關鍵字或類別）…" autocomplete="off" />
+              <button type="button" class="word-search-clear hidden" id="wordSearchClear" title="清除搜尋">✕</button>
             </div>
 
             <div class="word-grid" id="wordGrid"></div>
@@ -1096,6 +1113,7 @@
       drawerPeekedWord: false, // Drawer taps to reveal word privately before drawing
       soloWordHidden: false,
       pickerLevel: "easy",
+      pickerSearch: "",
       selectedAvatar: AVATARS[0],
       renameTargetUid: null,
       renameAvatar: AVATARS[0],
@@ -2472,12 +2490,18 @@
         b.classList.toggle("active", b.dataset.lvl === state.pickerLevel);
       });
 
-      const levelWords = QUESTIONS.filter((q) => q.level === state.pickerLevel);
-      $("wordGrid").innerHTML = levelWords.map((q) => {
+      const qTerm = (state.pickerSearch || "").trim().toLowerCase();
+      if ($("wordSearchClear")) $("wordSearchClear").classList.toggle("hidden", !qTerm);
+      const levelWords = qTerm
+        ? QUESTIONS.filter((q) => q.word.toLowerCase().includes(qTerm) || (q.cat || "").toLowerCase().includes(qTerm))
+        : QUESTIONS.filter((q) => q.level === state.pickerLevel);
+      const lvlIcon = { easy: "🟢", medium: "🟡", hard: "🔴", super: "🟣" };
+      $("wordGrid").innerHTML = levelWords.length ? levelWords.map((q) => {
         const isUsed = usedSet.has(q.id);
         const isSel = state.secret?.word === q.word;
-        return `<button type="button" class="word-pick-btn ${isUsed ? "used" : ""} ${isSel ? "selected" : ""}" data-qid="${q.id}">${escapeHtml(q.word)}</button>`;
-      }).join("");
+        const prefix = qTerm ? `${lvlIcon[q.level] || ""} ` : "";
+        return `<button type="button" class="word-pick-btn ${isUsed ? "used" : ""} ${isSel ? "selected" : ""}" data-qid="${q.id}" title="${escapeHtml(q.cat || "")}">${prefix}${escapeHtml(q.word)}</button>`;
+      }).join("") : `<div class="muted center" style="grid-column:1/-1; padding:12px;">搵唔到符合「${escapeHtml(state.pickerSearch)}」嘅題目，可以直接用下方「自訂題目」出題！</div>`;
       $("wordGrid").querySelectorAll(".word-pick-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const wObj = QUESTIONS.find((x) => x.id === btn.dataset.qid);
@@ -2655,6 +2679,7 @@
       if (r.phase === "revealed") {
         $("revealHeadline").textContent = `✅ 揭曉答案：${r.revealedWord || state.secret?.word || ""}`;
         $("awardPanel").classList.toggle("hidden", state.role !== "host");
+        if ($("award5Btn")) $("award5Btn").classList.toggle("hidden", r.currentLevel !== "super");
         renderAwardedNote();
       }
       redrawCanvas();
@@ -2822,6 +2847,14 @@
           if (p) await updateRoom({ drawerUid: val, drawerName: p.name, drawerAvatar: p.avatar || "🐼" });
         }
       });
+      $("nextDrawerBtn").addEventListener("click", async () => {
+        const list = Object.values(state.players).sort((a, b) => (a.joinedAtMs || 0) - (b.joinedAtMs || 0));
+        if (!list.length) { showToast("暫時未有玩家入房"); return; }
+        const curIdx = list.findIndex((p) => p.uid === state.room?.drawerUid);
+        const next = list[(curIdx + 1) % list.length];
+        await updateRoom({ drawerUid: next.uid, drawerName: next.name, drawerAvatar: next.avatar || "🐼" });
+        showToast(`⏭️ 輪到「${next.name}」做今輪畫手！`);
+      });
       $("randomDrawerBtn").addEventListener("click", async () => {
         const list = Object.values(state.players);
         if (!list.length) { showToast("暫時未有玩家入房"); return; }
@@ -2830,8 +2863,23 @@
         showToast(`🎲 抽中「${pick.name}」做今輪畫手！`);
       });
 
+      $("wordSearchInput").addEventListener("input", (e) => {
+        state.pickerSearch = e.target.value;
+        renderHostPicker();
+      });
+      $("wordSearchClear").addEventListener("click", () => {
+        state.pickerSearch = "";
+        $("wordSearchInput").value = "";
+        renderHostPicker();
+      });
+
       document.querySelectorAll(".lvl-btn").forEach((b) => {
-        b.addEventListener("click", () => { state.pickerLevel = b.dataset.lvl; renderHostPicker(); });
+        b.addEventListener("click", () => {
+          state.pickerLevel = b.dataset.lvl;
+          state.pickerSearch = "";
+          if ($("wordSearchInput")) $("wordSearchInput").value = "";
+          renderHostPicker();
+        });
       });
       $("randomWordBtn").addEventListener("click", () => {
         const used = new Set(state.room?.usedWordIds || []);
@@ -2854,6 +2902,7 @@
       $("savePngBtn").addEventListener("click", exportArtworkPng);
       $("clearBuzzBtn").addEventListener("click", clearBuzzQueue);
       $("guesserSelect").addEventListener("change", (e) => { state.hostSelectedGuesserUid = e.target.value; });
+      $("award5Btn").addEventListener("click", () => awardPoints($("guesserSelect").value, 5, $("alsoDrawerChk").checked, true));
       $("award3Btn").addEventListener("click", () => awardPoints($("guesserSelect").value, 3, $("alsoDrawerChk").checked, true));
       $("award1Btn").addEventListener("click", () => awardPoints($("guesserSelect").value, 1, $("alsoDrawerChk").checked, true));
       $("nextRoundBtn").addEventListener("click", startNextRound);
