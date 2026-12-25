@@ -213,6 +213,93 @@
       display: none;
     }
     .hint-box.show { display: block; }
+
+    .pill-btn.match-link { border-color: #efb3c2; background: #fdebf0; color: #942641; }
+    .game-switcher { grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)) !important; }
+    .id-bar {
+      background: var(--card); border: 2px solid var(--indigo); border-radius: 14px;
+      padding: 8px 14px; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .id-left { display: flex; align-items: center; gap: 8px; font-weight: 800; color: var(--indigo); font-size: 0.9rem; flex-wrap: wrap; }
+    .conn-mini {
+      font-size: 0.72rem; font-weight: 800; padding: 2px 9px; border-radius: 999px;
+      border: 1px solid var(--border); background: #f3ece0; color: var(--ink-muted);
+    }
+    .conn-mini.ok { background: var(--green-soft); color: var(--green-dark); border-color: #9dd4be; }
+    .conn-mini.warn { background: #fff2df; color: #8c4d08; border-color: #f0cb90; }
+    .tier-bar {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 10px;
+    }
+    @media (max-width: 520px) { .tier-bar { grid-template-columns: repeat(2, 1fr); } }
+    .tier-btn {
+      padding: 8px 8px; border-radius: 12px; border: 2px solid var(--border);
+      background: #fff; font-weight: 900; font-size: 0.84rem; cursor: pointer; color: var(--ink-muted);
+      transition: transform 0.1s, border-color 0.15s, background 0.15s;
+    }
+    .tier-btn:hover { transform: translateY(-1px); }
+    .tier-btn.active.low { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
+    .tier-btn.active.mid { background: var(--gold-soft); border-color: var(--gold); color: #7d4e07; }
+    .tier-btn.active.high { background: var(--red-soft); border-color: var(--red); color: var(--red-dark); }
+    .tier-btn.active.super { background: #f3e8ff; border-color: #7c3aed; color: #5b21b6; }
+    .tier-pill {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 900; margin-right: 4px;
+    }
+    .tier-pill.low { background: var(--green-soft); color: var(--green-dark); }
+    .tier-pill.mid { background: var(--gold-soft); color: #7d4e07; }
+    .tier-pill.high { background: var(--red-soft); color: var(--red-dark); }
+    .tier-pill.super { background: #f3e8ff; color: #5b21b6; }
+
+    /* Online Leaderboard Card */
+    .lb-section { margin-top: 14px; }
+    .lb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .lb-head h3 { margin: 0; font-size: 1.02rem; color: var(--indigo); }
+    .lb-tabs { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+    .lb-tab {
+      padding: 5px 12px; border-radius: 999px; border: 1.8px solid var(--border);
+      background: #fff; font-size: 0.78rem; font-weight: 800; cursor: pointer; color: var(--ink-muted);
+    }
+    .lb-tab.active { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+    .lb-list { display: flex; flex-direction: column; gap: 7px; }
+    .lb-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 12px; border-radius: 12px; background: var(--card-soft);
+      border: 1.5px solid var(--border); font-size: 0.86rem; font-weight: 700; flex-wrap: wrap;
+    }
+    .lb-row.me { border-color: var(--indigo); background: var(--indigo-soft); }
+    .lb-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .lb-rank {
+      width: 26px; height: 26px; border-radius: 8px; background: var(--indigo); color: #fff;
+      font-weight: 900; font-size: 0.8rem; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .lb-rank.r1 { background: #c68617; }
+    .lb-rank.r2 { background: #6b7688; }
+    .lb-rank.r3 { background: #a85e2a; }
+    .lb-stat { color: var(--indigo); font-weight: 900; font-size: 0.84rem; white-space: nowrap; }
+    .lb-sub { font-size: 0.74rem; color: var(--ink-muted); font-weight: 600; }
+
+    /* Name Modal */
+    .p-modal-bg {
+      position: fixed; inset: 0; background: rgba(20,26,38,0.56); backdrop-filter: blur(3px);
+      z-index: 95; display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .p-modal-bg.open { display: flex; }
+    .p-modal {
+      width: 100%; max-width: 420px; background: var(--card); border: 2.5px solid var(--indigo);
+      border-radius: 20px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+    }
+    .p-av-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 8px 0 12px; }
+    .p-av-btn { font-size: 1.3rem; padding: 6px; border-radius: 10px; border: 2px solid var(--border); background: #fff; cursor: pointer; }
+    .p-av-btn.active { border-color: var(--red); background: var(--red-soft); transform: scale(1.06); }
+    .p-input { width: 100%; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--border); background: #fff; font-weight: 700; }
+
+    .btn-teal { background: #1e8196; color: #fff; }
+    .btn-teal:hover { background: #166576; }
+    .mech-row-grp { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .mech-lbl { font-size: 0.76rem; font-weight: 900; color: var(--indigo); padding: 2px 7px; border-radius: 8px; background: var(--card-soft); border: 1px solid var(--border); }
+
   </style>
 </head>
 <body>
@@ -235,6 +322,7 @@
         <a class="pill-btn quiz-link" href="./index.html">🧠 問答</a>
         <a class="pill-btn draw-link" href="./draw.html">🎨 畫畫</a>
         <a class="pill-btn ball-link" href="./ball.html">⚖️ 平衡球</a>
+        <a class="pill-btn match-link" href="./match.html">💞 心有靈犀</a>
       </div>
     </div>
   </header>
@@ -259,25 +347,48 @@
         <span class="gt-ico">⚖️</span>
         <div>
           <div class="gt-title">遊戲三：重力平衡滾球</div>
-          <div class="gt-sub">3D 迷宮球 · 5 關挑戰</div>
+          <div class="gt-sub">12 關 · 4 難度 · 聯機榜</div>
         </div>
       </a>
       <div class="game-tab active">
         <span class="gt-ico">🌀</span>
         <div>
           <div class="gt-title">遊戲四：視角錯覺解謎</div>
-          <div class="gt-sub">目前頁面 · 幾何幻境 · 5 大關</div>
+          <div class="gt-sub">目前頁面 · 12 關 · 4 難度</div>
         </div>
       </div>
+      <a class="game-tab" href="./match.html">
+        <span class="gt-ico">💞</span>
+        <div>
+          <div class="gt-title">遊戲五：心有靈犀投票</div>
+          <div class="gt-sub">120 題 · 全場默契投票</div>
+        </div>
+      </a>
     </div>
 
+
+    <div class="id-bar">
+      <div class="id-left">
+        <span id="idAvatar" style="font-size:1.25rem;">🐼</span>
+        <span>挑戰者：<strong id="idName">家人玩家</strong></span>
+        <span class="conn-mini" id="connMini">連線中…</span>
+      </div>
+      <button type="button" class="btn btn-outline" id="idEditBtn" style="padding:5px 11px; font-size:0.78rem;">✏️ 改名／頭像</button>
+    </div>
     <section class="card">
+      <div class="tier-bar" id="tierBar">
+        <button type="button" class="tier-btn low active" data-tier="low">🟢 低 · 入門 (3)</button>
+        <button type="button" class="tier-btn mid" data-tier="mid">🟡 中 · 進階 (3)</button>
+        <button type="button" class="tier-btn high" data-tier="high">🔴 高 · 機關 (3)</button>
+        <button type="button" class="tier-btn super" data-tier="super">🟣 超級 · 雙機關 (3)</button>
+      </div>
       <div class="level-bar" id="levelBar"></div>
 
       <div class="hud-bar">
         <div class="hud-chips">
           <span class="chip purple" id="hudLevel">第 1 關：初遇旋轉橋</span>
           <span class="chip">👣 步數 <span id="hudSteps">0</span></span>
+          <span class="chip">⏱️ <span id="hudTime">0.0</span> 秒</span>
           <span class="chip green" id="hudIllusion">✨ 錯覺接通：未啟動</span>
         </div>
         <div class="mech-btns">
@@ -309,13 +420,38 @@
       </div>
       <div class="hint-box" id="hintBox"></div>
     </section>
+
+    <section class="card lb-section">
+      <div class="lb-head">
+        <h3 id="lbHeadTitle">🏅 本關聯機排行</h3>
+        <div class="lb-tabs">
+          <button type="button" class="lb-tab active" data-lb-tab="level">🏅 本關排行</button>
+          <button type="button" class="lb-tab" data-lb-tab="overall">👑 全場總榜</button>
+          <button type="button" class="lb-tab" id="lbClearBtn" title="聚會前重設全場榜單">🗑️ 清榜</button>
+        </div>
+      </div>
+      <div class="lb-list" id="onlineLbList"></div>
+    </section>
   </main>
+
+  <div class="p-modal-bg" id="pModalBg">
+    <div class="p-modal">
+      <h3 style="margin:0 0 10px; color:var(--indigo);">✏️ 設定排行榜名稱與頭像</h3>
+      <input type="text" maxlength="14" class="p-input" id="pNameInput" placeholder="例如：太公、爸爸、軒軒" />
+      <div class="p-av-grid" id="pAvGrid"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-outline" id="pCancelBtn">取消</button>
+        <button type="button" class="btn btn-green" id="pSaveBtn">💾 儲存</button>
+      </div>
+    </div>
+  </div>
+
 
   <script>
     (function () {
       const LS_SCALE = "fg_scale_v2";
       const LS_SOUND = "fg_sound_v2";
-      const LS_DONE  = "fg_illusion_done_v1";
+      const LS_DONE  = "fg_illusion_done_v2";
 
       // Font scale sync
       const savedScale = localStorage.getItem(LS_SCALE) || "std";
@@ -393,58 +529,7 @@
       try { doneMap = JSON.parse(localStorage.getItem(LS_DONE) || "{}"); } catch (e) {}
 
       // Exact mathematically verified levels (isometric orthographic camera along (1,1,1))
-      const LEVELS = [
-        {
-          name: "初遇旋轉橋",
-          hint: "按下方「旋轉 90°」把珊瑚色石橋轉成橫向，然後直接點擊右邊的綠色光門即可過關！",
-          start: [-3, 0, 0],
-          goal: [3, 0, 0],
-          static: [[-3,0,0], [-2,0,0], [2,0,0], [3,0,0]],
-          mech: { type: "rotate", axis: "y", pivot: [0, 0, 0], tiles: [[0,0,-1], [0,0,0], [0,0,1]], init: 0 },
-          sw: null,
-          bridge: []
-        },
-        {
-          name: "不可能的階梯",
-          hint: "留意右上方看似懸空的高台！轉動珊瑚色石橋令它在畫面中剛好接上高台，直接點擊高台就能憑「視角錯覺」走上去！",
-          start: [-2, 0, 0],
-          goal: [6, 2, 2],
-          static: [[-2,0,0], [-1,0,0], [0,0,0], [5,2,2], [6,2,2]],
-          mech: { type: "rotate", axis: "y", pivot: [0, 0, 0], tiles: [[0,0,1], [0,0,2]], init: 0 },
-          sw: null,
-          bridge: []
-        },
-        {
-          name: "懸浮光柱",
-          hint: "先讓小旅人走上中央的珊瑚色石柱，再連按兩次「⬆️ 升高石柱」，石柱升到最高時會從視角上接通右方高台！",
-          start: [-2, 0, 0],
-          goal: [3, 3, 1],
-          static: [[-2,0,0], [-1,0,0], [2,3,1], [3,3,1]],
-          mech: { type: "slide", axis: "y", min: 0, max: 2, tiles: [[0,0,0]], init: 0 },
-          sw: null,
-          bridge: []
-        },
-        {
-          name: "金色機關塔",
-          hint: "先轉動旋轉橋接通上方孤島，走去踩「金色機關」升起隱藏石磚；再回到中心轉橋接通高處終點！",
-          start: [-2, 0, 0],
-          goal: [6, 2, 2],
-          static: [[-2,0,0], [-1,0,0], [0,0,0], [0,0,-3], [6,2,2]],
-          mech: { type: "rotate", axis: "y", pivot: [0, 0, 0], tiles: [[1,0,0], [2,0,0]], init: 3 },
-          sw: [0, 0, -3],
-          bridge: [[5, 2, 2]]
-        },
-        {
-          name: "幻境殿堂",
-          hint: "終極錯覺！先轉橋向下延伸（接通左下方錯覺孤島）去踩金色機關，再返回中央把橋轉向右方，接通隱藏石磚登上殿堂！",
-          start: [-2, 0, 0],
-          goal: [6, 2, 1],
-          static: [[-2,0,0], [-1,0,0], [0,0,0], [-2,-2,1], [-2,-2,2], [6,2,2], [6,2,1]],
-          mech: { type: "rotate", axis: "y", pivot: [0, 0, 0], tiles: [[0,0,1], [0,0,2]], init: 2 },
-          sw: [-2, -2, 2],
-          bridge: [[5, 2, 2]]
-        }
-      ];
+      const LEVELS = [{"tier": "low", "name": "初遇旋轉橋", "hint": "按「旋轉 90°」把珊瑚色石橋轉成橫向，再點擊右邊綠色光門即可輕鬆過關！", "start": [-3, 0, 0], "goal": [3, 0, 0], "static": [[-3, 0, 0], [-2, 0, 0], [2, 0, 0], [3, 0, 0]], "mechs": [{"label": "旋轉橋", "type": "rotate", "axis": "y", "pivot": [0, 0, 0], "tiles": [[0, 0, -1], [0, 0, 0], [0, 0, 1]], "init": 0}], "sw": null, "bridge": []}, {"tier": "low", "name": "石柱小電梯", "hint": "先走到中央珊瑚色石柱上，再按「⬆️ 升高石柱」升到第 2 層，直接行去左上方終點！", "start": [0, 0, 2], "goal": [0, 2, -1], "static": [[0, 0, 2], [0, 0, 1], [0, 2, -1]], "mechs": [{"label": "升降石柱", "type": "slide", "axis": "y", "min": 0, "max": 2, "tiles": [[0, 0, 0]], "init": 0}], "sw": null, "bridge": []}, {"tier": "low", "name": "不可能的階梯", "hint": "轉動珊瑚色石橋令佢喺畫面中剛好接上右上方高台，直接點擊高台憑「視角錯覺」走上去！", "start": [-2, 0, 0], "goal": [6, 2, 2], "static": [[-2, 0, 0], [-1, 0, 0], [0, 0, 0], [5, 2, 2], [6, 2, 2]], "mechs": [{"label": "旋轉橋", "type": "rotate", "axis": "y", "pivot": [0, 0, 0], "tiles": [[0, 0, 1], [0, 0, 2]], "init": 0}], "sw": null, "bridge": []}, {"tier": "mid", "name": "懸浮光柱", "hint": "先走上中央珊瑚色石柱，再連按兩次「⬆️ 升高石柱」，石柱升到最高時會從視角上接通右方高台！", "start": [-2, 0, 0], "goal": [3, 3, 1], "static": [[-2, 0, 0], [-1, 0, 0], [2, 3, 1], [3, 3, 1]], "mechs": [{"label": "升降石柱", "type": "slide", "axis": "y", "min": 0, "max": 2, "tiles": [[0, 0, 0]], "init": 0}], "sw": null, "bridge": []}, {"tier": "mid", "name": "橫移幻橋", "hint": "先走上珊瑚色滑動石板，連按兩次「➡️ 右移」移到最右，會從視角錯覺接通高空終點平台！", "start": [-3, 0, 0], "goal": [6, 2, 2], "static": [[-3, 0, 0], [-2, 0, 0], [5, 2, 2], [6, 2, 2]], "mechs": [{"label": "橫移石板", "type": "slide", "axis": "x", "min": 0, "max": 2, "tiles": [[-1, 0, 0], [0, 0, 0]], "init": 0}], "sw": null, "bridge": []}, {"tier": "mid", "name": "金色機關塔", "hint": "先轉動旋轉橋接通上方孤島去踩「金色機關」升起隱藏石磚，再回到中心轉橋接通高處終點！", "start": [-2, 0, 0], "goal": [6, 2, 2], "static": [[-2, 0, 0], [-1, 0, 0], [0, 0, 0], [0, 0, -3], [6, 2, 2]], "mechs": [{"label": "旋轉橋", "type": "rotate", "axis": "y", "pivot": [0, 0, 0], "tiles": [[1, 0, 0], [2, 0, 0]], "init": 3}], "sw": [0, 0, -3], "bridge": [[5, 2, 2]]}, {"tier": "high", "name": "幻境殿堂", "hint": "先轉橋向下延伸接通左下方錯覺孤島踩金色機關，再返回中央把橋轉向右方接通隱藏石磚！", "start": [-2, 0, 0], "goal": [6, 2, 1], "static": [[-2, 0, 0], [-1, 0, 0], [0, 0, 0], [-2, -2, 1], [-2, -2, 2], [6, 2, 2], [6, 2, 1]], "mechs": [{"label": "旋轉橋", "type": "rotate", "axis": "y", "pivot": [0, 0, 0], "tiles": [[0, 0, 1], [0, 0, 2]], "init": 2}], "sw": [-2, -2, 2], "bridge": [[5, 2, 2]]}, {"tier": "high", "name": "雙層錯覺塔", "hint": "先走上中央石柱並降到最底（-2）接通下方錯覺孤島踩金色機關，再乘石柱升至最高（+2）登上高空終點！", "start": [-2, 0, 0], "goal": [3, 4, 2], "static": [[-2, 0, 0], [-1, 0, 0], [-2, -3, -1], [-2, -3, 0], [3, 4, 2]], "mechs": [{"label": "升降石柱", "type": "slide", "axis": "y", "min": -2, "max": 2, "tiles": [[0, 0, 0]], "init": 0}], "sw": [-2, -3, 0], "bridge": [[2, 4, 2]]}, {"tier": "high", "name": "天際迴旋門", "hint": "先喺中心轉橋指向上方（-Z）憑錯覺走上高台踩金色機關，再返去中心轉橋指向右方（+X）接通終點隱藏橋！", "start": [0, 0, 0], "goal": [6, 2, 2], "static": [[0, 0, 0], [2, 2, -1], [2, 2, -2], [6, 2, 2]], "mechs": [{"label": "旋轉橋", "type": "rotate", "axis": "y", "pivot": [0, 0, 0], "tiles": [[0, 0, 1], [0, 0, 2]], "init": 0}], "sw": [2, 2, -2], "bridge": [[5, 2, 2]]}, {"tier": "super", "name": "雙機交匯", "hint": "雙重機關！先轉動「珊瑚旋轉橋」往右，走上「翡翠升降柱」再升高到最高，就能憑視角錯覺踏上終點高台！", "start": [-2, 0, 0], "goal": [7, 4, 2], "static": [[-2, 0, 0], [-1, 0, 0], [0, 0, 0], [6, 4, 2], [7, 4, 2]], "mechs": [{"label": "珊瑚旋轉橋", "type": "rotate", "axis": "y", "pivot": [0, 0, 0], "tiles": [[0, 0, 1], [0, 0, 2]], "init": 0}, {"label": "翡翠升降柱", "type": "slide", "axis": "y", "min": 0, "max": 2, "tiles": [[3, 0, 0]], "init": 0}], "sw": null, "bridge": []}, {"tier": "super", "name": "時空轉運站", "hint": "先轉珊瑚橋往右登上翡翠升降柱，下降至 -2 憑錯覺走去踩金色機關；回柱升返原位返到中心，再轉珊瑚橋指向上方走上高空終點！", "start": [0, 0, 0], "goal": [2, 2, -2], "static": [[0, 0, 0], [3, -2, -1], [3, -2, -2], [2, 2, -2]], "mechs": [{"label": "珊瑚旋轉橋", "type": "rotate", "axis": "y", "pivot": [0, 0, 0], "tiles": [[1, 0, 0], [2, 0, 0]], "init": 2}, {"label": "翡翠升降柱", "type": "slide", "axis": "y", "min": -2, "max": 0, "tiles": [[3, 0, 0]], "init": 0}], "sw": [3, -2, -2], "bridge": [[2, 2, -1]]}, {"tier": "super", "name": "永恆幻境皇宮", "hint": "終極雙機聯動！轉珊瑚橋往右登上翡翠升降柱，先降到 -1 憑視角錯覺走去下方孤島踩金色機關；回石柱升至最高（+2），踏過升起嘅高空光橋登上皇宮終點！", "start": [-2, 0, 0], "goal": [7, 4, 1], "static": [[-2, 0, 0], [-1, 0, 0], [0, 0, 0], [1, -3, -2], [1, -3, -1], [7, 4, 2], [7, 4, 1]], "mechs": [{"label": "珊瑚旋轉橋", "type": "rotate", "axis": "y", "pivot": [0, 0, 0], "tiles": [[0, 0, 1], [0, 0, 2]], "init": 0}, {"label": "翡翠升降柱", "type": "slide", "axis": "y", "min": -1, "max": 2, "tiles": [[3, 0, 0]], "init": 0}], "sw": [1, -3, -2], "bridge": [[6, 4, 2]]}];
 
       function keyOf(p) { return `${p[0]},${p[1]},${p[2]}`; }
       function samePos(a, b) { return a && b && a[0] === b[0] && a[1] === b[1] && a[2] === b[2]; }
@@ -504,6 +589,8 @@
       const matStoneEdge = new THREE.LineBasicMaterial({ color: 0xd5c8b0 });
       const matMech  = new THREE.MeshLambertMaterial({ color: 0xe07a5f });
       const matMechEdge = new THREE.LineBasicMaterial({ color: 0xb5533a });
+      const matMech2 = new THREE.MeshLambertMaterial({ color: 0x2b9eb3 });
+      const matMech2Edge = new THREE.LineBasicMaterial({ color: 0x1a6c7d });
       const matBridge = new THREE.MeshLambertMaterial({ color: 0x74b49b });
       const matSwitch = new THREE.MeshLambertMaterial({ color: 0xf4b942 });
       const matGoal   = new THREE.MeshLambertMaterial({ color: 0x2a9d8f });
@@ -574,36 +661,48 @@
       scene.add(rippleMesh);
       let rippleLife = 0;
 
-      // Game State
+      // Game State (supports 1 or 2 mechanisms per level + elapsed timer + 4 difficulty tiers)
+      const TIER_META = {
+        low:   { label: "🟢 低" },
+        mid:   { label: "🟡 中" },
+        high:  { label: "🔴 高" },
+        super: { label: "🟣 超級" }
+      };
+      let activeTier = "low";
       let currentLevel = 0;
       let playerPos = [0, 0, 0];
-      let mechState = 0;
-      let mechVisual = 0;
+      let mechStates = [0];
+      let mechVisuals = [0];
       let switchPressed = false;
       let bridgeRise = 0;
       let stepsCount = 0;
+      let elapsedSec = 0;
       let won = false;
 
-      // Walking animation queue
       let walkQueue = [];
-      let curStep = null; // { from, to, info, t }
+      let curStep = null;
 
-      // Scene references for current level
-      let mechGroup = null;
+      let mechGroups = [];
       let bridgeGroup = null;
       let switchPadMesh = null;
       let goalOrbMesh = null;
       let clickableMeshes = [];
 
+      function getMechTileWorld(m, t, st) {
+        if (m.type === "rotate") return rotatePtY(t, m.pivot, st);
+        const axis = m.axis || "y";
+        if (axis === "y") return [t[0], t[1] + st, t[2]];
+        if (axis === "x") return [t[0] + st, t[1], t[2]];
+        return [t[0], t[1], t[2] + st];
+      }
+
       function getActiveTiles() {
         const lv = LEVELS[currentLevel];
         const list = [];
         lv.static.forEach(p => list.push({ pos: p, kind: "static" }));
-        lv.mech.tiles.forEach(t => {
-          const p = lv.mech.type === "rotate"
-            ? rotatePtY(t, lv.mech.pivot, mechState)
-            : [t[0], t[1] + mechState, t[2]];
-          list.push({ pos: p, kind: "mech" });
+        lv.mechs.forEach((m, mi) => {
+          const st = mechStates[mi] ?? m.init;
+          m.tiles.forEach(t => list.push({ pos: getMechTileWorld(m, t, st), kind: "mech", mi }));
         });
         if (switchPressed) {
           lv.bridge.forEach(p => list.push({ pos: p, kind: "bridge" }));
@@ -611,14 +710,12 @@
         return list;
       }
 
-      function isPlayerOnMech() {
+      function isPlayerOnMech(mi) {
         const lv = LEVELS[currentLevel];
-        return lv.mech.tiles.some(t => {
-          const p = lv.mech.type === "rotate"
-            ? rotatePtY(t, lv.mech.pivot, mechState)
-            : [t[0], t[1] + mechState, t[2]];
-          return samePos(p, playerPos);
-        });
+        const m = lv.mechs[mi];
+        if (!m) return false;
+        const st = mechStates[mi] ?? m.init;
+        return m.tiles.some(t => samePos(getMechTileWorld(m, t, st), playerPos));
       }
 
       function updateIllusionBadge() {
@@ -638,13 +735,27 @@
         el.style.color = hasOptical ? "var(--green-dark)" : "var(--ink-muted)";
       }
 
+      document.querySelectorAll("#tierBar .tier-btn").forEach((tb) => {
+        tb.addEventListener("click", () => {
+          activeTier = tb.dataset.tier;
+          const firstIdx = LEVELS.findIndex((lv) => lv.tier === activeTier);
+          if (firstIdx >= 0) loadLevel(firstIdx);
+        });
+      });
+
       function renderLevelBar() {
+        document.querySelectorAll("#tierBar .tier-btn").forEach((tb) => {
+          tb.classList.toggle("active", tb.dataset.tier === activeTier);
+        });
         const bar = document.getElementById("levelBar");
         bar.innerHTML = "";
         LEVELS.forEach((lv, i) => {
+          if (lv.tier !== activeTier) return;
           const btn = document.createElement("button");
           btn.className = "lvl-btn" + (i === currentLevel ? " active" : "");
-          btn.innerHTML = `第 ${i + 1} 關<span class="badge">${doneMap[i] ? "✅ 已破解" : lv.name}</span>`;
+          const rec = doneMap[i];
+          const sub = rec ? `✅ ${typeof rec === "object" ? `${rec.steps}步` : "已破解"}` : lv.name;
+          btn.innerHTML = `第 ${i + 1} 關<span class="badge">${sub}</span>`;
           btn.addEventListener("click", () => loadLevel(i));
           bar.appendChild(btn);
         });
@@ -654,54 +765,77 @@
         const box = document.getElementById("mechBtns");
         box.innerHTML = "";
         const lv = LEVELS[currentLevel];
-        if (lv.mech.type === "rotate") {
-          const bL = document.createElement("button");
-          bL.className = "btn btn-coral";
-          bL.textContent = "↺ 逆時針轉 90°";
-          bL.onclick = () => triggerMech(1);
-
-          const bR = document.createElement("button");
-          bR.className = "btn btn-coral";
-          bR.textContent = "↻ 順時針轉 90°";
-          bR.onclick = () => triggerMech(-1);
-
-          box.append(bL, bR);
-        } else {
-          const bUp = document.createElement("button");
-          bUp.className = "btn btn-coral";
-          bUp.textContent = "⬆️ 升高石柱";
-          bUp.onclick = () => triggerMech(1);
-
-          const bDn = document.createElement("button");
-          bDn.className = "btn btn-coral";
-          bDn.textContent = "⬇️ 降低石柱";
-          bDn.onclick = () => triggerMech(-1);
-
-          box.append(bUp, bDn);
-        }
+        lv.mechs.forEach((m, mi) => {
+          const grp = document.createElement("div");
+          grp.className = "mech-row-grp";
+          const btnCls = mi === 0 ? "btn btn-coral" : "btn btn-teal";
+          if (lv.mechs.length > 1) {
+            const lbl = document.createElement("span");
+            lbl.className = "mech-lbl";
+            lbl.textContent = (mi === 0 ? "🟠 " : "🟦 ") + (m.label || `機關 ${mi + 1}`);
+            grp.appendChild(lbl);
+          }
+          if (m.type === "rotate") {
+            const bL = document.createElement("button");
+            bL.className = btnCls;
+            bL.textContent = "↺ 逆轉 90°";
+            bL.onclick = () => triggerMech(mi, 1);
+            const bR = document.createElement("button");
+            bR.className = btnCls;
+            bR.textContent = "↻ 順轉 90°";
+            bR.onclick = () => triggerMech(mi, -1);
+            grp.append(bL, bR);
+          } else if ((m.axis || "y") === "x") {
+            const bL = document.createElement("button");
+            bL.className = btnCls;
+            bL.textContent = "⬅️ 左移石板";
+            bL.onclick = () => triggerMech(mi, -1);
+            const bR = document.createElement("button");
+            bR.className = btnCls;
+            bR.textContent = "➡️ 右移石板";
+            bR.onclick = () => triggerMech(mi, 1);
+            grp.append(bL, bR);
+          } else {
+            const bUp = document.createElement("button");
+            bUp.className = btnCls;
+            bUp.textContent = "⬆️ 升高石柱";
+            bUp.onclick = () => triggerMech(mi, 1);
+            const bDn = document.createElement("button");
+            bDn.className = btnCls;
+            bDn.textContent = "⬇️ 降低石柱";
+            bDn.onclick = () => triggerMech(mi, -1);
+            grp.append(bUp, bDn);
+          }
+          box.appendChild(grp);
+        });
       }
 
-      function triggerMech(delta) {
+      function triggerMech(mi, delta) {
         if (won || curStep || walkQueue.length) return;
         const lv = LEVELS[currentLevel];
-        if (lv.mech.type === "rotate") {
-          if (isPlayerOnMech()) {
+        const m = lv.mechs[mi];
+        if (!m) return;
+        if (m.type === "rotate") {
+          if (isPlayerOnMech(mi)) {
             showToast("小旅人正站在旋轉橋上，請先走到白色石磚再旋轉！");
             return;
           }
-          mechState = ((mechState + delta) % 4 + 4) % 4;
+          mechStates[mi] = ((mechStates[mi] + delta) % 4 + 4) % 4;
           playMech();
           buzz(16);
         } else {
-          const next = mechState + delta;
-          if (next < lv.mech.min || next > lv.mech.max) {
-            showToast(delta > 0 ? "石柱已升到最高！" : "石柱已降到最低！");
+          const next = mechStates[mi] + delta;
+          if (next < m.min || next > m.max) {
+            showToast(delta > 0 ? "機關已推到盡頭！" : "機關已退到起點！");
             return;
           }
-          const riding = isPlayerOnMech();
-          mechState = next;
+          const riding = isPlayerOnMech(mi);
+          mechStates[mi] = next;
           if (riding) {
-            playerPos = [playerPos[0], playerPos[1] + delta, playerPos[2]];
+            const axis = m.axis || "y";
+            if (axis === "y") playerPos = [playerPos[0], playerPos[1] + delta, playerPos[2]];
+            else if (axis === "x") playerPos = [playerPos[0] + delta, playerPos[1], playerPos[2]];
+            else playerPos = [playerPos[0], playerPos[1], playerPos[2] + delta];
           }
           playMech();
           buzz(16);
@@ -716,19 +850,22 @@
       function loadLevel(idx) {
         currentLevel = idx;
         const lv = LEVELS[idx];
+        activeTier = lv.tier || "low";
         clearGroup(worldGroup);
         clickableMeshes = [];
+        mechGroups = [];
         switchPadMesh = null;
         goalOrbMesh = null;
         walkQueue = [];
         curStep = null;
         won = false;
         stepsCount = 0;
+        elapsedSec = 0;
         switchPressed = false;
         bridgeRise = 0;
         playerPos = [...lv.start];
-        mechState = lv.mech.init;
-        mechVisual = lv.mech.type === "rotate" ? lv.mech.init * (Math.PI / 2) : lv.mech.init;
+        mechStates = lv.mechs.map(m => m.init);
+        mechVisuals = lv.mechs.map(m => m.type === "rotate" ? m.init * (Math.PI / 2) : m.init);
 
         // Static tiles
         lv.static.forEach(p => {
@@ -736,7 +873,6 @@
           const isSw = samePos(p, lv.sw);
           const m = createTileMesh(matStone, matStoneEdge, isGoal, isSw);
           m.position.set(p[0], p[1], p[2]);
-          m.userData = { kind: "static", basePos: p };
           worldGroup.add(m);
           clickableMeshes.push(m.children[0]);
           m.children[0].userData = { kind: "static", basePos: p };
@@ -744,36 +880,43 @@
           if (isGoal) goalOrbMesh = m.getObjectByName("goalOrb");
         });
 
-        // Mechanism group
-        mechGroup = new THREE.Group();
-        if (lv.mech.type === "rotate") {
-          mechGroup.position.set(lv.mech.pivot[0], lv.mech.pivot[1], lv.mech.pivot[2]);
-          mechGroup.rotation.y = mechVisual;
-          lv.mech.tiles.forEach(t => {
-            const m = createTileMesh(matMech, matMechEdge, false, false);
-            m.position.set(t[0] - lv.mech.pivot[0], t[1] - lv.mech.pivot[1], t[2] - lv.mech.pivot[2]);
-            mechGroup.add(m);
-            m.children[0].userData = { kind: "mech", basePos: t };
-            clickableMeshes.push(m.children[0]);
-          });
-          // Golden pivot wheel accent
-          const hub = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.18, 0.18, 0.18, 16),
-            new THREE.MeshLambertMaterial({ color: 0xf4b942 })
-          );
-          hub.position.set(0, -0.55, 0);
-          mechGroup.add(hub);
-        } else {
-          mechGroup.position.set(0, mechVisual, 0);
-          lv.mech.tiles.forEach(t => {
-            const m = createTileMesh(matMech, matMechEdge, false, false);
-            m.position.set(t[0], t[1], t[2]);
-            mechGroup.add(m);
-            m.children[0].userData = { kind: "mech", basePos: t };
-            clickableMeshes.push(m.children[0]);
-          });
-        }
-        worldGroup.add(mechGroup);
+        // Mechanisms (1 or 2)
+        lv.mechs.forEach((mc, mi) => {
+          const g = new THREE.Group();
+          const mMat = mi === 0 ? matMech : matMech2;
+          const eMat = mi === 0 ? matMechEdge : matMech2Edge;
+          if (mc.type === "rotate") {
+            g.position.set(mc.pivot[0], mc.pivot[1], mc.pivot[2]);
+            g.rotation.y = mechVisuals[mi];
+            mc.tiles.forEach(t => {
+              const tile = createTileMesh(mMat, eMat, false, false);
+              tile.position.set(t[0] - mc.pivot[0], t[1] - mc.pivot[1], t[2] - mc.pivot[2]);
+              g.add(tile);
+              tile.children[0].userData = { kind: "mech", mi, basePos: t };
+              clickableMeshes.push(tile.children[0]);
+            });
+            const hub = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.18, 0.18, 0.18, 16),
+              new THREE.MeshLambertMaterial({ color: 0xf4b942 })
+            );
+            hub.position.set(0, -0.55, 0);
+            g.add(hub);
+          } else {
+            const axis = mc.axis || "y";
+            if (axis === "y") g.position.set(0, mechVisuals[mi], 0);
+            else if (axis === "x") g.position.set(mechVisuals[mi], 0, 0);
+            else g.position.set(0, 0, mechVisuals[mi]);
+            mc.tiles.forEach(t => {
+              const tile = createTileMesh(mMat, eMat, false, false);
+              tile.position.set(t[0], t[1], t[2]);
+              g.add(tile);
+              tile.children[0].userData = { kind: "mech", mi, basePos: t };
+              clickableMeshes.push(tile.children[0]);
+            });
+          }
+          worldGroup.add(g);
+          mechGroups.push(g);
+        });
 
         // Hidden bridge group
         bridgeGroup = new THREE.Group();
@@ -789,13 +932,16 @@
 
         charGroup.position.set(playerPos[0], playerPos[1] + 0.5, playerPos[2]);
 
-        document.getElementById("hudLevel").textContent = `第 ${idx + 1} 關：${lv.name}`;
+        const tm = TIER_META[activeTier] || TIER_META.low;
+        document.getElementById("hudLevel").textContent = `${tm.label} · 第 ${idx + 1} 關：${lv.name}`;
         document.getElementById("hudSteps").textContent = "0";
+        document.getElementById("hudTime").textContent = "0.0";
         document.getElementById("winOverlay").classList.add("hidden");
         const hb = document.getElementById("hintBox");
         hb.textContent = "💡 提示：" + lv.hint;
         hb.classList.remove("show");
 
+        if (window.FamilyBoard) window.FamilyBoard.setActiveLevel(idx, `第 ${idx + 1} 關：${lv.name}`);
         renderLevelBar();
         renderMechButtons();
         updateIllusionBadge();
@@ -849,19 +995,17 @@
         const lv = LEVELS[currentLevel];
         let targetPos = ud.basePos;
         if (ud.kind === "mech") {
-          targetPos = lv.mech.type === "rotate"
-            ? rotatePtY(ud.basePos, lv.mech.pivot, mechState)
-            : [ud.basePos[0], ud.basePos[1] + mechState, ud.basePos[2]];
+          const mc = lv.mechs[ud.mi];
+          targetPos = getMechTileWorld(mc, ud.basePos, mechStates[ud.mi]);
         }
 
-        // Visual ripple on clicked tile
         rippleMesh.position.set(targetPos[0], targetPos[1] + 0.52, targetPos[2]);
         rippleLife = 1.0;
 
         if (curStep || walkQueue.length) return;
         const path = findPath(playerPos, targetPos);
         if (!path) {
-          showToast("暫時無法到達這塊石磚，試試調整珊瑚色機關！");
+          showToast("暫時未接通這塊石磚，試試調整機關！");
           return;
         }
         if (path.length === 0) return;
@@ -883,7 +1027,7 @@
         const h = stageWrap.clientHeight;
         renderer.setSize(w, h, false);
         const aspect = w / h;
-        const viewH = aspect < 1 ? 8.2 : 6.4;
+        const viewH = aspect < 1 ? 8.8 : 6.8;
         camera.left = -viewH * aspect;
         camera.right = viewH * aspect;
         camera.top = viewH;
@@ -901,23 +1045,38 @@
         lastT = now;
         const lv = LEVELS[currentLevel];
 
-        // Smooth mechanism animation
-        if (lv.mech.type === "rotate") {
-          const targetAngle = mechState * (Math.PI / 2);
-          let diff = targetAngle - mechVisual;
-          while (diff > Math.PI) diff -= Math.PI * 2;
-          while (diff < -Math.PI) diff += Math.PI * 2;
-          mechVisual += diff * Math.min(1, dt * 10);
-          mechGroup.rotation.y = mechVisual;
-        } else {
-          const diff = mechState - mechVisual;
-          mechVisual += diff * Math.min(1, dt * 10);
-          mechGroup.position.y = mechVisual;
-          if (!curStep && !walkQueue.length && isPlayerOnMech()) {
-            const baseTile = lv.mech.tiles[0];
-            charGroup.position.set(playerPos[0], baseTile[1] + mechVisual + 0.5, playerPos[2]);
-          }
+        if (!won) {
+          elapsedSec += dt;
+          document.getElementById("hudTime").textContent = elapsedSec.toFixed(1);
         }
+
+        // Smooth mechanism animations for all mechs
+        lv.mechs.forEach((mc, mi) => {
+          const g = mechGroups[mi];
+          if (!g) return;
+          if (mc.type === "rotate") {
+            const targetAngle = mechStates[mi] * (Math.PI / 2);
+            let diff = targetAngle - mechVisuals[mi];
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            mechVisuals[mi] += diff * Math.min(1, dt * 10);
+            g.rotation.y = mechVisuals[mi];
+          } else {
+            const diff = mechStates[mi] - mechVisuals[mi];
+            mechVisuals[mi] += diff * Math.min(1, dt * 10);
+            const axis = mc.axis || "y";
+            if (axis === "y") g.position.y = mechVisuals[mi];
+            else if (axis === "x") g.position.x = mechVisuals[mi];
+            else g.position.z = mechVisuals[mi];
+
+            if (!curStep && !walkQueue.length && isPlayerOnMech(mi)) {
+              const offset = mechVisuals[mi] - mechStates[mi];
+              if (axis === "y") charGroup.position.set(playerPos[0], playerPos[1] + offset + 0.5, playerPos[2]);
+              else if (axis === "x") charGroup.position.set(playerPos[0] + offset, playerPos[1] + 0.5, playerPos[2]);
+              else charGroup.position.set(playerPos[0], playerPos[1] + 0.5, playerPos[2] + offset);
+            }
+          }
+        });
 
         // Hidden bridge rise animation
         if (switchPressed && bridgeGroup) {
@@ -926,32 +1085,31 @@
           bridgeGroup.position.y = (1 - bridgeRise) * -2.2;
         }
 
-        // Goal orb float
+        // Goal orb animation
         if (goalOrbMesh) {
-          goalOrbMesh.rotation.y = now * 0.0018;
-          goalOrbMesh.position.y = 1.05 + Math.sin(now * 0.003) * 0.08;
+          goalOrbMesh.rotation.y = now * 0.002;
+          goalOrbMesh.position.y = 1.65 + Math.sin(now * 0.004) * 0.1;
         }
 
-        // Ripple fade
+        // Tap ripple fade
         if (rippleLife > 0) {
-          rippleLife = Math.max(0, rippleLife - dt * 2.6);
-          rippleMesh.material.opacity = rippleLife * 0.7;
-          const s = 1 + (1 - rippleLife) * 0.65;
-          rippleMesh.scale.set(s, s, 1);
+          rippleLife = Math.max(0, rippleLife - dt * 2.4);
+          const sc = 1 + (1 - rippleLife) * 0.8;
+          rippleMesh.scale.set(sc, sc, 1);
+          rippleMesh.material.opacity = rippleLife * 0.8;
         }
 
-        // Walking animation with seamless optical illusion seam transition
+        // Character walking step-by-step
         if (!curStep && walkQueue.length > 0) {
-          curStep = { ...walkQueue.shift(), t: 0 };
+          curStep = { ...walkQueue.shift(), progress: 0 };
           playStep();
         }
         if (curStep) {
-          curStep.t += dt * 3.6;
-          const t = Math.min(1, curStep.t);
+          curStep.progress += dt * 4.2;
+          const t = Math.min(1, curStep.progress);
           const { from, to, info } = curStep;
           let wx, wy, wz;
           if (info.optical) {
-            // Walk smoothly to tile edge, shift invisibly along (k,k,k) at midpoint!
             if (t < 0.5) {
               wx = from[0] + info.dx * t;
               wy = from[1];
@@ -975,7 +1133,6 @@
             document.getElementById("hudSteps").textContent = String(stepsCount);
             curStep = null;
 
-            // Check switch
             if (lv.sw && !switchPressed && samePos(playerPos, lv.sw)) {
               switchPressed = true;
               if (switchPadMesh) switchPadMesh.position.y = 0.50;
@@ -985,19 +1142,24 @@
               updateIllusionBadge();
             }
 
-            // Check goal
             if (samePos(playerPos, lv.goal)) {
               won = true;
               walkQueue = [];
-              doneMap[currentLevel] = true;
-              localStorage.setItem(LS_DONE, JSON.stringify(doneMap));
+              const prev = doneMap[currentLevel];
+              const nextRec = { steps: stepsCount, time: Number(elapsedSec.toFixed(2)) };
+              if (!prev || typeof prev !== "object" || nextRec.steps < prev.steps || (nextRec.steps === prev.steps && nextRec.time < prev.time)) {
+                doneMap[currentLevel] = nextRec;
+                localStorage.setItem(LS_DONE, JSON.stringify(doneMap));
+              }
+              if (window.FamilyBoard) window.FamilyBoard.submitRecord(currentLevel, nextRec);
               playWin();
               buzz([30, 35, 65]);
               renderLevelBar();
-              document.getElementById("winTitle").textContent = `✨ 第 ${currentLevel + 1} 關破解成功！`;
+              const tmWin = TIER_META[lv.tier] || TIER_META.low;
+              document.getElementById("winTitle").textContent = `✨ ${tmWin.label} · 第 ${currentLevel + 1} 關破解成功！`;
               document.getElementById("winDesc").textContent =
-                `共走 ${stepsCount} 步完成「${lv.name}」` +
-                (currentLevel === LEVELS.length - 1 ? " · 全部 5 關幾何幻境通關！" : "。");
+                `共走 ${stepsCount} 步 · 耗時 ${elapsedSec.toFixed(1)} 秒完成「${lv.name}」 · 已同步至家庭聯機榜` +
+                (currentLevel === LEVELS.length - 1 ? " · 全部 12 關幾何幻境通關！" : "。");
               document.getElementById("winNextBtn").textContent =
                 currentLevel === LEVELS.length - 1 ? "🔁 回到第 1 關" : "➡️ 挑戰下一關";
               document.getElementById("winOverlay").classList.remove("hidden");
@@ -1012,5 +1174,314 @@
       requestAnimationFrame(animate);
     })();
   </script>
+
+  <script type="module">
+    const DEFAULT_FB = {
+      apiKey: "AIzaSyBakqYz4QmaQIjiFJvYKvqQUcNos7edAPs",
+      authDomain: "familygame01.firebaseapp.com",
+      projectId: "familygame01",
+      storageBucket: "familygame01.firebasestorage.app",
+      messagingSenderId: "136303577729",
+      appId: "1:136303577729:web:d2b6efdf79a3ebc2291b80",
+      measurementId: "G-93Y3CRL3ZP"
+    };
+    const COLL = "illusion_scores";
+    const KIND = "illusion";
+    const AVATARS = ["🐼", "🦊", "🐯", "🐰", "🐻", "🐸", "🦁", "🐨", "🐮", "🐲"];
+    const LS_PLAYER = "fg_player_profile_v2";
+    const LS_UID = "fg_local_uid_v2";
+    const LS_LOCAL_BOARD = "fg_local_board_" + COLL;
+    const LS_CFG = "fg_fb_cfg_override_v2";
+    const LS_FORCE_LOCAL = "fg_force_local_v2";
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+    function getLocalUid() {
+      let id = localStorage.getItem(LS_UID);
+      if (!id) {
+        id = "loc_" + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+        localStorage.setItem(LS_UID, id);
+      }
+      return id;
+    }
+    function readProfile() {
+      try {
+        const p = JSON.parse(localStorage.getItem(LS_PLAYER) || "{}");
+        return { name: (p.name || "").trim() || "家人玩家", avatar: AVATARS.includes(p.avatar) ? p.avatar : "🐼" };
+      } catch { return { name: "家人玩家", avatar: "🐼" }; }
+    }
+    function writeProfile(name, avatar) {
+      const clean = (name || "").trim().slice(0, 14) || "家人玩家";
+      const av = AVATARS.includes(avatar) ? avatar : "🐼";
+      localStorage.setItem(LS_PLAYER, JSON.stringify({ name: clean, avatar: av }));
+      syncProfileBar();
+      return { name: clean, avatar: av };
+    }
+
+    let fb = null;
+    let uid = getLocalUid();
+    let mode = "local";
+    let allDocs = {}; // { [uid]: { uid, name, avatar, levels: { [lvlIdx]: {...} }, updatedAtMs } }
+    let activeTab = "level"; // 'level' | 'overall'
+    let activeLevelIdx = 0;
+    let activeLevelLabel = "第 1 關";
+    let modalSelAv = readProfile().avatar;
+
+    function syncProfileBar() {
+      const p = readProfile();
+      if ($("idAvatar")) $("idAvatar").textContent = p.avatar;
+      if ($("idName")) $("idName").textContent = p.name;
+    }
+    function setConn(cls, txt) {
+      const el = $("connMini");
+      if (!el) return;
+      el.className = "conn-mini " + (cls || "");
+      el.textContent = txt;
+    }
+
+    function readLocalBoard() {
+      try { return JSON.parse(localStorage.getItem(LS_LOCAL_BOARD) || "{}"); } catch { return {}; }
+    }
+    function writeLocalBoard(obj) {
+      try { localStorage.setItem(LS_LOCAL_BOARD, JSON.stringify(obj)); } catch {}
+    }
+
+    function isBetterRecord(prev, next) {
+      if (!prev) return true;
+      if (KIND === "ball") {
+        if ((next.stars || 0) !== (prev.stars || 0)) return (next.stars || 0) > (prev.stars || 0);
+        return (next.time || 9999) < (prev.time || 9999);
+      } else {
+        if ((next.steps || 9999) !== (prev.steps || 9999)) return (next.steps || 9999) < (prev.steps || 9999);
+        return (next.time || 9999) < (prev.time || 9999);
+      }
+    }
+
+    function renderLeaderboard() {
+      const listEl = $("onlineLbList");
+      const titleEl = $("lbHeadTitle");
+      if (!listEl) return;
+      const docs = Object.values(allDocs);
+
+      if (activeTab === "level") {
+        if (titleEl) titleEl.textContent = `🏅 本關聯機排行（${activeLevelLabel}）`;
+        const rows = [];
+        for (const d of docs) {
+          const rec = d?.levels?.[String(activeLevelIdx)];
+          if (!rec) continue;
+          rows.push({ uid: d.uid, name: d.name || "家人", avatar: d.avatar || "🐼", rec });
+        }
+        if (KIND === "ball") {
+          rows.sort((a, b) => (b.rec.stars || 0) - (a.rec.stars || 0) || (a.rec.time || 9999) - (b.rec.time || 9999) || (a.rec.falls || 0) - (b.rec.falls || 0));
+        } else {
+          rows.sort((a, b) => (a.rec.steps || 9999) - (b.rec.steps || 9999) || (a.rec.time || 9999) - (b.rec.time || 9999));
+        }
+        if (!rows.length) {
+          listEl.innerHTML = `<div class="lb-sub" style="text-align:center; padding:12px;">本關暫時未有家庭通關紀錄，快啲成為第一個榜首！</div>`;
+          return;
+        }
+        listEl.innerHTML = rows.slice(0, 12).map((r, i) => {
+          const rCls = i === 0 ? "r1" : i === 1 ? "r2" : i === 2 ? "r3" : "";
+          const stat = KIND === "ball"
+            ? `${"⭐".repeat(r.rec.stars || 1)} · ${Number(r.rec.time || 0).toFixed(1)}秒${r.rec.falls ? ` · 掉洞${r.rec.falls}` : ""}`
+            : `👣 ${r.rec.steps} 步 · ${Number(r.rec.time || 0).toFixed(1)}秒`;
+          return `
+            <div class="lb-row ${r.uid === uid ? "me" : ""}">
+              <div class="lb-left">
+                <span class="lb-rank ${rCls}">${i + 1}</span>
+                <span>${esc(r.avatar)} ${esc(r.name)}</span>
+              </div>
+              <span class="lb-stat">${stat}</span>
+            </div>
+          `;
+        }).join("");
+      } else {
+        if (titleEl) titleEl.textContent = "👑 家庭聯機總榜（全 12 關累計）";
+        const rows = [];
+        for (const d of docs) {
+          const lvMap = d?.levels || {};
+          const entries = Object.values(lvMap).filter(Boolean);
+          if (!entries.length) continue;
+          const cleared = entries.length;
+          const totalStars = entries.reduce((s, x) => s + (x.stars || 0), 0);
+          const totalSteps = entries.reduce((s, x) => s + (x.steps || 0), 0);
+          const totalTime = entries.reduce((s, x) => s + (x.time || 0), 0);
+          rows.push({ uid: d.uid, name: d.name || "家人", avatar: d.avatar || "🐼", cleared, totalStars, totalSteps, totalTime });
+        }
+        if (KIND === "ball") {
+          rows.sort((a, b) => b.cleared - a.cleared || b.totalStars - a.totalStars || a.totalTime - b.totalTime);
+        } else {
+          rows.sort((a, b) => b.cleared - a.cleared || a.totalSteps - b.totalSteps || a.totalTime - b.totalTime);
+        }
+        if (!rows.length) {
+          listEl.innerHTML = `<div class="lb-sub" style="text-align:center; padding:12px;">暫時未有通關紀錄，破完任何一關就會自動上榜！</div>`;
+          return;
+        }
+        listEl.innerHTML = rows.slice(0, 15).map((r, i) => {
+          const rCls = i === 0 ? "r1" : i === 1 ? "r2" : i === 2 ? "r3" : "";
+          const stat = KIND === "ball"
+            ? `已通 ${r.cleared}/12 關 · ⭐${r.totalStars} · ${r.totalTime.toFixed(1)}秒`
+            : `已破 ${r.cleared}/12 關 · 共 ${r.totalSteps} 步 · ${r.totalTime.toFixed(1)}秒`;
+          return `
+            <div class="lb-row ${r.uid === uid ? "me" : ""}">
+              <div class="lb-left">
+                <span class="lb-rank ${rCls}">${i + 1}</span>
+                <span>${esc(r.avatar)} ${esc(r.name)}</span>
+              </div>
+              <span class="lb-stat">${stat}</span>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    async function submitRecord(lvlIdx, rec) {
+      const p = readProfile();
+      const key = String(lvlIdx);
+      const curDoc = allDocs[uid] || { uid, name: p.name, avatar: p.avatar, levels: {} };
+      const prevRec = curDoc.levels?.[key];
+      const nextRec = isBetterRecord(prevRec, rec) ? rec : prevRec;
+      const updated = {
+        uid,
+        name: p.name,
+        avatar: p.avatar,
+        levels: { ...(curDoc.levels || {}), [key]: nextRec },
+        updatedAtMs: Date.now()
+      };
+      allDocs[uid] = updated;
+      writeLocalBoard(allDocs);
+      renderLeaderboard();
+
+      if (mode === "firebase" && fb) {
+        try {
+          await fb.fns.setDoc(fb.fns.doc(fb.db, COLL, uid), updated, { merge: true });
+        } catch (e) { console.warn("score upload err", e); }
+      }
+    }
+
+    async function syncProfileToBoard() {
+      const p = readProfile();
+      if (allDocs[uid]) {
+        allDocs[uid].name = p.name;
+        allDocs[uid].avatar = p.avatar;
+        writeLocalBoard(allDocs);
+        renderLeaderboard();
+        if (mode === "firebase" && fb) {
+          fb.fns.setDoc(fb.fns.doc(fb.db, COLL, uid), { uid, name: p.name, avatar: p.avatar, updatedAtMs: Date.now() }, { merge: true }).catch(() => {});
+        }
+      }
+    }
+
+    async function initFirebaseBoard() {
+      allDocs = readLocalBoard();
+      renderLeaderboard();
+      if (localStorage.getItem(LS_FORCE_LOCAL) === "1") {
+        setConn("warn", "本機排行榜");
+        return;
+      }
+      let cfg = DEFAULT_FB;
+      try {
+        const raw = localStorage.getItem(LS_CFG);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.apiKey && parsed.projectId) cfg = parsed;
+        }
+      } catch {}
+      try {
+        setConn("", "連線排行榜中…");
+        const [appMod, authMod, fsMod] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js")
+        ]);
+        const appName = "fg_lb_" + COLL + "_" + cfg.projectId;
+        let app;
+        try { app = appMod.getApp(appName); } catch { app = appMod.initializeApp(cfg, appName); }
+        const auth = authMod.getAuth(app);
+        const db = fsMod.getFirestore(app);
+        if (!auth.currentUser) await authMod.signInAnonymously(auth);
+        uid = auth.currentUser.uid;
+        fb = { auth, db, fns: fsMod };
+        mode = "firebase";
+        setConn("ok", "聯機榜已連線");
+
+        fsMod.onSnapshot(fsMod.collection(db, COLL), (qs) => {
+          const map = {};
+          qs.forEach((d) => { map[d.id] = d.data(); });
+          allDocs = map;
+          writeLocalBoard(map);
+          renderLeaderboard();
+        }, () => {
+          setConn("warn", "離線本機榜");
+        });
+      } catch (e) {
+        mode = "local";
+        setConn("warn", "離線本機榜");
+      }
+    }
+
+    // Bind profile modal & leaderboard tabs
+    function openProfileModal() {
+      const p = readProfile();
+      modalSelAv = p.avatar;
+      $("pNameInput").value = p.name;
+      $("pAvGrid").innerHTML = AVATARS.map((av) =>
+        `<button type="button" class="p-av-btn ${av === modalSelAv ? "active" : ""}" data-av="${av}">${av}</button>`
+      ).join("");
+      $("pAvGrid").querySelectorAll(".p-av-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          modalSelAv = b.dataset.av;
+          $("pAvGrid").querySelectorAll(".p-av-btn").forEach((x) => x.classList.toggle("active", x === b));
+        });
+      });
+      $("pModalBg").classList.add("open");
+      setTimeout(() => $("pNameInput").focus(), 80);
+    }
+
+    $("idEditBtn")?.addEventListener("click", openProfileModal);
+    $("pCancelBtn")?.addEventListener("click", () => $("pModalBg").classList.remove("open"));
+    $("pModalBg")?.addEventListener("click", (e) => { if (e.target === $("pModalBg")) $("pModalBg").classList.remove("open"); });
+    $("pSaveBtn")?.addEventListener("click", () => {
+      writeProfile($("pNameInput").value, modalSelAv);
+      $("pModalBg").classList.remove("open");
+      syncProfileToBoard();
+    });
+    $("pNameInput")?.addEventListener("keydown", (e) => { if (e.key === "Enter") $("pSaveBtn").click(); });
+
+    document.querySelectorAll("[data-lb-tab]").forEach((b) => {
+      b.addEventListener("click", () => {
+        activeTab = b.dataset.lbTab;
+        document.querySelectorAll("[data-lb-tab]").forEach((x) => x.classList.toggle("active", x === b));
+        renderLeaderboard();
+      });
+    });
+
+    $("lbClearBtn")?.addEventListener("click", async () => {
+      if (!confirm("確定清空此遊戲嘅所有聯機家庭排行榜紀錄？（適合聚會開始前重設）")) return;
+      if (mode === "firebase" && fb) {
+        try {
+          const qs = await fb.fns.getDocs(fb.fns.collection(fb.db, COLL));
+          await Promise.all(qs.docs.map((d) => fb.fns.deleteDoc(d.ref)));
+        } catch (e) { console.warn(e); }
+      }
+      allDocs = {};
+      writeLocalBoard({});
+      renderLeaderboard();
+    });
+
+    window.FamilyBoard = {
+      setActiveLevel(idx, label) {
+        activeLevelIdx = idx;
+        activeLevelLabel = label;
+        renderLeaderboard();
+      },
+      submitRecord
+    };
+
+    syncProfileBar();
+    initFirebaseBoard();
+  </script>
+
 </body>
 </html>

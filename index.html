@@ -298,9 +298,9 @@
     /* Dual-Game Switcher Strip */
     .game-switcher {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      max-width: 720px;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 9px;
+      max-width: 1080px;
       margin: 16px auto 0;
     }
     @media (max-width: 560px) { .game-switcher { grid-template-columns: 1fr; } }
@@ -338,6 +338,8 @@
     .pill-btn { text-decoration: none; }
     .pill-btn.draw-link { border-color: #7bbfa5; background: var(--green-soft); color: var(--green-dark); }
     .pill-btn.draw-link:hover { background: #d6eee4; }
+    .pill-btn.match-link { border-color: #efb3c2; background: #fdebf0; color: #942641; }
+    .pill-btn.match-link:hover { background: #fad8e2; }
     .pill-btn.ball-link { border-color: #dfae6d; background: #fff2df; color: #b86a14; }
     .pill-btn.ball-link:hover { background: #fbe4c3; }
     .pill-btn.illusion-link { border-color: #bda4db; background: #f2ebfb; color: #6b3fa0; }
@@ -1003,6 +1005,7 @@
         <a class="pill-btn draw-link" href="./draw.html">🎨 你畫我估</a>
         <a class="pill-btn ball-link" href="./ball.html">⚖️ 平衡球</a>
         <a class="pill-btn illusion-link" href="./illusion.html">🌀 錯覺解謎</a>
+        <a class="pill-btn match-link" href="./match.html">💞 心有靈犀</a>
         <button class="pill-btn cfg" id="cfgBtn">⚙️ 連線設定</button>
       </div>
     </div>
@@ -1055,14 +1058,21 @@
             <span class="gt-ico">⚖️</span>
             <div>
               <div class="gt-title">遊戲三：重力平衡滾球</div>
-              <div class="gt-sub">點擊切換 · 3D 迷宮球 · 體感／觸控</div>
+              <div class="gt-sub">12 關 · 4 難度 · 聯機榜</div>
             </div>
           </a>
           <a class="game-tab" href="./illusion.html">
             <span class="gt-ico">🌀</span>
             <div>
               <div class="gt-title">遊戲四：視角錯覺解謎</div>
-              <div class="gt-sub">點擊切換 · 幾何幻境 · 5 大關卡</div>
+              <div class="gt-sub">12 關 · 4 難度 · 聯機榜</div>
+            </div>
+          </a>
+          <a class="game-tab" href="./match.html">
+            <span class="gt-ico">💞</span>
+            <div>
+              <div class="gt-title">遊戲五：心有靈犀投票</div>
+              <div class="gt-sub">120 題 · 全場默契投票</div>
             </div>
           </a>
         </div>

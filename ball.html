@@ -234,6 +234,88 @@
       white-space: nowrap;
     }
     .toast.show { opacity: 1; }
+
+    .pill-btn.match-link { border-color: #efb3c2; background: #fdebf0; color: #942641; }
+    .game-switcher { grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)) !important; }
+    .id-bar {
+      background: var(--card); border: 2px solid var(--indigo); border-radius: 14px;
+      padding: 8px 14px; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .id-left { display: flex; align-items: center; gap: 8px; font-weight: 800; color: var(--indigo); font-size: 0.9rem; flex-wrap: wrap; }
+    .conn-mini {
+      font-size: 0.72rem; font-weight: 800; padding: 2px 9px; border-radius: 999px;
+      border: 1px solid var(--border); background: #f3ece0; color: var(--ink-muted);
+    }
+    .conn-mini.ok { background: var(--green-soft); color: var(--green-dark); border-color: #9dd4be; }
+    .conn-mini.warn { background: #fff2df; color: #8c4d08; border-color: #f0cb90; }
+    .tier-bar {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 10px;
+    }
+    @media (max-width: 520px) { .tier-bar { grid-template-columns: repeat(2, 1fr); } }
+    .tier-btn {
+      padding: 8px 8px; border-radius: 12px; border: 2px solid var(--border);
+      background: #fff; font-weight: 900; font-size: 0.84rem; cursor: pointer; color: var(--ink-muted);
+      transition: transform 0.1s, border-color 0.15s, background 0.15s;
+    }
+    .tier-btn:hover { transform: translateY(-1px); }
+    .tier-btn.active.low { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
+    .tier-btn.active.mid { background: var(--gold-soft); border-color: var(--gold); color: #7d4e07; }
+    .tier-btn.active.high { background: var(--red-soft); border-color: var(--red); color: var(--red-dark); }
+    .tier-btn.active.super { background: #f3e8ff; border-color: #7c3aed; color: #5b21b6; }
+    .tier-pill {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 900; margin-right: 4px;
+    }
+    .tier-pill.low { background: var(--green-soft); color: var(--green-dark); }
+    .tier-pill.mid { background: var(--gold-soft); color: #7d4e07; }
+    .tier-pill.high { background: var(--red-soft); color: var(--red-dark); }
+    .tier-pill.super { background: #f3e8ff; color: #5b21b6; }
+
+    /* Online Leaderboard Card */
+    .lb-section { margin-top: 14px; }
+    .lb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .lb-head h3 { margin: 0; font-size: 1.02rem; color: var(--indigo); }
+    .lb-tabs { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+    .lb-tab {
+      padding: 5px 12px; border-radius: 999px; border: 1.8px solid var(--border);
+      background: #fff; font-size: 0.78rem; font-weight: 800; cursor: pointer; color: var(--ink-muted);
+    }
+    .lb-tab.active { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+    .lb-list { display: flex; flex-direction: column; gap: 7px; }
+    .lb-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 12px; border-radius: 12px; background: var(--card-soft);
+      border: 1.5px solid var(--border); font-size: 0.86rem; font-weight: 700; flex-wrap: wrap;
+    }
+    .lb-row.me { border-color: var(--indigo); background: var(--indigo-soft); }
+    .lb-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .lb-rank {
+      width: 26px; height: 26px; border-radius: 8px; background: var(--indigo); color: #fff;
+      font-weight: 900; font-size: 0.8rem; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .lb-rank.r1 { background: #c68617; }
+    .lb-rank.r2 { background: #6b7688; }
+    .lb-rank.r3 { background: #a85e2a; }
+    .lb-stat { color: var(--indigo); font-weight: 900; font-size: 0.84rem; white-space: nowrap; }
+    .lb-sub { font-size: 0.74rem; color: var(--ink-muted); font-weight: 600; }
+
+    /* Name Modal */
+    .p-modal-bg {
+      position: fixed; inset: 0; background: rgba(20,26,38,0.56); backdrop-filter: blur(3px);
+      z-index: 95; display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .p-modal-bg.open { display: flex; }
+    .p-modal {
+      width: 100%; max-width: 420px; background: var(--card); border: 2.5px solid var(--indigo);
+      border-radius: 20px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+    }
+    .p-av-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 8px 0 12px; }
+    .p-av-btn { font-size: 1.3rem; padding: 6px; border-radius: 10px; border: 2px solid var(--border); background: #fff; cursor: pointer; }
+    .p-av-btn.active { border-color: var(--red); background: var(--red-soft); transform: scale(1.06); }
+    .p-input { width: 100%; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--border); background: #fff; font-weight: 700; }
+
   </style>
 </head>
 <body>
@@ -255,7 +337,8 @@
         <button class="pill-btn sound-off" id="soundToggle">🔇 靜音</button>
         <a class="pill-btn quiz-link" href="./index.html">🧠 問答</a>
         <a class="pill-btn draw-link" href="./draw.html">🎨 畫畫</a>
-        <a class="pill-btn illusion-link" href="./illusion.html">🌀 錯覺解謎</a>
+        <a class="pill-btn illusion-link" href="./illusion.html">🌀 錯覺</a>
+        <a class="pill-btn match-link" href="./match.html">💞 心有靈犀</a>
       </div>
     </div>
   </header>
@@ -280,19 +363,41 @@
         <span class="gt-ico">⚖️</span>
         <div>
           <div class="gt-title">遊戲三：重力平衡滾球</div>
-          <div class="gt-sub">目前頁面 · 3D 迷宮球 · 5 關挑戰</div>
+          <div class="gt-sub">目前頁面 · 12 關 · 4 難度</div>
         </div>
       </div>
       <a class="game-tab" href="./illusion.html">
         <span class="gt-ico">🌀</span>
         <div>
           <div class="gt-title">遊戲四：視角錯覺解謎</div>
-          <div class="gt-sub">點擊切換 · 幾何幻境 · 5 大關</div>
+          <div class="gt-sub">12 關 · 4 難度 · 聯機榜</div>
+        </div>
+      </a>
+      <a class="game-tab" href="./match.html">
+        <span class="gt-ico">💞</span>
+        <div>
+          <div class="gt-title">遊戲五：心有靈犀投票</div>
+          <div class="gt-sub">120 題 · 全場默契投票</div>
         </div>
       </a>
     </div>
 
+
+    <div class="id-bar">
+      <div class="id-left">
+        <span id="idAvatar" style="font-size:1.25rem;">🐼</span>
+        <span>挑戰者：<strong id="idName">家人玩家</strong></span>
+        <span class="conn-mini" id="connMini">連線中…</span>
+      </div>
+      <button type="button" class="btn btn-outline" id="idEditBtn" style="padding:5px 11px; font-size:0.78rem;">✏️ 改名／頭像</button>
+    </div>
     <section class="card">
+      <div class="tier-bar" id="tierBar">
+        <button type="button" class="tier-btn low active" data-tier="low">🟢 低 · 入門 (3)</button>
+        <button type="button" class="tier-btn mid" data-tier="mid">🟡 中 · 進階 (3)</button>
+        <button type="button" class="tier-btn high" data-tier="high">🔴 高 · 機關 (3)</button>
+        <button type="button" class="tier-btn super" data-tier="super">🟣 超級 · 極限 (3)</button>
+      </div>
       <div class="level-bar" id="levelBar"></div>
 
       <div class="hud-bar">
@@ -341,13 +446,38 @@
         </div>
       </div>
     </section>
+
+    <section class="card lb-section">
+      <div class="lb-head">
+        <h3 id="lbHeadTitle">🏅 本關聯機排行</h3>
+        <div class="lb-tabs">
+          <button type="button" class="lb-tab active" data-lb-tab="level">🏅 本關排行</button>
+          <button type="button" class="lb-tab" data-lb-tab="overall">👑 全場總榜</button>
+          <button type="button" class="lb-tab" id="lbClearBtn" title="聚會前重設全場榜單">🗑️ 清榜</button>
+        </div>
+      </div>
+      <div class="lb-list" id="onlineLbList"></div>
+    </section>
   </main>
+
+  <div class="p-modal-bg" id="pModalBg">
+    <div class="p-modal">
+      <h3 style="margin:0 0 10px; color:var(--indigo);">✏️ 設定排行榜名稱與頭像</h3>
+      <input type="text" maxlength="14" class="p-input" id="pNameInput" placeholder="例如：太公、爸爸、軒軒" />
+      <div class="p-av-grid" id="pAvGrid"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-outline" id="pCancelBtn">取消</button>
+        <button type="button" class="btn btn-green" id="pSaveBtn">💾 儲存</button>
+      </div>
+    </div>
+  </div>
+
 
   <script>
     (function () {
       const LS_SCALE = "fg_scale_v2";
       const LS_SOUND = "fg_sound_v2";
-      const LS_BEST  = "fg_ball_best_v1";
+      const LS_BEST  = "fg_ball_best_v2";
 
       // Font scale sync
       const savedScale = localStorage.getItem(LS_SCALE) || "std";
@@ -455,121 +585,7 @@
       const BOARD_H = 9.0;
       const BALL_R = 0.42;
 
-      const LEVELS = [
-        {
-          name: "初試身手",
-          par: 12,
-          start: [-4.5, 3.0],
-          goal: [4.5, -3.0],
-          walls: [
-            [-1.5, 1.0, 0.4, 5.2],
-            [1.8, -1.0, 0.4, 5.2]
-          ],
-          holes: [
-            [-3.2, -1.8, 0.56],
-            [3.2, 1.8, 0.56]
-          ],
-          coins: [],
-          movers: []
-        },
-        {
-          name: "雙橋考驗",
-          par: 16,
-          start: [-4.8, 3.2],
-          goal: [4.8, 3.2],
-          walls: [
-            [-2.4, 1.2, 0.4, 5.4],
-            [0.0, -1.2, 0.4, 5.4],
-            [2.4, 1.2, 0.4, 5.4]
-          ],
-          holes: [
-            [-3.8, -2.6, 0.56],
-            [-1.2, 2.2, 0.56],
-            [1.2, -2.2, 0.56],
-            [3.8, -2.6, 0.56]
-          ],
-          coins: [],
-          movers: []
-        },
-        {
-          name: "金幣收集",
-          par: 20,
-          start: [-4.8, 0.0],
-          goal: [4.8, 0.0],
-          walls: [
-            [0.0, 0.0, 3.6, 0.45],
-            [0.0, 0.0, 0.45, 3.6],
-            [-3.2, -2.6, 2.2, 0.4],
-            [3.2, 2.6, 2.2, 0.4]
-          ],
-          holes: [
-            [-2.4, 2.4, 0.56],
-            [2.4, -2.4, 0.56],
-            [0.0, -3.3, 0.54],
-            [0.0, 3.3, 0.54]
-          ],
-          coins: [
-            [-3.2, -3.5],
-            [0.0, -1.4],
-            [3.2, 3.5]
-          ],
-          movers: []
-        },
-        {
-          name: "九曲迴廊",
-          par: 24,
-          start: [-4.9, 3.4],
-          goal: [4.9, -3.4],
-          walls: [
-            [-3.2, 0.8, 0.38, 6.2],
-            [-0.8, -0.8, 0.38, 6.2],
-            [1.6, 0.8, 0.38, 6.2],
-            [3.7, -1.2, 0.38, 4.4]
-          ],
-          holes: [
-            [-4.6, -1.2, 0.54],
-            [-2.0, 2.6, 0.54],
-            [-2.0, -2.2, 0.54],
-            [0.4, 0.2, 0.54],
-            [2.7, -2.6, 0.54],
-            [4.7, 1.8, 0.54]
-          ],
-          coins: [
-            [-2.0, 0.2],
-            [2.7, 2.8]
-          ],
-          movers: []
-        },
-        {
-          name: "大師挑戰",
-          par: 28,
-          start: [-5.0, 3.5],
-          goal: [5.0, -3.5],
-          walls: [
-            [-2.8, 1.5, 0.38, 4.8],
-            [-2.8, -3.1, 0.38, 1.8],
-            [2.8, -1.5, 0.38, 4.8],
-            [2.8, 3.1, 0.38, 1.8],
-            [0.0, 0.0, 1.4, 1.4]
-          ],
-          holes: [
-            [-4.4, -0.8, 0.54],
-            [-1.3, 3.1, 0.54],
-            [-1.3, -2.8, 0.54],
-            [1.3, 2.8, 0.54],
-            [1.3, -3.1, 0.54],
-            [4.4, 0.8, 0.54]
-          ],
-          coins: [
-            [-4.5, -3.4],
-            [0.0, 2.6],
-            [4.5, 3.4]
-          ],
-          movers: [
-            { cx: 0.0, cz: -2.4, w: 1.5, h: 0.42, axis: "x", amp: 1.4, speed: 1.6 }
-          ]
-        }
-      ];
+      const LEVELS = [{"tier": "low", "name": "初試身手", "par": 12, "start": [-4.5, 3.0], "goal": [4.5, -3.0], "walls": [[-1.5, 1.0, 0.4, 5.2], [1.8, -1.0, 0.4, 5.2]], "holes": [[-3.2, -1.8, 0.54], [3.2, 1.8, 0.54]], "coins": [], "movers": []}, {"tier": "low", "name": "悠閒彎道", "par": 14, "start": [-4.6, -3.0], "goal": [4.6, 3.0], "walls": [[-2.0, -1.2, 0.42, 5.0], [2.0, 1.2, 0.42, 5.0]], "holes": [[0.0, 0.0, 0.52], [-4.2, 2.4, 0.5]], "coins": [[0.0, -2.6]], "movers": []}, {"tier": "low", "name": "雙橋考驗", "par": 16, "start": [-4.8, 3.2], "goal": [4.8, 3.2], "walls": [[-2.4, 1.2, 0.4, 5.2], [0.0, -1.2, 0.4, 5.2], [2.4, 1.2, 0.4, 5.2]], "holes": [[-4.1, -2.6, 0.52], [-1.6, 2.8, 0.5], [1.6, -2.8, 0.5], [4.1, -2.6, 0.52]], "coins": [[0.0, 3.0]], "movers": []}, {"tier": "mid", "name": "金幣收集", "par": 20, "start": [-4.8, 0.0], "goal": [4.8, 0.0], "walls": [[0.0, 0.0, 3.4, 0.44], [0.0, 0.0, 0.44, 3.4], [-3.2, -2.6, 2.2, 0.4], [3.2, 2.6, 2.2, 0.4]], "holes": [[-2.4, 2.4, 0.54], [2.4, -2.4, 0.54], [0.0, -3.3, 0.52], [0.0, 3.3, 0.52]], "coins": [[-3.2, -3.5], [1.2, -1.2], [3.2, 3.5]], "movers": []}, {"tier": "mid", "name": "風車迴廊", "par": 22, "start": [-4.8, 3.2], "goal": [4.8, -3.2], "walls": [[-2.4, 0.0, 2.8, 0.4], [2.4, 0.0, 2.8, 0.4], [0.0, -2.3, 0.4, 2.2], [0.0, 2.3, 0.4, 2.2]], "holes": [[-4.4, -2.8, 0.52], [-1.6, 2.6, 0.52], [1.6, -2.6, 0.52], [4.4, 2.8, 0.52], [0.0, 0.0, 0.46]], "coins": [[-4.4, -1.2], [1.8, 2.8], [4.4, 1.2]], "movers": []}, {"tier": "mid", "name": "九曲迴廊", "par": 24, "start": [-4.9, 3.4], "goal": [4.9, -3.4], "walls": [[-3.0, 0.9, 0.38, 5.8], [-0.4, -0.9, 0.38, 5.8], [2.2, 0.9, 0.38, 5.8]], "holes": [[-4.7, -1.2, 0.52], [-1.2, 3.0, 0.5], [-2.2, -2.0, 0.5], [0.9, 0.2, 0.5], [3.2, -2.8, 0.5], [4.8, 1.8, 0.52]], "coins": [[-1.7, 0.2], [0.9, -2.8], [3.7, 2.8]], "movers": []}, {"tier": "high", "name": "機關閘門", "par": 26, "start": [-4.9, 0.0], "goal": [4.9, 0.0], "walls": [[-2.2, -2.7, 0.4, 2.8], [-2.2, 2.7, 0.4, 2.8], [2.2, -2.7, 0.4, 2.8], [2.2, 2.7, 0.4, 2.8]], "holes": [[-3.8, -2.8, 0.54], [-3.8, 2.8, 0.54], [0.0, -3.2, 0.54], [0.0, 3.2, 0.54], [3.8, 0.0, 0.54]], "coins": [[-3.8, -1.2], [0.0, 0.0], [3.8, -2.8]], "movers": [{"cx": -2.2, "cz": 0.0, "w": 0.44, "h": 1.3, "axis": "z", "amp": 0.9, "speed": 1.5}, {"cx": 2.2, "cz": 0.0, "w": 0.44, "h": 1.3, "axis": "z", "amp": -0.9, "speed": 1.7}]}, {"tier": "high", "name": "大師挑戰", "par": 28, "start": [-5.0, 3.5], "goal": [5.0, -3.5], "walls": [[-2.8, 1.5, 0.38, 4.8], [-2.8, -3.1, 0.38, 1.8], [2.8, -1.5, 0.38, 4.8], [2.8, 3.1, 0.38, 1.8], [0.0, 0.0, 1.4, 1.4]], "holes": [[-4.4, -0.8, 0.54], [-1.3, 3.1, 0.54], [-1.3, -2.8, 0.54], [1.3, 2.8, 0.54], [1.3, -3.1, 0.54], [4.4, 0.8, 0.54]], "coins": [[-4.5, -3.4], [0.0, 2.6], [4.5, 3.4]], "movers": [{"cx": 0.0, "cz": -2.4, "w": 1.5, "h": 0.42, "axis": "x", "amp": 1.4, "speed": 1.6}]}, {"tier": "high", "name": "蜂巢陣地", "par": 30, "start": [-5.0, -3.4], "goal": [5.0, 3.4], "walls": [[-3.0, -1.6, 2.0, 0.38], [-1.0, 1.6, 2.0, 0.38], [1.0, -1.6, 2.0, 0.38], [3.0, 1.6, 2.0, 0.38], [0.0, 0.0, 0.4, 2.2]], "holes": [[-4.6, 0.2, 0.54], [-2.6, 2.8, 0.54], [-2.6, -3.2, 0.52], [0.0, -3.2, 0.54], [0.0, 3.2, 0.54], [2.6, -2.8, 0.54], [4.6, -0.2, 0.54]], "coins": [[-4.4, 3.0], [-1.2, 0.0], [1.2, 0.0], [4.4, -3.0]], "movers": [{"cx": 0.0, "cz": 2.1, "w": 1.3, "h": 0.4, "axis": "x", "amp": 1.6, "speed": 1.8}]}, {"tier": "super", "name": "雙閘夾擊", "par": 32, "start": [-5.0, 3.4], "goal": [5.0, -3.4], "walls": [[-3.2, 0.9, 0.38, 6.0], [0.0, -0.9, 0.38, 5.4], [3.2, 0.9, 0.38, 6.0]], "holes": [[-4.6, -0.8, 0.54], [-1.7, 3.2, 0.54], [-1.7, -2.6, 0.54], [1.7, 2.6, 0.54], [1.7, -3.2, 0.54], [4.6, 0.8, 0.54], [0.0, 3.3, 0.5]], "coins": [[-4.7, -3.4], [-1.7, 0.3], [1.7, -0.3], [4.7, 3.4]], "movers": [{"cx": -1.6, "cz": 1.4, "w": 1.2, "h": 0.4, "axis": "x", "amp": 0.85, "speed": 2.0}, {"cx": 1.6, "cz": -1.4, "w": 1.2, "h": 0.4, "axis": "x", "amp": -0.85, "speed": 2.2}]}, {"tier": "super", "name": "魔鬼十字", "par": 35, "start": [-5.0, 0.0], "goal": [5.0, 0.0], "walls": [[-2.4, -2.2, 2.2, 0.38], [-2.4, 2.2, 2.2, 0.38], [2.4, -2.2, 2.2, 0.38], [2.4, 2.2, 2.2, 0.38], [0.0, -2.8, 0.38, 2.2], [0.0, 2.8, 0.38, 2.2]], "holes": [[-4.6, -3.2, 0.54], [-4.6, 3.2, 0.54], [-1.8, 0.0, 0.54], [1.8, 0.0, 0.54], [0.0, -0.9, 0.5], [0.0, 0.9, 0.5], [4.6, -3.2, 0.54], [4.6, 3.2, 0.54]], "coins": [[-2.4, -3.4], [-2.4, 3.4], [2.4, -3.4], [2.4, 3.4]], "movers": [{"cx": -3.5, "cz": 0.0, "w": 0.42, "h": 1.2, "axis": "z", "amp": 1.1, "speed": 2.1}, {"cx": 3.5, "cz": 0.0, "w": 0.42, "h": 1.2, "axis": "z", "amp": -1.1, "speed": 2.3}]}, {"tier": "super", "name": "終極迷宮王", "par": 40, "start": [-5.0, 3.4], "goal": [5.0, 3.4], "walls": [[-3.3, 0.9, 0.38, 5.8], [-0.9, -1.0, 0.38, 5.4], [1.5, 1.0, 0.38, 5.4], [3.5, -0.9, 0.38, 5.8]], "holes": [[-4.8, -1.2, 0.52], [-1.7, 3.1, 0.5], [-2.5, -2.8, 0.5], [0.3, 2.4, 0.5], [0.3, -2.4, 0.5], [2.8, 2.9, 0.5], [2.1, -3.1, 0.5], [4.8, 1.0, 0.52]], "coins": [[-4.7, -3.4], [-2.1, 0.3], [0.3, 0.0], [2.5, -0.3], [4.7, -3.4]], "movers": [{"cx": -2.1, "cz": -1.3, "w": 0.95, "h": 0.38, "axis": "x", "amp": 0.4, "speed": 2.2}, {"cx": 0.3, "cz": 0.0, "w": 0.38, "h": 1.2, "axis": "z", "amp": 0.95, "speed": 2.4}, {"cx": 2.5, "cz": 1.3, "w": 0.95, "h": 0.38, "axis": "x", "amp": -0.4, "speed": 2.3}]}];
 
       // Build procedural wood texture
       function createWoodTexture(baseHex, grainHex) {
@@ -679,15 +695,35 @@
       let gyroZeroBeta = 35, gyroZeroGamma = 0;
       let lastRawBeta = 35, lastRawGamma = 0;
 
-      // Render level selector
+      const TIER_META = {
+        low:   { label: "🟢 低", cls: "low" },
+        mid:   { label: "🟡 中", cls: "mid" },
+        high:  { label: "🔴 高", cls: "high" },
+        super: { label: "🟣 超級", cls: "super" }
+      };
+      let activeTier = "low";
+
+      document.querySelectorAll("#tierBar .tier-btn").forEach((tb) => {
+        tb.addEventListener("click", () => {
+          activeTier = tb.dataset.tier;
+          const firstIdx = LEVELS.findIndex((lv) => lv.tier === activeTier);
+          if (firstIdx >= 0) loadLevel(firstIdx);
+        });
+      });
+
+      // Render level selector filtered by active difficulty tier
       const levelBar = document.getElementById("levelBar");
       function renderLevelBar() {
+        document.querySelectorAll("#tierBar .tier-btn").forEach((tb) => {
+          tb.classList.toggle("active", tb.dataset.tier === activeTier);
+        });
         levelBar.innerHTML = "";
         LEVELS.forEach((lv, i) => {
+          if (lv.tier !== activeTier) return;
           const btn = document.createElement("button");
           btn.className = "lvl-btn" + (i === currentLevel ? " active" : "");
           const b = bestMap[i];
-          const starsTxt = b ? "⭐".repeat(b.stars) + "☆".repeat(3 - b.stars) : "未挑戰";
+          const starsTxt = b ? "⭐".repeat(b.stars) + "☆".repeat(3 - b.stars) + ` · ${b.time.toFixed(1)}s` : lv.name;
           btn.innerHTML = `第 ${i + 1} 關<span class="stars">${starsTxt}</span>`;
           btn.addEventListener("click", () => loadLevel(i));
           levelBar.appendChild(btn);
@@ -778,7 +814,10 @@
         });
 
         resetBall(true);
-        document.getElementById("hudLevel").textContent = `第 ${idx + 1} 關：${lv.name}`;
+        activeTier = lv.tier || "low";
+        const tm = TIER_META[activeTier] || TIER_META.low;
+        document.getElementById("hudLevel").textContent = `${tm.label} · 第 ${idx + 1} 關：${lv.name}`;
+        if (window.FamilyBoard) window.FamilyBoard.setActiveLevel(idx, `第 ${idx + 1} 關：${lv.name}`);
         const best = bestMap[idx];
         document.getElementById("hudBest").textContent = best ? `🏆 最佳：${best.time.toFixed(1)} 秒` : "🏆 最佳：--";
         document.getElementById("winOverlay").classList.add("hidden");
@@ -1114,12 +1153,14 @@
                 buzz([35, 35, 70]);
                 const stars = falls === 0 && elapsed <= lv.par ? 3 : (falls <= 2 ? 2 : 1);
                 saveBest(currentLevel, elapsed, stars);
+                if (window.FamilyBoard) window.FamilyBoard.submitRecord(currentLevel, { time: Number(elapsed.toFixed(2)), stars, falls });
                 renderLevelBar();
-                document.getElementById("winTitle").textContent = `🎉 第 ${currentLevel + 1} 關完成！`;
+                const tmWin = TIER_META[lv.tier] || TIER_META.low;
+                document.getElementById("winTitle").textContent = `🎉 ${tmWin.label} · 第 ${currentLevel + 1} 關完成！`;
                 document.getElementById("winStars").textContent = "⭐".repeat(stars) + "☆".repeat(3 - stars);
                 document.getElementById("winDesc").textContent =
-                  `耗時 ${elapsed.toFixed(1)} 秒 · 掉洞 ${falls} 次` +
-                  (currentLevel === LEVELS.length - 1 ? " · 全部 5 關通關！" : "");
+                  `耗時 ${elapsed.toFixed(1)} 秒 · 掉洞 ${falls} 次 · 已同步至家庭聯機榜` +
+                  (currentLevel === LEVELS.length - 1 ? " · 全部 12 關制霸！" : "");
                 document.getElementById("winNextBtn").textContent =
                   currentLevel === LEVELS.length - 1 ? "🔁 回到第 1 關" : "➡️ 挑戰下一關";
                 document.getElementById("winOverlay").classList.remove("hidden");
@@ -1145,5 +1186,314 @@
       requestAnimationFrame(animate);
     })();
   </script>
+
+  <script type="module">
+    const DEFAULT_FB = {
+      apiKey: "AIzaSyBakqYz4QmaQIjiFJvYKvqQUcNos7edAPs",
+      authDomain: "familygame01.firebaseapp.com",
+      projectId: "familygame01",
+      storageBucket: "familygame01.firebasestorage.app",
+      messagingSenderId: "136303577729",
+      appId: "1:136303577729:web:d2b6efdf79a3ebc2291b80",
+      measurementId: "G-93Y3CRL3ZP"
+    };
+    const COLL = "ball_scores";
+    const KIND = "ball";
+    const AVATARS = ["🐼", "🦊", "🐯", "🐰", "🐻", "🐸", "🦁", "🐨", "🐮", "🐲"];
+    const LS_PLAYER = "fg_player_profile_v2";
+    const LS_UID = "fg_local_uid_v2";
+    const LS_LOCAL_BOARD = "fg_local_board_" + COLL;
+    const LS_CFG = "fg_fb_cfg_override_v2";
+    const LS_FORCE_LOCAL = "fg_force_local_v2";
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+    function getLocalUid() {
+      let id = localStorage.getItem(LS_UID);
+      if (!id) {
+        id = "loc_" + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+        localStorage.setItem(LS_UID, id);
+      }
+      return id;
+    }
+    function readProfile() {
+      try {
+        const p = JSON.parse(localStorage.getItem(LS_PLAYER) || "{}");
+        return { name: (p.name || "").trim() || "家人玩家", avatar: AVATARS.includes(p.avatar) ? p.avatar : "🐼" };
+      } catch { return { name: "家人玩家", avatar: "🐼" }; }
+    }
+    function writeProfile(name, avatar) {
+      const clean = (name || "").trim().slice(0, 14) || "家人玩家";
+      const av = AVATARS.includes(avatar) ? avatar : "🐼";
+      localStorage.setItem(LS_PLAYER, JSON.stringify({ name: clean, avatar: av }));
+      syncProfileBar();
+      return { name: clean, avatar: av };
+    }
+
+    let fb = null;
+    let uid = getLocalUid();
+    let mode = "local";
+    let allDocs = {}; // { [uid]: { uid, name, avatar, levels: { [lvlIdx]: {...} }, updatedAtMs } }
+    let activeTab = "level"; // 'level' | 'overall'
+    let activeLevelIdx = 0;
+    let activeLevelLabel = "第 1 關";
+    let modalSelAv = readProfile().avatar;
+
+    function syncProfileBar() {
+      const p = readProfile();
+      if ($("idAvatar")) $("idAvatar").textContent = p.avatar;
+      if ($("idName")) $("idName").textContent = p.name;
+    }
+    function setConn(cls, txt) {
+      const el = $("connMini");
+      if (!el) return;
+      el.className = "conn-mini " + (cls || "");
+      el.textContent = txt;
+    }
+
+    function readLocalBoard() {
+      try { return JSON.parse(localStorage.getItem(LS_LOCAL_BOARD) || "{}"); } catch { return {}; }
+    }
+    function writeLocalBoard(obj) {
+      try { localStorage.setItem(LS_LOCAL_BOARD, JSON.stringify(obj)); } catch {}
+    }
+
+    function isBetterRecord(prev, next) {
+      if (!prev) return true;
+      if (KIND === "ball") {
+        if ((next.stars || 0) !== (prev.stars || 0)) return (next.stars || 0) > (prev.stars || 0);
+        return (next.time || 9999) < (prev.time || 9999);
+      } else {
+        if ((next.steps || 9999) !== (prev.steps || 9999)) return (next.steps || 9999) < (prev.steps || 9999);
+        return (next.time || 9999) < (prev.time || 9999);
+      }
+    }
+
+    function renderLeaderboard() {
+      const listEl = $("onlineLbList");
+      const titleEl = $("lbHeadTitle");
+      if (!listEl) return;
+      const docs = Object.values(allDocs);
+
+      if (activeTab === "level") {
+        if (titleEl) titleEl.textContent = `🏅 本關聯機排行（${activeLevelLabel}）`;
+        const rows = [];
+        for (const d of docs) {
+          const rec = d?.levels?.[String(activeLevelIdx)];
+          if (!rec) continue;
+          rows.push({ uid: d.uid, name: d.name || "家人", avatar: d.avatar || "🐼", rec });
+        }
+        if (KIND === "ball") {
+          rows.sort((a, b) => (b.rec.stars || 0) - (a.rec.stars || 0) || (a.rec.time || 9999) - (b.rec.time || 9999) || (a.rec.falls || 0) - (b.rec.falls || 0));
+        } else {
+          rows.sort((a, b) => (a.rec.steps || 9999) - (b.rec.steps || 9999) || (a.rec.time || 9999) - (b.rec.time || 9999));
+        }
+        if (!rows.length) {
+          listEl.innerHTML = `<div class="lb-sub" style="text-align:center; padding:12px;">本關暫時未有家庭通關紀錄，快啲成為第一個榜首！</div>`;
+          return;
+        }
+        listEl.innerHTML = rows.slice(0, 12).map((r, i) => {
+          const rCls = i === 0 ? "r1" : i === 1 ? "r2" : i === 2 ? "r3" : "";
+          const stat = KIND === "ball"
+            ? `${"⭐".repeat(r.rec.stars || 1)} · ${Number(r.rec.time || 0).toFixed(1)}秒${r.rec.falls ? ` · 掉洞${r.rec.falls}` : ""}`
+            : `👣 ${r.rec.steps} 步 · ${Number(r.rec.time || 0).toFixed(1)}秒`;
+          return `
+            <div class="lb-row ${r.uid === uid ? "me" : ""}">
+              <div class="lb-left">
+                <span class="lb-rank ${rCls}">${i + 1}</span>
+                <span>${esc(r.avatar)} ${esc(r.name)}</span>
+              </div>
+              <span class="lb-stat">${stat}</span>
+            </div>
+          `;
+        }).join("");
+      } else {
+        if (titleEl) titleEl.textContent = "👑 家庭聯機總榜（全 12 關累計）";
+        const rows = [];
+        for (const d of docs) {
+          const lvMap = d?.levels || {};
+          const entries = Object.values(lvMap).filter(Boolean);
+          if (!entries.length) continue;
+          const cleared = entries.length;
+          const totalStars = entries.reduce((s, x) => s + (x.stars || 0), 0);
+          const totalSteps = entries.reduce((s, x) => s + (x.steps || 0), 0);
+          const totalTime = entries.reduce((s, x) => s + (x.time || 0), 0);
+          rows.push({ uid: d.uid, name: d.name || "家人", avatar: d.avatar || "🐼", cleared, totalStars, totalSteps, totalTime });
+        }
+        if (KIND === "ball") {
+          rows.sort((a, b) => b.cleared - a.cleared || b.totalStars - a.totalStars || a.totalTime - b.totalTime);
+        } else {
+          rows.sort((a, b) => b.cleared - a.cleared || a.totalSteps - b.totalSteps || a.totalTime - b.totalTime);
+        }
+        if (!rows.length) {
+          listEl.innerHTML = `<div class="lb-sub" style="text-align:center; padding:12px;">暫時未有通關紀錄，破完任何一關就會自動上榜！</div>`;
+          return;
+        }
+        listEl.innerHTML = rows.slice(0, 15).map((r, i) => {
+          const rCls = i === 0 ? "r1" : i === 1 ? "r2" : i === 2 ? "r3" : "";
+          const stat = KIND === "ball"
+            ? `已通 ${r.cleared}/12 關 · ⭐${r.totalStars} · ${r.totalTime.toFixed(1)}秒`
+            : `已破 ${r.cleared}/12 關 · 共 ${r.totalSteps} 步 · ${r.totalTime.toFixed(1)}秒`;
+          return `
+            <div class="lb-row ${r.uid === uid ? "me" : ""}">
+              <div class="lb-left">
+                <span class="lb-rank ${rCls}">${i + 1}</span>
+                <span>${esc(r.avatar)} ${esc(r.name)}</span>
+              </div>
+              <span class="lb-stat">${stat}</span>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    async function submitRecord(lvlIdx, rec) {
+      const p = readProfile();
+      const key = String(lvlIdx);
+      const curDoc = allDocs[uid] || { uid, name: p.name, avatar: p.avatar, levels: {} };
+      const prevRec = curDoc.levels?.[key];
+      const nextRec = isBetterRecord(prevRec, rec) ? rec : prevRec;
+      const updated = {
+        uid,
+        name: p.name,
+        avatar: p.avatar,
+        levels: { ...(curDoc.levels || {}), [key]: nextRec },
+        updatedAtMs: Date.now()
+      };
+      allDocs[uid] = updated;
+      writeLocalBoard(allDocs);
+      renderLeaderboard();
+
+      if (mode === "firebase" && fb) {
+        try {
+          await fb.fns.setDoc(fb.fns.doc(fb.db, COLL, uid), updated, { merge: true });
+        } catch (e) { console.warn("score upload err", e); }
+      }
+    }
+
+    async function syncProfileToBoard() {
+      const p = readProfile();
+      if (allDocs[uid]) {
+        allDocs[uid].name = p.name;
+        allDocs[uid].avatar = p.avatar;
+        writeLocalBoard(allDocs);
+        renderLeaderboard();
+        if (mode === "firebase" && fb) {
+          fb.fns.setDoc(fb.fns.doc(fb.db, COLL, uid), { uid, name: p.name, avatar: p.avatar, updatedAtMs: Date.now() }, { merge: true }).catch(() => {});
+        }
+      }
+    }
+
+    async function initFirebaseBoard() {
+      allDocs = readLocalBoard();
+      renderLeaderboard();
+      if (localStorage.getItem(LS_FORCE_LOCAL) === "1") {
+        setConn("warn", "本機排行榜");
+        return;
+      }
+      let cfg = DEFAULT_FB;
+      try {
+        const raw = localStorage.getItem(LS_CFG);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.apiKey && parsed.projectId) cfg = parsed;
+        }
+      } catch {}
+      try {
+        setConn("", "連線排行榜中…");
+        const [appMod, authMod, fsMod] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js")
+        ]);
+        const appName = "fg_lb_" + COLL + "_" + cfg.projectId;
+        let app;
+        try { app = appMod.getApp(appName); } catch { app = appMod.initializeApp(cfg, appName); }
+        const auth = authMod.getAuth(app);
+        const db = fsMod.getFirestore(app);
+        if (!auth.currentUser) await authMod.signInAnonymously(auth);
+        uid = auth.currentUser.uid;
+        fb = { auth, db, fns: fsMod };
+        mode = "firebase";
+        setConn("ok", "聯機榜已連線");
+
+        fsMod.onSnapshot(fsMod.collection(db, COLL), (qs) => {
+          const map = {};
+          qs.forEach((d) => { map[d.id] = d.data(); });
+          allDocs = map;
+          writeLocalBoard(map);
+          renderLeaderboard();
+        }, () => {
+          setConn("warn", "離線本機榜");
+        });
+      } catch (e) {
+        mode = "local";
+        setConn("warn", "離線本機榜");
+      }
+    }
+
+    // Bind profile modal & leaderboard tabs
+    function openProfileModal() {
+      const p = readProfile();
+      modalSelAv = p.avatar;
+      $("pNameInput").value = p.name;
+      $("pAvGrid").innerHTML = AVATARS.map((av) =>
+        `<button type="button" class="p-av-btn ${av === modalSelAv ? "active" : ""}" data-av="${av}">${av}</button>`
+      ).join("");
+      $("pAvGrid").querySelectorAll(".p-av-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          modalSelAv = b.dataset.av;
+          $("pAvGrid").querySelectorAll(".p-av-btn").forEach((x) => x.classList.toggle("active", x === b));
+        });
+      });
+      $("pModalBg").classList.add("open");
+      setTimeout(() => $("pNameInput").focus(), 80);
+    }
+
+    $("idEditBtn")?.addEventListener("click", openProfileModal);
+    $("pCancelBtn")?.addEventListener("click", () => $("pModalBg").classList.remove("open"));
+    $("pModalBg")?.addEventListener("click", (e) => { if (e.target === $("pModalBg")) $("pModalBg").classList.remove("open"); });
+    $("pSaveBtn")?.addEventListener("click", () => {
+      writeProfile($("pNameInput").value, modalSelAv);
+      $("pModalBg").classList.remove("open");
+      syncProfileToBoard();
+    });
+    $("pNameInput")?.addEventListener("keydown", (e) => { if (e.key === "Enter") $("pSaveBtn").click(); });
+
+    document.querySelectorAll("[data-lb-tab]").forEach((b) => {
+      b.addEventListener("click", () => {
+        activeTab = b.dataset.lbTab;
+        document.querySelectorAll("[data-lb-tab]").forEach((x) => x.classList.toggle("active", x === b));
+        renderLeaderboard();
+      });
+    });
+
+    $("lbClearBtn")?.addEventListener("click", async () => {
+      if (!confirm("確定清空此遊戲嘅所有聯機家庭排行榜紀錄？（適合聚會開始前重設）")) return;
+      if (mode === "firebase" && fb) {
+        try {
+          const qs = await fb.fns.getDocs(fb.fns.collection(fb.db, COLL));
+          await Promise.all(qs.docs.map((d) => fb.fns.deleteDoc(d.ref)));
+        } catch (e) { console.warn(e); }
+      }
+      allDocs = {};
+      writeLocalBoard({});
+      renderLeaderboard();
+    });
+
+    window.FamilyBoard = {
+      setActiveLevel(idx, label) {
+        activeLevelIdx = idx;
+        activeLevelLabel = label;
+        renderLeaderboard();
+      },
+      submitRecord
+    };
+
+    syncProfileBar();
+    initFirebaseBoard();
+  </script>
+
 </body>
 </html>
